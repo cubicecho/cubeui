@@ -15,14 +15,14 @@
  * web one like any other.
  */
 import { useContext } from "react";
-import { type CopyButtonProps, useCopy } from "@/components/ui/copy-button-base";
+import { type CopyButtonProps, type CopyWriter, useCopy } from "@/components/ui/copy-button-base";
 import { Button, isIconSize } from "./button";
 import { CodeBlockTitleContext } from "./code";
 import { Check, Copy } from "./icons";
 
 type CopyButtonViewProps = CopyButtonProps & {
   /** Puts the text on the clipboard, and rejects when the platform refuses it. */
-  write: (text: string) => Promise<void>;
+  write: CopyWriter;
 };
 
 /** The copy button, taking the platform's clipboard as `write`. */
@@ -39,7 +39,7 @@ export function CopyButtonView({
   tooltip,
   className,
 }: CopyButtonViewProps) {
-  const { copied, copy } = useCopy(write, { value, onCopied, onError });
+  const { copied, pending, copy } = useCopy(write, { value, onCopied, onError });
   // Inside a titled `CodeBlock`, the block's title says what is copied.
   const title = useContext(CodeBlockTitleContext);
   const name = label ?? (title === undefined ? "Copy" : `Copy ${title}`);
@@ -52,6 +52,7 @@ export function CopyButtonView({
       aria-label={copied ? "Copied" : name}
       {...(isIconSize(size) ? {} : { content: copied ? "Copied" : name })}
       className={className}
+      loading={pending}
       disabled={disabled}
       hint={hint}
       tooltip={tooltip}

@@ -10,6 +10,11 @@
  *
  * `setStringAsync` answers `false` rather than throwing when the platform refuses,
  * so that is turned into the error `onError` hears.
+ *
+ * A fetched `value` is simply awaited first: the device clipboards (`UIPasteboard`,
+ * Android's `ClipboardManager`) ask for no user activation, so a write after an
+ * `await` lands like any other. The browser's constraint is the web half's, and an
+ * Expo web build resolves that half, as Metro does for every `.web.tsx`.
  */
 import * as Clipboard from "expo-clipboard";
 import type { CopyButtonProps } from "@/components/ui/copy-button-base";
@@ -17,14 +22,17 @@ import { CopyButtonView } from "@/components/ui/copy-button-view";
 
 export type { CopyButtonProps };
 
-async function write(text: string) {
-  const copied = await Clipboard.setStringAsync(text);
+async function write(text: string | Promise<string>) {
+  const copied = await Clipboard.setStringAsync(await text);
   if (copied === false) {
     throw new Error("The clipboard refused the text");
   }
 }
 
-/** An icon button that copies `value` to the clipboard and shows a tick for a moment. */
+/**
+ * An icon button that copies `value` — or what a function `value` fetches on the press — to the
+ * clipboard and shows a tick for a moment.
+ */
 export function CopyButton(props: CopyButtonProps) {
   return <CopyButtonView write={write} {...props} />;
 }
