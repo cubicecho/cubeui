@@ -239,22 +239,25 @@ where an app would otherwise write its own `lib/format.ts`.
 | `formatCount(3, "file")`, `formatCount(2, "entry", "entries")` | `3 files`, `2 entries` |
 | `formatCompact(1234)`, `formatCompact(3_400_000)` | `1.2K`, `3.4M` — for a count whose last digits do not matter, such as tokens |
 | `formatPercent(0.425)`, `formatPercent(0.425, 1)` | `43%`, `42.5%` — it takes a ratio, so divide a 0–100 reading by 100 |
-| `formatBytes(1536)` | `1.5 KB` — B to GB, a step is 1024 |
+| `formatMoney(1234.56, "USD")`, `formatMoney(0.0042, "USD")` | `$1,234.56`, `$0.0042` — to the currency's places, and under its smallest coin to two significant digits; not `formatCompact`, which writes `1.2K` |
+| `formatBytes(1536)`, `formatBytes(500e9, { units: "decimal" })` | `1.5 KB`, `500 GB` — B to GB, a step is 1024; one decimal under 100 in a unit, none from 100 up |
 | `formatBytes(size, { units: "binary" })`, `{ units: "decimal" }` | `1.5 KiB` up to PiB by 1024, `1.5 kB` up to PB by 1000 — when the reader picks, or a disk's label is what they compare |
 | `formatRate(bytesPerSecond, { units: "binary" })` | `1.4 MiB/s` — `formatBytes`, per second |
-| `formatDuration(11520)` | `3h 12m` — also `42s`, `5m`, `2d 4h`; it takes seconds |
+| `formatDuration(11520)` | `3h 12m` — also `450ms`, `3.4s`, `42s`, `5m 12s`, `2d 4h`; it takes seconds, so divide milliseconds by 1000 |
 | `formatDate(note.updatedAt)` | `Oct 3, 2026`, in the reader's locale |
 | `formatDateTime(doc.addedAt)` | `Oct 3, 2026, 2:32 PM`, in the reader's locale |
 | `formatAgo(note.updatedAt)` | `3 days ago`, `yesterday`, `now` under a minute; 23½ hours is `yesterday` |
 | `formatAgo(call.at, undefined, { style: "narrow" })` | `5m ago`, `3d ago`, `in 2h` — for a dense column |
 | `formatAgo(person.lastSeen, undefined, { by: "day" })` | `today`, `yesterday`, `3 days ago`, then weeks — calendar days crossed, so 11pm last night is `yesterday` at 9am |
+| `formatAgo(host.lastSeen, undefined, { pastOnly: true })` | `now` for a moment a little ahead of the reader's clock, as a server's can be, rather than `in 5 minutes` |
 | `joinStats(formatCount(1, "file"), formatCount(2, "chunk"), locked && "human-only")` | `1 file · 2 chunks · human-only` |
 
 `formatDate`, `formatDateTime` and `formatAgo` take an ISO string, epoch milliseconds or a `Date`,
 and return an empty string for one that does not parse, so a missing timestamp draws nothing.
 `formatAgo` takes a second argument, the moment to count from, for a screen that ticks its own
 clock, and a third, `{ style: "narrow" }`, for a column too tight for `5 minutes ago`, or
-`{ by: "day" }` for a date whose hour does not matter. Do not keep a `formatRelativeTime` of your
+`{ by: "day" }` for a date whose hour does not matter, or `{ pastOnly: true }` for a moment that
+can only have happened. Do not keep a `formatRelativeTime` of your
 own for the short form, or a `relativeTime` that says "Today". The words are the locale's own and
 lower case; a label that starts a line takes `capitalize`. A bare day, `"2026-10-03"`, is read as
 that day in the reader's zone, not UTC's midnight, so it is never written as the day before.
@@ -283,10 +286,13 @@ string, and `@cubeui/day` installs `@/lib/day` to work with it. Use it instead o
 | `daysBetween(from, to)` | Whole days, negative when `to` is earlier |
 | `startOfWeek(day)`, `startOfWeek(day, 0)` | The Monday of its week (ISO 8601), or the Sunday |
 | `formatDay(day)`, `"short"`, `"long"`, `"full"` | `Oct 3, 2026` (what `formatDate` writes), `Oct 3`, `October 3, 2026`, `Saturday, October 3, 2026` |
+| `formatDay(day, "weekday")`, `"longNoYear"`, `"fullNoYear"` | `3 Sat` (`Sat 3` in British English), `October 3`, `Saturday, October 3` — a week strip's column, a day this year |
+| `formatDay(event.startsAt, "short")`, `formatDay(at, "medium", me.timeZone)` | The day a moment fell on, written: no `dayOf(x) ?? ""` first |
 
 `addDays`, `daysBetween`, `startOfWeek` and `dayToDate` throw a `RangeError` for a string that is
 not a day, so check one from a URL or a field with `parseDay` first. `formatDay` writes the day it
-says in any zone. "Today" or "Yesterday" over a day's rows is `formatAgo(day, undefined, { by: "day" })`.
+says in any zone, and a moment as the day it fell on in the reader's zone or the one named; it
+keeps one `Intl` formatter per style, so a month grid can call it for every cell. "Today" or "Yesterday" over a day's rows is `formatAgo(day, undefined, { by: "day" })`.
 
 **A screen that stays open holds `useToday()`** (`@cubeui/today`, both halves) rather than reading
 `today()` once. It moves on at midnight and when the app comes back to the front — focus and

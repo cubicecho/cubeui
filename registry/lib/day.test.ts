@@ -148,9 +148,47 @@ describe("formatDay", () => {
     expect(formatDay("2026-10-03", "short")).toBe(utc({ month: "short", day: "numeric" }));
     expect(formatDay("2026-10-03", "long")).toBe(utc({ dateStyle: "long" }));
     expect(formatDay("2026-10-03", "full")).toBe(utc({ dateStyle: "full" }));
+    expect(formatDay("2026-10-03", "weekday")).toBe(utc({ weekday: "short", day: "numeric" }));
+    expect(formatDay("2026-10-03", "longNoYear")).toBe(utc({ month: "long", day: "numeric" }));
+    expect(formatDay("2026-10-03", "fullNoYear")).toBe(
+      utc({ weekday: "long", month: "long", day: "numeric" }),
+    );
+  });
+
+  it("writes a moment as the day it fell on", () => {
+    const evening = new Date(2026, 9, 3, 23, 30);
+    expect(formatDay(evening)).toBe(formatDay("2026-10-03"));
+    expect(formatDay(evening.getTime(), "short")).toBe(formatDay("2026-10-03", "short"));
+    expect(formatDay(evening.toISOString(), "long")).toBe(formatDay("2026-10-03", "long"));
+  });
+
+  it("reads a moment in a named zone", () => {
+    // 23:30 UTC on the 3rd is already the 4th in Berlin and still the 3rd in New York.
+    const instant = Date.UTC(2026, 9, 3, 23, 30);
+    expect(formatDay(instant, "medium", "Europe/Berlin")).toBe(formatDay("2026-10-04"));
+    expect(formatDay(instant, "medium", "America/New_York")).toBe(formatDay("2026-10-03"));
+    // A day is in no zone.
+    expect(formatDay("2026-10-03", "medium", "Pacific/Kiritimati")).toBe(formatDay("2026-10-03"));
+  });
+
+  it("makes one formatter per style, however many days it writes", () => {
+    const made = vi.spyOn(Intl, "DateTimeFormat");
+    try {
+      formatDay("2026-10-01", "longNoYear");
+      made.mockClear();
+      for (let date = 1; date <= 28; date += 1) {
+        formatDay(`2026-02-${String(date).padStart(2, "0")}`, "longNoYear");
+      }
+      expect(made).not.toHaveBeenCalled();
+    } finally {
+      made.mockRestore();
+    }
   });
 
   it.runIf(US_ENGLISH)("is US English's Oct 3 and Saturday, October 3, 2026", () => {
+    expect(formatDay("2026-10-03", "weekday")).toBe("3 Sat");
+    expect(formatDay("2026-10-03", "longNoYear")).toBe("October 3");
+    expect(formatDay("2026-10-03", "fullNoYear")).toBe("Saturday, October 3");
     expect(formatDay("2026-10-03", "short")).toBe("Oct 3");
     expect(formatDay("2026-10-03")).toBe("Oct 3, 2026");
     expect(formatDay("2026-10-03", "long")).toBe("October 3, 2026");
@@ -160,6 +198,7 @@ describe("formatDay", () => {
   it("is empty for a string that is not a day", () => {
     expect(formatDay("2026-02-31")).toBe("");
     expect(formatDay("soon")).toBe("");
+    expect(formatDay(Number.NaN)).toBe("");
   });
 });
 

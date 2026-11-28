@@ -41,26 +41,39 @@ export type FormatBytesOptions = {
   units?: "binary" | "decimal" | undefined;
 };
 
+/** The figure from which a size in a unit above bytes is written whole: `500 GB`, not `500.0 GB`. */
+const WHOLE_FROM = 100;
+
+/** A figure in a unit as written: whole bytes, one decimal place, or whole from 100 up. */
+function shownBytes(value: number, unit: number): string {
+  if (unit === 0) {
+    return String(value);
+  }
+  const tenths = value.toFixed(1);
+  // On the figure as written, so 99.96, which rounds to `100.0`, is `100`.
+  return Number(tenths) >= WHOLE_FROM ? String(Math.round(value)) : tenths;
+}
+
 /**
- * A size in bytes as `512 B`, `1.5 KB`, `3.0 MB`, `2.1 GB`.
+ * A size in bytes as `512 B`, `1.5 KB`, `3.0 MB`, `500 GB`.
  *
- * A size from the first unit up carries one decimal place. Sizes past the last unit stay in it —
- * `2048.0 GB` — and do not grow a unit nobody asked for.
+ * A size from the first unit up carries one decimal place below 100 in its unit, and none from
+ * 100 up, where a tenth is under a part in a thousand: `96.0 GB`, `256 GB`. Sizes past the last
+ * unit stay in it — `2048 GB` — and do not grow a unit nobody asked for.
  *
  * @param options.units - `binary` for `1.5 KiB`, `decimal` for `1.5 kB`.
  */
 export function formatBytes(bytes: number, { units }: FormatBytesOptions = {}): string {
   const { step, units: names } = BYTE_SCALES[units ?? "default"];
-  const shown = (value: number, unit: number) => (unit === 0 ? String(value) : value.toFixed(1));
   let value = bytes;
   let unit = 0;
   // The unit is chosen on the figure as written, so a size just under a megabyte, which rounds to
-  // `1024.0 KB`, is `1.0 MB`.
-  while (Number(shown(value, unit)) >= step && unit < names.length - 1) {
+  // `1024 KB`, is `1.0 MB`.
+  while (Number(shownBytes(value, unit)) >= step && unit < names.length - 1) {
     value /= step;
     unit += 1;
   }
-  return `${shown(value, unit)} ${names[unit]}`;
+  return `${shownBytes(value, unit)} ${names[unit]}`;
 }
 
 /**
@@ -110,6 +123,46 @@ export function formatCount(count: number, one?: string, many = `${one}s`): stri
   return one === undefined ? number : `${number} ${count === 1 ? one : many}`;
 }
 
+/** The significant digits an amount smaller than a currency's smallest coin is written with. */
+const SMALL_AMOUNT_DIGITS = 2;
+/** The places an amount in a currency `Intl` does not know is written with, as most keep. */
+const UNKNOWN_CURRENCY_PLACES = 2;
+const DECIMAL_BASE = 10;
+
+/**
+ * An amount of money as the reader writes it: `$1,234.56`, `€12.50`, `¥1,200`, to the places its
+ * currency keeps. Not {@link formatCompact}, which makes `$1,234.56` read `1.2K`.
+ *
+ * An amount above nought but under the currency's smallest coin, such as what one model call
+ * costs, is written to two significant digits, `$0.0042`, rather than as `$0.00`. A code `Intl`
+ * does not know is written after the bare amount, `12.50 XYZQ`, so a receipt still says what was
+ * paid. For display only: a float is close enough to draw, and the stored amount is the caller's.
+ *
+ * @param currency - The ISO 4217 code: `USD`, `EUR`, `JPY`.
+ */
+export function formatMoney(amount: number, currency: string): string {
+  let money: Intl.NumberFormat;
+  try {
+    money = new Intl.NumberFormat(undefined, { style: "currency", currency });
+  } catch {
+    const bare = amount.toLocaleString(undefined, {
+      minimumFractionDigits: UNKNOWN_CURRENCY_PLACES,
+      maximumFractionDigits: UNKNOWN_CURRENCY_PLACES,
+    });
+    return `${bare} ${currency}`;
+  }
+  const places = money.resolvedOptions().maximumFractionDigits ?? 0;
+  const isUnderACoin = amount !== 0 && Math.abs(amount) < DECIMAL_BASE ** -places;
+  if (isUnderACoin) {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+      maximumSignificantDigits: SMALL_AMOUNT_DIGITS,
+    }).format(amount);
+  }
+  return money.format(amount);
+}
+
 /**
  * The facts under a title as one line: `1 file · 2 chunks · human-only`.
  *
@@ -121,25 +174,51 @@ export function joinStats(...parts: (string | false | null | undefined)[]): stri
   return parts.filter(Boolean).join(" · ");
 }
 
+const MS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+/** Below this many seconds a span carries tenths: `3.4s`. */
+const TENTHS_BELOW = 10;
+const TENTHS_PER_SECOND = 10;
+const MS_PER_TENTH = MS_PER_SECOND / TENTHS_PER_SECOND;
+
 /**
- * A span of seconds at the grain a reader wants: `42s`, `5m`, `3h 12m`, `2d 4h`.
+ * A span of seconds at the grain a reader wants: `450ms`, `3.4s`, `42s`, `5m 12s`, `3h 12m`,
+ * `2d 4h`.
  *
- * Seconds and minutes stand alone; from an hour up the next unit down rides along, because
- * `3h` could be anything up to an hour out.
+ * Under a second it is milliseconds, and under ten seconds it carries tenths, so a request or a
+ * build step that took a fraction of a second does not read `0s`. From a minute up the next unit
+ * down rides along, because `5m` could be anything up to a minute out. Every unit above the
+ * millisecond is counted down, as a clock counts, so a span never reads as longer than it was.
  */
 export function formatDuration(seconds: number): string {
-  if (seconds < 60) {
-    return `${Math.floor(seconds)}s`;
+  // Counted in whole milliseconds first, so `0.57`, which is 569.99… of them in floating point,
+  // is `570ms`.
+  const milliseconds = Math.round(seconds * MS_PER_SECOND);
+  if (milliseconds <= 0) {
+    return "0s";
   }
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) {
-    return `${minutes}m`;
+  if (milliseconds < MS_PER_SECOND) {
+    return `${milliseconds}ms`;
   }
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours}h ${minutes % 60}m`;
+  const tenths = Math.floor(milliseconds / MS_PER_TENTH);
+  if (tenths < TENTHS_BELOW * TENTHS_PER_SECOND) {
+    return `${Math.floor(tenths / TENTHS_PER_SECOND)}.${tenths % TENTHS_PER_SECOND}s`;
   }
-  return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+  const wholeSeconds = Math.floor(milliseconds / MS_PER_SECOND);
+  if (wholeSeconds < SECONDS_PER_MINUTE) {
+    return `${wholeSeconds}s`;
+  }
+  const minutes = Math.floor(wholeSeconds / SECONDS_PER_MINUTE);
+  if (minutes < MINUTES_PER_HOUR) {
+    return `${minutes}m ${wholeSeconds % SECONDS_PER_MINUTE}s`;
+  }
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  if (hours < HOURS_PER_DAY) {
+    return `${hours}h ${minutes % MINUTES_PER_HOUR}m`;
+  }
+  return `${Math.floor(hours / HOURS_PER_DAY)}d ${hours % HOURS_PER_DAY}h`;
 }
 
 /** A bare calendar day, and nothing after it. */
@@ -191,7 +270,6 @@ export function formatDateTime(moment: Moment): string {
   );
 }
 
-const MS_PER_SECOND = 1000;
 /** Lengths in seconds. A month is thirty days and a year 365: this is for "3 mo ago", not dates. */
 const MINUTE = 60;
 const HOUR = 3600;
@@ -282,6 +360,12 @@ export type FormatAgoOptions = {
    * over a day's rows; last night at eleven is `yesterday` at nine the next morning.
    */
   by?: "time" | "day" | undefined;
+  /**
+   * For a moment that can only have happened — a last seen, an updated at. One ahead of `now`, as
+   * a server's clock a little ahead of the reader's makes it, reads as `now` (`today` by day)
+   * rather than `in 2 minutes`. Left out, a moment to come reads forwards.
+   */
+  pastOnly?: boolean | undefined;
 };
 
 /**
@@ -294,17 +378,19 @@ export type FormatAgoOptions = {
  * @param now - The moment to count from, for a caller that ticks its own clock.
  * @param options.style - `narrow` writes `5m ago`, `3d ago`, `in 2h` for a dense column.
  * @param options.by - `day` counts calendar days: `today`, `yesterday`, `3 days ago`.
+ * @param options.pastOnly - A moment ahead of `now` is `now`, for a clock skewed ahead.
  */
 export function formatAgo(
   moment: Moment,
   now: Moment = Date.now(),
-  { style = "long", by = "time" }: FormatAgoOptions = {},
+  { style = "long", by = "time", pastOnly = false }: FormatAgoOptions = {},
 ): string {
-  const then = milliseconds(moment);
+  const at = milliseconds(moment);
   const from = milliseconds(now);
-  if (then === undefined || from === undefined) {
+  if (at === undefined || from === undefined) {
     return "";
   }
+  const then = pastOnly ? Math.min(at, from) : at;
 
   const { amount, unit, letters } =
     by === "day"

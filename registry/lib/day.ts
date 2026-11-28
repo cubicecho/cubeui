@@ -167,15 +167,22 @@ export function startOfWeek(day: Day, firstWeekday: Weekday = MONDAY): Day {
 
 /**
  * How `formatDay` writes a day, in the reader's locale, shown here as US English writes
- * `2026-10-03`. `medium` is `formatDate`'s own options, so the two write a day alike.
+ * `2026-10-03`. `medium` is `formatDate`'s own options, so the two write a day alike. The order of
+ * the parts is the locale's: British English writes `weekday` as `Sat 3`.
  */
 const DAY_FORMATS = {
+  /** `3 Sat`: the weekday and the day of the month, for a column in a week strip or month grid. */
+  weekday: { weekday: "short", day: "numeric" },
   /** `Oct 3`, for a day this year or beside its neighbours: an axis, a row in a week. */
   short: { month: "short", day: "numeric" },
+  /** `October 3`, a day this year with its month written out: a birthday, a heading. */
+  longNoYear: { month: "long", day: "numeric" },
   /** `Oct 3, 2026`. */
   medium: { dateStyle: "medium" },
   /** `October 3, 2026`. */
   long: { dateStyle: "long" },
+  /** `Saturday, October 3`, the title of a day this year: an agenda's heading. */
+  fullNoYear: { weekday: "long", month: "long", day: "numeric" },
   /** `Saturday, October 3, 2026`, for the title of the day's own page. */
   full: { dateStyle: "full" },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
@@ -184,19 +191,45 @@ const DAY_FORMATS = {
 export type DayStyle = keyof typeof DAY_FORMATS;
 
 /**
- * A day written for a reader, in their locale: `Oct 3, 2026` by default. The day as it says, in no
- * zone, so `2026-10-03` reads the 3rd wherever the reader is. A string that is not a day is an
- * empty string, as a moment that does not parse is in `formatDate`.
- *
- * @param style - `short` for `Oct 3`, `medium` for `Oct 3, 2026` (the default, and what
- * `formatDate` writes), `long` for `October 3, 2026`, `full` for `Saturday, October 3, 2026`.
+ * One formatter per style, made on first use: a month grid writes hundreds of days a render, and
+ * an `Intl.DateTimeFormat` costs far more to make than to use.
  */
-export function formatDay(day: Day, style: DayStyle = "medium"): string {
-  const time = utcMidnight(day);
+const dayFormatters = new Map<DayStyle, Intl.DateTimeFormat>();
+
+function dayFormatter(style: DayStyle): Intl.DateTimeFormat {
+  let formatter = dayFormatters.get(style);
+  if (formatter === undefined) {
+    formatter = new Intl.DateTimeFormat(undefined, { ...DAY_FORMATS[style], timeZone: "UTC" });
+    dayFormatters.set(style, formatter);
+  }
+  return formatter;
+}
+
+/**
+ * A day written for a reader, in their locale: `Oct 3, 2026` by default. The day as it says, in no
+ * zone, so `2026-10-03` reads the 3rd wherever the reader is. A moment is written as the day it
+ * fell on, as {@link dayOf} reads it, so a timestamp needs no `dayOf` first. A string that is
+ * neither is an empty string, as a moment that does not parse is in `formatDate`.
+ *
+ * @param day - A day, or an ISO string, epoch milliseconds or a `Date`.
+ * @param style - `weekday` for `3 Sat` (`Sat 3` in British English), `short` for `Oct 3`,
+ * `longNoYear` for `October 3`, `medium` for `Oct 3, 2026` (the default, and what `formatDate`
+ * writes), `long` for `October 3, 2026`, `fullNoYear` for `Saturday, October 3`, `full` for
+ * `Saturday, October 3, 2026`.
+ * @param timeZone - The zone a moment is read in, as in {@link dayOf}. A day is in none.
+ */
+export function formatDay(
+  day: Day | Moment,
+  style: DayStyle = "medium",
+  timeZone?: string,
+): string {
+  // A string shaped as a day is read as one, so `2026-02-31` is nothing rather than the March day
+  // `Date` rolls it on to.
+  const isDayShaped = typeof day === "string" && DAY_PATTERN.test(day);
+  const written = isDayShaped ? day : dayOf(day, timeZone);
+  const time = written === undefined ? undefined : utcMidnight(written);
   if (time === undefined) {
     return "";
   }
-  return new Intl.DateTimeFormat(undefined, { ...DAY_FORMATS[style], timeZone: "UTC" }).format(
-    time,
-  );
+  return dayFormatter(style).format(time);
 }

@@ -7,6 +7,7 @@ import {
   formatDate,
   formatDateTime,
   formatDuration,
+  formatMoney,
   formatPercent,
   formatRate,
   joinStats,
@@ -31,11 +32,12 @@ describe("formatBytes", () => {
   it("chooses the unit after rounding, so a size just under one reads as the one above", () => {
     expect(formatBytes(1048575)).toBe("1.0 MB");
     expect(formatBytes(1024 ** 3 - 1)).toBe("1.0 GB");
-    expect(formatBytes(1024 * 1023.94)).toBe("1023.9 KB");
+    expect(formatBytes(1024 * 1023.94)).toBe("1.0 MB");
+    expect(formatBytes(1024 * 1023.4)).toBe("1023 KB");
   });
 
   it("stays in gigabytes past the last unit", () => {
-    expect(formatBytes(2048 * 1024 ** 3)).toBe("2048.0 GB");
+    expect(formatBytes(2048 * 1024 ** 3)).toBe("2048 GB");
   });
 
   it("writes binary units, by 1024, on to PiB", () => {
@@ -43,7 +45,7 @@ describe("formatBytes", () => {
     expect(formatBytes(1536, { units: "binary" })).toBe("1.5 KiB");
     expect(formatBytes(3.2 * 1024 ** 3, { units: "binary" })).toBe("3.2 GiB");
     expect(formatBytes(2 * 1024 ** 4, { units: "binary" })).toBe("2.0 TiB");
-    expect(formatBytes(2048 * 1024 ** 5, { units: "binary" })).toBe("2048.0 PiB");
+    expect(formatBytes(2048 * 1024 ** 5, { units: "binary" })).toBe("2048 PiB");
   });
 
   it("writes decimal units, by 1000, as a disk's label does", () => {
@@ -51,6 +53,47 @@ describe("formatBytes", () => {
     expect(formatBytes(1500, { units: "decimal" })).toBe("1.5 kB");
     expect(formatBytes(999_960, { units: "decimal" })).toBe("1.0 MB");
     expect(formatBytes(4e12, { units: "decimal" })).toBe("4.0 TB");
+  });
+
+  it("drops the decimal from 100 up in a unit", () => {
+    expect(formatBytes(500e9, { units: "decimal" })).toBe("500 GB");
+    expect(formatBytes(96 * 1024 ** 3, { units: "binary" })).toBe("96.0 GiB");
+    expect(formatBytes(256 * 1024 ** 3, { units: "binary" })).toBe("256 GiB");
+    // On the figure as written: 99.96 rounds to 100.0, so it is 100.
+    expect(formatBytes(99.96 * 1024)).toBe("100 KB");
+    // And a whole figure that reaches the next unit moves into it.
+    expect(formatBytes(1023.7 * 1024)).toBe("1.0 MB");
+  });
+});
+
+describe("formatMoney", () => {
+  const money = (currency: string, options: Intl.NumberFormatOptions = {}) =>
+    new Intl.NumberFormat(undefined, { style: "currency", currency, ...options });
+
+  it("writes an amount to its currency's places, in the reader's locale", () => {
+    expect(formatMoney(1234.56, "USD")).toBe(money("USD").format(1234.56));
+    expect(formatMoney(12.5, "EUR")).toBe(money("EUR").format(12.5));
+    expect(formatMoney(1200, "JPY")).toBe(money("JPY").format(1200));
+    expect(formatMoney(0, "USD")).toBe(money("USD").format(0));
+  });
+
+  it("writes an amount under the smallest coin to two significant digits", () => {
+    const small = money("USD", { maximumSignificantDigits: 2 });
+    expect(formatMoney(0.0042, "USD")).toBe(small.format(0.0042));
+    expect(formatMoney(-0.0042, "USD")).toBe(small.format(-0.0042));
+    expect(formatMoney(0.01, "USD")).toBe(money("USD").format(0.01));
+  });
+
+  it("puts a code Intl does not know after the bare amount", () => {
+    const bare = (12.5).toLocaleString(undefined, { minimumFractionDigits: 2 });
+    expect(formatMoney(12.5, "XYZQ")).toBe(`${bare} XYZQ`);
+  });
+
+  it.runIf(US_ENGLISH)("is US English's $1,234.56 and $0.0042", () => {
+    expect(formatMoney(1234.56, "USD")).toBe("$1,234.56");
+    expect(formatMoney(0.0042, "USD")).toBe("$0.0042");
+    expect(formatMoney(1200, "JPY")).toBe("¥1,200");
+    expect(formatMoney(12.5, "XYZQ")).toBe("12.50 XYZQ");
   });
 });
 
@@ -141,14 +184,30 @@ describe("joinStats", () => {
 });
 
 describe("formatDuration", () => {
-  it("gives seconds alone under a minute", () => {
+  it("gives milliseconds under a second", () => {
     expect(formatDuration(0)).toBe("0s");
+    expect(formatDuration(0.0004)).toBe("0s");
+    expect(formatDuration(0.45)).toBe("450ms");
+    expect(formatDuration(0.57)).toBe("570ms");
+    expect(formatDuration(0.9996)).toBe("1.0s");
+  });
+
+  it("gives tenths under ten seconds, counted down", () => {
+    expect(formatDuration(1)).toBe("1.0s");
+    expect(formatDuration(3.4)).toBe("3.4s");
+    expect(formatDuration(3.49)).toBe("3.4s");
+    expect(formatDuration(9.99)).toBe("9.9s");
+  });
+
+  it("gives whole seconds to a minute", () => {
+    expect(formatDuration(10)).toBe("10s");
     expect(formatDuration(59.9)).toBe("59s");
   });
 
-  it("gives minutes alone under an hour", () => {
-    expect(formatDuration(60)).toBe("1m");
-    expect(formatDuration(3599)).toBe("59m");
+  it("gives minutes and seconds under an hour", () => {
+    expect(formatDuration(60)).toBe("1m 0s");
+    expect(formatDuration(5 * 60 + 12)).toBe("5m 12s");
+    expect(formatDuration(3599)).toBe("59m 59s");
   });
 
   it("gives the two largest units from an hour up", () => {
@@ -239,6 +298,17 @@ describe("formatAgo", () => {
 
   it("reads forwards for a moment still to come", () => {
     expect(formatAgo(now + 2 * 3600 * 1000, now)).toBe(relative.format(2, "hour"));
+  });
+
+  it("reads a moment ahead of now as now when it can only be past", () => {
+    const ahead = now + 2 * 60 * 1000;
+    expect(formatAgo(ahead, now, { pastOnly: true })).toBe(relative.format(0, "second"));
+    expect(formatAgo(now + 86_400 * 1000, now, { pastOnly: true, by: "day" })).toBe(
+      relative.format(0, "day"),
+    );
+    expect(formatAgo(now - 5 * 60 * 1000, now, { pastOnly: true })).toBe(
+      relative.format(-5, "minute"),
+    );
   });
 
   it("is empty for a moment that does not parse", () => {
