@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "A key cap for a shortcut written beside its action, in a tooltip, a menu row or a shortcuts dialog: shadcn's Kbd and KbdGroup, on both halves.",
+  "registryDependencies": [
+    "@cubeui/utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/kbd-base.ts",
+      "content": "/**\n * What `kbd.tsx` (native) and `kbd.web.tsx` (web) share. Its own module because Metro resolves\n * `./kbd` to `kbd.web.tsx` on web.\n */\n\n/**\n * A key cap: a quiet fill inside a quiet edge, as tall as a 12px line and its border, and never\n * narrower than it is tall so a lone `K` is a square and not a sliver.\n */\nexport const KBD_CLASS =\n  \"h-5 min-w-5 flex-row items-center justify-center gap-1 rounded-sm border border-foreground/10 bg-foreground/10 px-1\";\n\n/** The label on a cap, in the sans face: a browser draws `<kbd>` in monospace otherwise. */\nexport const KBD_TEXT_CLASS = \"font-sans text-xs text-foreground\";\n\n/** The caps of one chord, side by side. */\nexport const KBD_GROUP_CLASS = \"flex-row items-center gap-1\";\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "registry/ui/kbd.tsx",
+      "content": "/**\n * A key cap, for a shortcut written beside the action it starts: in a tooltip, a menu row or a\n * shortcuts dialog. `kbd.web.tsx` is the web counterpart, shadcn's `<kbd>`, and `kbd-base.ts` holds\n * the look they share.\n *\n * Three apps drew this by hand, each with its own border, padding and type size. `KbdGroup` sets\n * the caps of one chord side by side; `chordKeys` (`@cubeui/hotkey`) is what goes on them, ⌘ on a\n * Mac and Ctrl elsewhere:\n *\n * ```tsx\n * <KbdGroup>{chordKeys(\"mod+k\").map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup>\n * ```\n *\n * On a device it draws the same cap, for a shortcuts list on a tablet with a keyboard; React\n * Native has no app-wide key events, so `useHotkey` does not fire there.\n */\nimport type * as React from \"react\";\nimport { Text, View } from \"react-native\";\nimport { KBD_CLASS, KBD_GROUP_CLASS, KBD_TEXT_CLASS } from \"@/components/ui/kbd-base\";\nimport { cn } from \"@/lib/utils\";\n\ntype KbdProps = Omit<React.ComponentProps<typeof View>, \"className\" | \"children\"> & {\n  /** What is on the key: `⌘`, `K`, `Esc`. Words are drawn in the cap's own type. */\n  children?: React.ReactNode;\n  /** Classes for the cap. */\n  className?: string | undefined;\n};\n\n/** One key, as its cap is labelled. */\nfunction Kbd({ className, children, ...props }: KbdProps) {\n  const isWords = typeof children === \"string\" || typeof children === \"number\";\n  return (\n    <View {...props} className={cn(KBD_CLASS, className)}>\n      {isWords ? <Text className={KBD_TEXT_CLASS}>{children}</Text> : children}\n    </View>\n  );\n}\n\ntype KbdGroupProps = Omit<React.ComponentProps<typeof View>, \"className\"> & {\n  /** Classes for the row of caps. */\n  className?: string | undefined;\n};\n\n/** The caps of one chord, side by side: `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. */\nfunction KbdGroup({ className, ...props }: KbdGroupProps) {\n  return <View {...props} className={cn(KBD_GROUP_CLASS, className)} />;\n}\n\nexport type { KbdGroupProps, KbdProps };\nexport { Kbd, KbdGroup };\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "registry/ui/kbd.web.tsx",
+      "content": "/**\n * The web key cap: shadcn's `Kbd` and `KbdGroup`, a `<kbd>` each, every `<kbd>` prop passed\n * through. `kbd.tsx` is the native counterpart and has the reasoning; `kbd-base.ts` holds the look\n * they share.\n *\n * Inside a tooltip, whose bubble is the foreground colour, the cap turns over with it: its edge and\n * fill are the page colour at the quiet steps and its label the page colour, as shadcn's does.\n */\nimport type * as React from \"react\";\nimport { KBD_CLASS, KBD_GROUP_CLASS, KBD_TEXT_CLASS } from \"@/components/ui/kbd-base\";\nimport { cn } from \"@/lib/utils\";\n\ntype KbdProps = React.ComponentProps<\"kbd\">;\n\n/** One key, as its cap is labelled. */\nfunction Kbd({ className, ...props }: KbdProps) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"pointer-events-none inline-flex w-fit select-none [&_svg:not([class*='size-'])]:size-3.5\",\n        KBD_CLASS,\n        KBD_TEXT_CLASS,\n        \"[[data-slot=tooltip-content]_&]:border-background/40 [[data-slot=tooltip-content]_&]:bg-background/10 [[data-slot=tooltip-content]_&]:text-background\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\ntype KbdGroupProps = React.ComponentProps<\"kbd\">;\n\n/** The caps of one chord, side by side: `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. */\nfunction KbdGroup({ className, ...props }: KbdGroupProps) {\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\"inline-flex\", KBD_GROUP_CLASS, className)}\n      {...props}\n    />\n  );\n}\n\nexport type { KbdGroupProps, KbdProps };\nexport { Kbd, KbdGroup };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

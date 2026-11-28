@@ -2,6 +2,9 @@
 
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
+**Contents:** [Date and date range](#date-and-date-range) · [Period stepper](#period-stepper) ·
+[Numbers, sizes and dates as text](#numbers-sizes-and-dates-as-text) · [Calendar days](#calendar-days)
+
 ## Date and date range
 
 ```tsx
@@ -234,20 +237,67 @@ where an app would otherwise write its own `lib/format.ts`.
 |---|---|
 | `formatCount(1204)` | `1,204` |
 | `formatCount(3, "file")`, `formatCount(2, "entry", "entries")` | `3 files`, `2 entries` |
+| `formatCompact(1234)`, `formatCompact(3_400_000)` | `1.2K`, `3.4M` — for a count whose last digits do not matter, such as tokens |
+| `formatPercent(0.425)`, `formatPercent(0.425, 1)` | `43%`, `42.5%` — it takes a ratio, so divide a 0–100 reading by 100 |
 | `formatBytes(1536)` | `1.5 KB` — B to GB, a step is 1024 |
+| `formatBytes(size, { units: "binary" })`, `{ units: "decimal" }` | `1.5 KiB` up to PiB by 1024, `1.5 kB` up to PB by 1000 — when the reader picks, or a disk's label is what they compare |
+| `formatRate(bytesPerSecond, { units: "binary" })` | `1.4 MiB/s` — `formatBytes`, per second |
 | `formatDuration(11520)` | `3h 12m` — also `42s`, `5m`, `2d 4h`; it takes seconds |
 | `formatDate(note.updatedAt)` | `Oct 3, 2026`, in the reader's locale |
 | `formatDateTime(doc.addedAt)` | `Oct 3, 2026, 2:32 PM`, in the reader's locale |
 | `formatAgo(note.updatedAt)` | `3 days ago`, `yesterday`, `now` under a minute; 23½ hours is `yesterday` |
 | `formatAgo(call.at, undefined, { style: "narrow" })` | `5m ago`, `3d ago`, `in 2h` — for a dense column |
+| `formatAgo(person.lastSeen, undefined, { by: "day" })` | `today`, `yesterday`, `3 days ago`, then weeks — calendar days crossed, so 11pm last night is `yesterday` at 9am |
 | `joinStats(formatCount(1, "file"), formatCount(2, "chunk"), locked && "human-only")` | `1 file · 2 chunks · human-only` |
 
 `formatDate`, `formatDateTime` and `formatAgo` take an ISO string, epoch milliseconds or a `Date`,
 and return an empty string for one that does not parse, so a missing timestamp draws nothing.
 `formatAgo` takes a second argument, the moment to count from, for a screen that ticks its own
-clock, and a third, `{ style: "narrow" }`, for a column too tight for `5 minutes ago`. Do not keep
-a `formatRelativeTime` of your own for the short form.
+clock, and a third, `{ style: "narrow" }`, for a column too tight for `5 minutes ago`, or
+`{ by: "day" }` for a date whose hour does not matter. Do not keep a `formatRelativeTime` of your
+own for the short form, or a `relativeTime` that says "Today". The words are the locale's own and
+lower case; a label that starts a line takes `capitalize`. A bare day, `"2026-10-03"`, is read as
+that day in the reader's zone, not UTC's midnight, so it is never written as the day before.
+
+None of them takes `null`. What a missing reading shows — a dash, "unknown", nothing — is that
+screen's call: `bytes === null ? "—" : formatBytes(bytes)`.
 
 `joinStats` is the line of facts under a title — an `Item`'s description, a card's subtitle. It
 leaves out a part that is `""`, `false`, `null` or `undefined`, so a fact that only sometimes
 applies is written inline with `&&`. Do not join them by hand with `" · "` and a `filter`.
+
+## Calendar days
+
+A day with no time — a habit's day, a page per day, a birthday, a chart's axis — is a `YYYY-MM-DD`
+string, and `@cubeui/day` installs `@/lib/day` to work with it. Use it instead of a `today()`, an
+`addDays` or a `parseLocalDay` of your own: those copies disagreed about time zones, and
+`new Date("2026-10-03")` is the evening before anywhere west of Greenwich.
+
+| Call | Gives |
+|---|---|
+| `today()`, `today(me.timeZone)` | `2026-10-03`, in the reader's zone or the one named |
+| `dayOf(note.createdAt)`, `dayOf(at, "Europe/Berlin")` | The day a moment fell on, or `undefined` for one that does not parse |
+| `parseDay(params.day)` | The day, or `undefined` for anything that is not `YYYY-MM-DD` or not on the calendar (`2026-02-31`) |
+| `dayToDate(day)` | Its local midnight as a `Date`, for a `DatePicker` or a `Calendar` |
+| `addDays(day, 1)`, `addDays(day, -7)` | `2026-10-04`, `2026-09-26` — across months and clock changes |
+| `daysBetween(from, to)` | Whole days, negative when `to` is earlier |
+| `startOfWeek(day)`, `startOfWeek(day, 0)` | The Monday of its week (ISO 8601), or the Sunday |
+| `formatDay(day)`, `"short"`, `"long"`, `"full"` | `Oct 3, 2026` (what `formatDate` writes), `Oct 3`, `October 3, 2026`, `Saturday, October 3, 2026` |
+
+`addDays`, `daysBetween`, `startOfWeek` and `dayToDate` throw a `RangeError` for a string that is
+not a day, so check one from a URL or a field with `parseDay` first. `formatDay` writes the day it
+says in any zone. "Today" or "Yesterday" over a day's rows is `formatAgo(day, undefined, { by: "day" })`.
+
+**A screen that stays open holds `useToday()`** (`@cubeui/today`, both halves) rather than reading
+`today()` once. It moves on at midnight and when the app comes back to the front — focus and
+`visibilitychange` on the web, `AppState` on device — from one clock the whole app shares, and a
+component re-renders only when the day changes. It takes the same `timeZone`:
+
+```tsx
+import { useToday } from "@/components/ui/today";
+import { addDays } from "@/lib/day";
+
+const day = useToday();
+const { data } = useQuery({ queryKey: ["habits", day], queryFn: () => api.habits(day) });
+const yesterday = addDays(day, -1);
+```

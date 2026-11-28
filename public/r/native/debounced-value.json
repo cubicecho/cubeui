@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "debounced-value",
+  "title": "Debounced Value",
+  "description": "useDebouncedValue(value, delayMs): a value that follows another once it has held still, for a lookup that asks a server once typing pauses. SearchInput waits on its own through `onSettledText`.",
+  "files": [
+    {
+      "path": "registry/ui/debounced-value.tsx",
+      "content": "/**\n * `useDebouncedValue`: a value that follows another once it has stopped changing. What a filter\n * that asks a server reads, so the query runs once a word is typed rather than once a key.\n *\n * Five apps wrote this beside a search or a lookup, as a `useDebounced` hook of their own or a\n * `setTimeout` in an effect. A `SearchInput` already waits on its own (`onSettledText` and\n * `debounce`); this is for every other value that settles: a field in a form that is checked\n * against the server, a URL being typed, a slider's position.\n */\nimport { useEffect, useState } from \"react\";\n\n/**\n * `value`, once it has held still for `delayMs`: each change restarts the wait, and the first\n * render has the value at once. A component that holds both reads `value` for what it draws and\n * this for what it asks a server.\n *\n * @param value - The value as it is now, such as the text in a field.\n * @param delayMs - How long the value has to hold still, in milliseconds. 250 waits out a word.\n */\nexport function useDebouncedValue<T>(value: T, delayMs: number): T {\n  const [settled, setSettled] = useState(value);\n  useEffect(() => {\n    const timer = setTimeout(() => setSettled(value), delayMs);\n    return () => clearTimeout(timer);\n  }, [value, delayMs]);\n  return settled;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

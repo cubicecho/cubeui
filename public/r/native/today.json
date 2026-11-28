@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "today",
+  "title": "Today",
+  "description": "useToday(): the calendar day it is, kept current across midnight and when the app comes back to the front (focus and visibilitychange on the web, AppState on device), from one clock every caller shares.",
+  "registryDependencies": [
+    "@cubeui/day"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/today-base.ts",
+      "content": "/**\n * What `today.tsx` (device) and `today.web.tsx` (web) share: one clock for the app, which every\n * `useToday` listens to. Its own module because Metro resolves `./today` to the web file on web.\n *\n * Polled rather than timed for midnight, because a timer set for midnight does not fire while a\n * laptop sleeps; each half adds the moment its platform says the app came back to the front.\n */\n\n/** How often the day is read again: at most this late after midnight. */\nconst POLL_MS = 60_000;\n\n/**\n * The `subscribe` that `useSyncExternalStore` takes, over one clock: started by the first caller,\n * stopped with the last, and told to check by a tick or by `listenForReturn`.\n *\n * @param listenForReturn - Calls `check` when the app comes back to the front, and returns what\n * stops it listening.\n */\nexport function todayClock(\n  listenForReturn: (check: () => void) => () => void,\n): (listener: () => void) => () => void {\n  const listeners = new Set<() => void>();\n  let stop: (() => void) | null = null;\n  const check = () => {\n    for (const listener of listeners) {\n      listener();\n    }\n  };\n  return (listener) => {\n    listeners.add(listener);\n    if (stop === null) {\n      const timer = setInterval(check, POLL_MS);\n      const stopListening = listenForReturn(check);\n      stop = () => {\n        clearInterval(timer);\n        stopListening();\n      };\n    }\n    return () => {\n      listeners.delete(listener);\n      if (listeners.size === 0) {\n        stop?.();\n        stop = null;\n      }\n    };\n  };\n}\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "registry/ui/today.tsx",
+      "content": "/**\n * `useToday`: the calendar day it is, kept current while the app stays open, on device.\n * `today.web.tsx` is the web half and `today-base.ts` the clock they share.\n *\n * An app that reads `today()` once at render still thinks it is yesterday when it is brought back\n * the next morning, and two components that each read it can disagree across midnight while the\n * day is a cache key. So one clock for the app, read again every minute and the moment `AppState`\n * turns `active`, and every caller hears the same answer at once.\n */\nimport { useSyncExternalStore } from \"react\";\nimport { AppState } from \"react-native\";\nimport { todayClock } from \"@/components/ui/today-base\";\nimport { type Day, today } from \"@/lib/day\";\n\nconst subscribe = todayClock((check) => {\n  const subscription = AppState.addEventListener(\"change\", (state) => {\n    if (state === \"active\") {\n      check();\n    }\n  });\n  return () => subscription.remove();\n});\n\n/**\n * The day it is, `YYYY-MM-DD`, in the reader's zone or in `timeZone`, moving on at midnight and\n * when the app comes back to the front after the day has changed. A component re-renders only\n * when the day does.\n *\n * @param timeZone - An IANA zone, `Europe/Berlin`: a user's own zone kept on the server. Left out,\n * the reader's own.\n */\nexport function useToday(timeZone?: string): Day {\n  const read = () => today(timeZone);\n  return useSyncExternalStore(subscribe, read, read);\n}\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "registry/ui/today.web.tsx",
+      "content": "/**\n * `useToday`: the calendar day it is, kept current while the page stays open, on the web.\n * `today.tsx` is the device half, and its header has the reasoning.\n *\n * Read again every minute and the moment the page comes back: the window's `focus`, and\n * `visibilitychange` for a tab brought to the front. Nothing touches `window` at import.\n */\nimport { useSyncExternalStore } from \"react\";\nimport { todayClock } from \"@/components/ui/today-base\";\nimport { type Day, today } from \"@/lib/day\";\n\nconst subscribe = todayClock((check) => {\n  window.addEventListener(\"focus\", check);\n  document.addEventListener(\"visibilitychange\", check);\n  return () => {\n    window.removeEventListener(\"focus\", check);\n    document.removeEventListener(\"visibilitychange\", check);\n  };\n});\n\n/**\n * The day it is, `YYYY-MM-DD`, in the reader's zone or in `timeZone`, moving on at midnight and\n * when the page comes back to the front after the day has changed. A component re-renders only\n * when the day does.\n *\n * @param timeZone - An IANA zone, `Europe/Berlin`: a user's own zone kept on the server. Left out,\n * the reader's own.\n */\nexport function useToday(timeZone?: string): Day {\n  const read = () => today(timeZone);\n  return useSyncExternalStore(subscribe, read, read);\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

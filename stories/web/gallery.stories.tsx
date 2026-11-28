@@ -122,6 +122,7 @@ import {
 import { FilePicker, FilePickerButton } from "@/components/ui/file-picker";
 import { createAppForm, Form } from "@/components/ui/form";
 import { FormElement } from "@/components/ui/form-element";
+import { chordKeys } from "@/components/ui/hotkey";
 import {
   ArrowLeft,
   Calendar as CalendarIcon,
@@ -152,6 +153,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { KeyValueEditor } from "@/components/ui/key-value-editor";
 import { KeyValueField } from "@/components/ui/key-value-field";
 import { Label } from "@/components/ui/label";
@@ -252,6 +254,10 @@ const NOT_SHOWN: Record<string, string> = {
   color: "Colour maths, functions only.",
   "readable-text-color": "A function; the tinted badge takes its ink from it.",
   format: "Functions that write a count, a size, a duration and a date as text.",
+  day: "Functions over a `YYYY-MM-DD` day: today, parsed, moved, counted and written out.",
+  today: "A hook: the day it is, kept current across midnight.",
+  "debounced-value": "A hook: a value once it has held still, for a lookup that asks a server.",
+  hotkey: "A hook and its chord helpers; the key caps in the Kbd section are labelled by it.",
   "bottom-bar": "Two hooks; the toasts rise above SidebarLayout's bottom bar through them.",
   "frame-focus-guard":
     "Nothing to draw; menus, dialogs, popovers and selects hold it while they are open.",
@@ -396,6 +402,29 @@ function Buttons() {
         }
       />
     </div>
+  );
+}
+
+function KeyCaps() {
+  return (
+    <Row
+      content={
+        <>
+          <KbdGroup>
+            {chordKeys("mod+k").map((key) => (
+              <Kbd key={key}>{key}</Kbd>
+            ))}
+          </KbdGroup>
+          <KbdGroup>
+            {chordKeys("mod+shift+e").map((key) => (
+              <Kbd key={key}>{key}</Kbd>
+            ))}
+          </KbdGroup>
+          <Kbd>?</Kbd>
+          <Kbd>Esc</Kbd>
+        </>
+      }
+    />
   );
 }
 
@@ -1702,6 +1731,7 @@ const sections: GallerySection[] = [
   // Primitives
   { title: "Button", items: ["button"], content: <Buttons /> },
   { title: "Badge", items: ["badge"], content: <Badges /> },
+  { title: "Key caps", items: ["kbd"], content: <KeyCaps /> },
   {
     title: "Status badge",
     items: ["status-badge"],

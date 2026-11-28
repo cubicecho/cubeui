@@ -124,6 +124,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "../../registry/ui/item.tsx";
+import { Kbd, KbdGroup } from "../../registry/ui/kbd.tsx";
 import { KeyValueEditor } from "../../registry/ui/key-value-editor";
 import { KeyValueField } from "../../registry/ui/key-value-field";
 import { Label } from "../../registry/ui/label.tsx";
@@ -222,6 +223,11 @@ const NOT_SHOWN: Record<string, string> = {
   color: "Colour maths helpers. Functions, not components.",
   "readable-text-color": "Picks black or white text for a background. A function, not a component.",
   format: "Writes a count, a size, a duration and a date as text. Functions, not components.",
+  day: "Works with a `YYYY-MM-DD` day: today, parsed, moved, counted, written out. Functions.",
+  today: "A hook: the day it is, kept current across midnight and when the app comes back.",
+  "debounced-value": "A hook: a value once it has held still. Not a component.",
+  hotkey:
+    "A hook for a keyboard shortcut, which does nothing on device: React Native has no app-wide key events.",
   "bottom-bar": "Two hooks a toast rises above a layout's bottom bar through. Not a component.",
   "frame-focus-guard":
     "Keeps a framed page from taking focus out of an open overlay. Web only: a device has no frames.",
@@ -838,6 +844,20 @@ const sections: GallerySection[] = [
           />
         </Row>
       </Stack>
+    ),
+  },
+  {
+    title: "Key caps",
+    items: ["kbd"],
+    content: (
+      <Row>
+        <KbdGroup>
+          <Kbd>Ctrl</Kbd>
+          <Kbd>K</Kbd>
+        </KbdGroup>
+        <Kbd>?</Kbd>
+        <Kbd>Esc</Kbd>
+      </Row>
     ),
   },
   {

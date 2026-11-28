@@ -124,9 +124,11 @@ its badges with the buttons in `actionSlot`.
 | A dot for something live, connected, stale or failing, pulsing or still — see [controls/display.md](controls/display.md#status-dot) | `Badge` with no children, `pulse` | `@cubeui/badge` |
 | A colour-coded thing — see [controls/display.md](controls/display.md#colour) | `ColorDot`, `Card accentColor`, `readableTextColor` | `@cubeui/color-dot`, `@cubeui/card`, `@cubeui/readable-text-color` |
 | A count, a file size, a duration, a date or "3 days ago" as text, and a row of them joined with ` · ` — see [controls/dates.md](controls/dates.md#numbers-sizes-and-dates-as-text) | `formatCount`, `formatBytes`, `formatDuration`, `formatDate`, `formatDateTime`, `formatAgo`, `joinStats` | `@cubeui/format` |
+| A `YYYY-MM-DD` day; today kept live | `@/lib/day`, `useToday` | `@cubeui/day`, `@cubeui/today` |
 | A text field with an icon inside it — see [controls/inputs.md](controls/inputs.md#an-icon-in-an-input) | `Input leadingSlot`, `Input trailingSlot` | `@cubeui/input` |
 | A tag picker: chips on a trigger, a searchable list in a sheet, each chip removable — see [controls/combobox.md](controls/combobox.md#several-at-once) | `Combobox multiple` | `@cubeui/combobox` |
-| A search or filter box — see [controls/inputs.md](controls/inputs.md#search) | `SearchInput` | `@cubeui/search-input` |
+| A search box; a debounced value — see [controls/inputs.md](controls/inputs.md#search) | `SearchInput`, `useDebouncedValue` | `@cubeui/search-input` |
+| Key caps, shortcuts — see [controls/menus.md](controls/menus.md#keyboard-shortcuts) | `Kbd`, `useHotkey` | `@cubeui/kbd`, `@cubeui/hotkey` |
 | A search box over rows that filter as you type, each chosen by a press — see [controls/menus.md](controls/menus.md#command) | `Command` and its parts | `@cubeui/command` |
 | A tag or filter chip the user can take off — see [controls/badges.md](controls/badges.md#removable-badge) | `Badge onRemove` | `@cubeui/badge` |
 | A status as a badge, from the app's map of statuses — see [controls/badges.md](controls/badges.md#status-badge) | `StatusBadge` | `@cubeui/status-badge` |

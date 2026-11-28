@@ -1,0 +1,164 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  addDays,
+  dayOf,
+  daysBetween,
+  dayToDate,
+  formatDay,
+  parseDay,
+  startOfWeek,
+  today,
+} from "./day";
+import { formatDate } from "./format";
+
+/** Where the run is in US English, the examples the TSDoc gives can be checked word for word. */
+const US_ENGLISH = new Intl.NumberFormat().resolvedOptions().locale === "en-US";
+
+describe("dayOf", () => {
+  it("is the day a moment fell on in the reader's zone", () => {
+    expect(dayOf(new Date(2026, 9, 3, 23, 59))).toBe("2026-10-03");
+    expect(dayOf(new Date(2026, 9, 3, 0, 0).getTime())).toBe("2026-10-03");
+  });
+
+  it("is the day in a named zone", () => {
+    const instant = "2026-10-03T23:30:00Z";
+    expect(dayOf(instant, "UTC")).toBe("2026-10-03");
+    expect(dayOf(instant, "Europe/Berlin")).toBe("2026-10-04");
+    expect(dayOf(instant, "America/Los_Angeles")).toBe("2026-10-03");
+    expect(dayOf("2026-10-03T03:00:00Z", "America/Los_Angeles")).toBe("2026-10-02");
+  });
+
+  it("is a bare day itself, in any zone", () => {
+    expect(dayOf("2026-10-03")).toBe("2026-10-03");
+    expect(dayOf("2026-10-03", "Pacific/Kiritimati")).toBe("2026-10-03");
+  });
+
+  it("is undefined for a moment that does not parse", () => {
+    expect(dayOf("not a date")).toBeUndefined();
+    expect(dayOf(Number.NaN)).toBeUndefined();
+  });
+});
+
+describe("today", () => {
+  it("is the day of the clock now", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 31, 23, 59, 59));
+      expect(today()).toBe("2026-01-31");
+      vi.setSystemTime(new Date(2026, 1, 1, 0, 0, 1));
+      expect(today()).toBe("2026-02-01");
+      vi.setSystemTime(new Date("2026-02-01T05:00:00Z"));
+      expect(today("America/Los_Angeles")).toBe("2026-01-31");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("parseDay", () => {
+  it("is a day the calendar has", () => {
+    expect(parseDay("2026-10-03")).toBe("2026-10-03");
+    expect(parseDay("2028-02-29")).toBe("2028-02-29");
+  });
+
+  it("is undefined for a day the calendar does not have", () => {
+    expect(parseDay("2026-02-29")).toBeUndefined();
+    expect(parseDay("2026-02-31")).toBeUndefined();
+    expect(parseDay("2026-13-01")).toBeUndefined();
+    expect(parseDay("2026-00-10")).toBeUndefined();
+  });
+
+  it("is undefined for anything that is not YYYY-MM-DD", () => {
+    expect(parseDay("2026-1-3")).toBeUndefined();
+    expect(parseDay("2026-10-03T00:00:00Z")).toBeUndefined();
+    expect(parseDay("")).toBeUndefined();
+    expect(parseDay(null)).toBeUndefined();
+    expect(parseDay(undefined)).toBeUndefined();
+  });
+});
+
+describe("dayToDate", () => {
+  it("is the day's local midnight", () => {
+    expect(dayToDate("2026-10-03")).toEqual(new Date(2026, 9, 3));
+  });
+
+  it("goes back to the same day", () => {
+    expect(dayOf(dayToDate("2026-03-29"))).toBe("2026-03-29");
+  });
+
+  it("throws for a string that is not a day", () => {
+    expect(() => dayToDate("2026-02-31")).toThrow(RangeError);
+  });
+});
+
+describe("addDays", () => {
+  it("moves along the calendar, across months and years", () => {
+    expect(addDays("2026-10-03", 1)).toBe("2026-10-04");
+    expect(addDays("2026-02-28", 1)).toBe("2026-03-01");
+    expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-01-01", -1)).toBe("2025-12-31");
+    expect(addDays("2026-10-03", 0)).toBe("2026-10-03");
+  });
+
+  it("moves one day across a change of the clocks", () => {
+    expect(addDays("2026-03-28", 1)).toBe("2026-03-29");
+    expect(addDays("2026-03-29", 1)).toBe("2026-03-30");
+    expect(addDays("2026-11-01", 1)).toBe("2026-11-02");
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts whole days, negative backwards", () => {
+    expect(daysBetween("2026-10-03", "2026-10-04")).toBe(1);
+    expect(daysBetween("2026-10-03", "2026-10-03")).toBe(0);
+    expect(daysBetween("2026-10-04", "2026-10-03")).toBe(-1);
+    expect(daysBetween("2026-01-01", "2027-01-01")).toBe(365);
+    expect(daysBetween("2026-03-01", "2026-04-01")).toBe(31);
+  });
+});
+
+describe("startOfWeek", () => {
+  it("is the Monday of the week, as ISO 8601 has it", () => {
+    // 2026-10-03 is a Saturday.
+    expect(startOfWeek("2026-10-03")).toBe("2026-09-28");
+    expect(startOfWeek("2026-09-28")).toBe("2026-09-28");
+    expect(startOfWeek("2026-10-04")).toBe("2026-09-28");
+  });
+
+  it("starts on another day when asked", () => {
+    expect(startOfWeek("2026-10-03", 0)).toBe("2026-09-27");
+    expect(startOfWeek("2026-09-27", 0)).toBe("2026-09-27");
+    expect(startOfWeek("2026-10-03", 6)).toBe("2026-10-03");
+  });
+});
+
+describe("formatDay", () => {
+  const utc = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(undefined, { ...options, timeZone: "UTC" }).format(
+      Date.UTC(2026, 9, 3),
+    );
+
+  it("writes the day as formatDate does by default", () => {
+    expect(formatDay("2026-10-03")).toBe(formatDate("2026-10-03"));
+    expect(formatDay("2026-10-03")).toBe(formatDate(new Date(2026, 9, 3, 12)));
+  });
+
+  it("writes each style in the reader's locale", () => {
+    expect(formatDay("2026-10-03", "short")).toBe(utc({ month: "short", day: "numeric" }));
+    expect(formatDay("2026-10-03", "long")).toBe(utc({ dateStyle: "long" }));
+    expect(formatDay("2026-10-03", "full")).toBe(utc({ dateStyle: "full" }));
+  });
+
+  it.runIf(US_ENGLISH)("is US English's Oct 3 and Saturday, October 3, 2026", () => {
+    expect(formatDay("2026-10-03", "short")).toBe("Oct 3");
+    expect(formatDay("2026-10-03")).toBe("Oct 3, 2026");
+    expect(formatDay("2026-10-03", "long")).toBe("October 3, 2026");
+    expect(formatDay("2026-10-03", "full")).toBe("Saturday, October 3, 2026");
+  });
+
+  it("is empty for a string that is not a day", () => {
+    expect(formatDay("2026-02-31")).toBe("");
+    expect(formatDay("soon")).toBe("");
+  });
+});

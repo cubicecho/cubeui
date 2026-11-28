@@ -210,3 +210,53 @@ a picker or a palette needs a list that is not a tag picker.
   makes the input row and the list read as one panel wherever it is not the whole surface — on a
   page, in a card. With the fill gone only the rule is left. Do not restyle `CommandInput`'s
   height or border either; if it looks wrong, the `Command` is in the wrong container.
+
+## Keyboard shortcuts
+
+A page-wide shortcut is `useHotkey(chord, handler, options)` from `@cubeui/hotkey`, and the keys
+written beside the action it starts are `Kbd` caps from `@cubeui/kbd`. Do not keep a
+`lib/hotkeys.ts`, an `isTyping` or a `<kbd>` with classes of your own.
+
+```tsx
+import { chordKeys, chordLabel, useHotkey } from "@/components/ui/hotkey";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+
+useHotkey("mod+k", () => setPaletteOpen(true));
+useHotkey("mod+s", save, { whileTyping: true, enabled: isDirty });
+
+<Button variant="outline" iconSlot={<Search />} content="Search" onPress={() => setPaletteOpen(true)}
+  trailingSlot={<KbdGroup>{chordKeys("mod+k").map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup>} />
+<Button size="icon" aria-label="Search" hint={`Search (${chordLabel("mod+k")})`} iconSlot={<Search />} />
+```
+
+- **A chord is a string**: modifiers, then the key, joined by `+` — `mod+k`, `mod+shift+e`, `?`,
+  `Escape`. `mod` is ⌘ on an Apple keyboard and Ctrl elsewhere; `ctrl`, `alt` and `shift` are
+  those keys everywhere. The key is `KeyboardEvent.key` in any case, and a letter or digit also
+  matches by where it sits, so `mod+k` fires on a layout whose K types another letter.
+- **Modifiers match exactly.** `mod+e` and `mod+shift+e` are two shortcuts. Shift is not checked
+  for a character Shift is how you type, so `?` is just `?`.
+- **It stays quiet** while focus is in a field (`isTyping`: a text input, a text area, a select,
+  editable content, a textbox or combobox role — not a checkbox or a button), inside an open
+  dialog or menu, for a key held down, mid-composition, and for a press something nearer already
+  handled. `whileTyping` lets it fire in a field too: a save key in an editor, or Escape.
+- **It takes the key press from the browser** (`preventDefault`), so `mod+s` saves rather than
+  opening the browser's dialog. Do not bind a chord the browser needs, such as `mod+w` or `mod+t`.
+  The handler is read as of the last render; it need not be memoized.
+- **On a device it does nothing.** React Native has no app-wide key events, with or without a
+  hardware keyboard. An Expo web build listens as the web does. On every platform a shortcut is
+  never the only way to an action: there is a button for it too.
+- **Write the chord with `chordKeys` or `chordLabel`**, never as a literal `⌘K`: they say `⌘K` on
+  a Mac and `Ctrl K` elsewhere, in the order each platform writes modifiers.
+- A `CommandItem`'s shortcut text stays `CommandShortcut`; `Kbd` is for a cap drawn on its own, in
+  a tooltip, a button, a menu row or a shortcuts dialog. Inside a tooltip it turns over with the
+  bubble.
+
+<!-- props:Kbd -->
+`Kbd`'s props, from the TSDoc in `registry/ui/kbd.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` |  | What is on the key: `⌘`, `K`, `Esc`. Words are drawn in the cap's own type. |
+| `className` | `string` |  | Classes for the cap. |
+<!-- /props -->
+

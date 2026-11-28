@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cubeui — components for React Native and the DOM</title>
-<meta name="description" content="A shadcn registry of 125 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
+<meta name="description" content="A shadcn registry of 130 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   /* cubeui's default palette, inlined from tokens/palette.mjs. Values, not an import: the page
@@ -85,7 +85,7 @@
 </header>
 
 <p class="tagline">
-  A shadcn registry of 125 items, authored in React Native and compiled to plain DOM
+  A shadcn registry of 130 items, authored in React Native and compiled to plain DOM
   components. One palette, one component vocabulary, two platforms — and no react-native-web in
   the web half.
 </p>
@@ -201,7 +201,7 @@
 <h2>Items</h2>
 
 <p class="counts">
-  111 on both platforms · 14 web-only · 0 native-only.
+  116 on both platforms · 14 web-only · 0 native-only.
   Anything not marked <span class="tag tag-both">both</span> has no half on the other platform.
 </p>
 
@@ -386,6 +386,16 @@
           <td>A date popover and a time field that commit one Date back — or, with `clearable mode="date"`, an optional date only.</td>
         </tr>
         <tr>
+          <th scope="row"><code>@cubeui/day</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay in the words formatDate writes. Arithmetic on UTC midnights, so a clock change never moves a day.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/debounced-value</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>useDebouncedValue(value, delayMs): a value that follows another once it has held still, for a lookup that asks a server once typing pauses. SearchInput waits on its own through `onSettledText`.</td>
+        </tr>
+        <tr>
           <th scope="row"><code>@cubeui/description-hint</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>A description folded behind a small button beside its title: the button and pane, both named `About &lt;label&gt;`, and the off-screen copy `aria-describedby` still reaches on the web. What `descriptionPlacement="popover"` draws on the bound fields, `CardLayout`, `Section` and `SettingRow`.</td>
@@ -493,7 +503,7 @@
         <tr>
           <th scope="row"><code>@cubeui/format</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
-          <td>How a count, a size in bytes, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatBytes, formatDuration, formatDate, formatDateTime, formatAgo and joinStats, on Intl with no dependency.</td>
+          <td>How a count, a size in bytes, a rate, a percentage, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatCompact, formatPercent, formatBytes (binary or decimal units), formatRate, formatDuration, formatDate, formatDateTime, formatAgo (by time or by calendar day) and joinStats, on Intl with no dependency.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/frame-focus-guard</code></th>
@@ -511,6 +521,11 @@
           <td>The page chassis: chrome that stays, a body that scrolls, floors that let it. Ships the sticky preset alongside the base.</td>
         </tr>
         <tr>
+          <th scope="row"><code>@cubeui/hotkey</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>useHotkey(chord, handler, options): a page-wide shortcut such as `mod+k` (⌘ on a Mac, Ctrl elsewhere) that stays quiet while someone types in a field or works in an open dialog, plus isTyping, matchesChord and the chord's label (⌘K / Ctrl K). On the web; React Native has no app-wide key events, so on device it does nothing.</td>
+        </tr>
+        <tr>
           <th scope="row"><code>@cubeui/icons</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>The icon set, per-icon imports on native and a tree-shaken barrel on web, with the context that gives native icons a colour to inherit.</td>
@@ -524,6 +539,11 @@
           <th scope="row"><code>@cubeui/item</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>shadcn's list-row parts — `Item`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter`, `ItemGroup`, `ItemSeparator` — on both halves, with shadcn's names and props. `size="default"` is shadcn's row; `size="sm"` is `ListItem`'s, which is built from these parts. For a row `ListItem` does not fit: a header or footer line, a badge beside the title.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/kbd</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>A key cap for a shortcut written beside its action, in a tooltip, a menu row or a shortcuts dialog: shadcn's Kbd and KbdGroup, on both halves.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/key-value</code></th>
@@ -804,6 +824,11 @@
           <th scope="row"><code>@cubeui/toast</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>Transient messages for mutations fired outside a form — the failures that otherwise reach only the console.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/today</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>useToday(): the calendar day it is, kept current across midnight and when the app comes back to the front (focus and visibilitychange on the web, AppState on device), from one clock every caller shares.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/toggle-chip</code></th>
