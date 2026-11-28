@@ -6,6 +6,7 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 
 - [Button](#button)
 - [Icon buttons](#icon-buttons)
+- [Load more](#load-more)
 - [Destructive buttons](#destructive-buttons)
   - [Upgrading an earlier install](#upgrading-an-earlier-install)
   - [Type the name to confirm](#type-the-name-to-confirm)
@@ -32,7 +33,7 @@ set (see [native.md](../native.md)).
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "destructive" \| "destructive-outline" \| "positive" \| "positive-outline" \| "info" \| "info-outline" \| "outline" \| "secondary" \| "ghost" \| "link"` |  | What the button does, which picks its colours: `default` for the one to press, `positive` for an action that keeps the work (Save), `info` for one that adds something (Add, New), `destructive` for one that destroys, and `outline` for a quiet one. Each `-outline` is its colour without the fill, for an action that is not the emphasis of its row. `secondary` is an icon inside a field's own border. `ghost` and `link` are kept for shadcn code, and nothing in the registry uses them. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "info" \| "destructive-outline" \| "positive-outline" \| "info-outline"` |  | What the button does, which picks its colours: `default` for the one to press, `positive` for an action that keeps the work (Save), `info` for one that adds something (Add, New), `destructive` for one that destroys, and `outline` for a quiet one. Each `-outline` is its colour without the fill, for an action that is not the emphasis of its row. `secondary` is an icon inside a field's own border. `ghost` and `link` are kept for shadcn code, and nothing in the registry uses them. |
 | `className` | `string` |  | On the button's box, after the variant's and the size's classes. |
 | `content` | `React.ReactNode` |  | The label. A string is drawn in the variant's ink; anything else is rendered as it is — a select's trigger passes the chosen value's own `<Text>`. |
 | `iconSlot` | `SlotNode` |  | Before the label, or alone in an `icon*` size, where `aria-label` is required. |
@@ -168,6 +169,41 @@ device, `onClick` on the web.
 - A string `hint` is the button's accessibility hint, read after the name. A `hint` that is a node
   is only the tooltip there; pass a string when it has to be heard.
 - `type` and `aria-describedby` are web only. A device has no form to submit.
+
+## Load more
+
+The **Load more** button under a paged list is `LoadMoreButton`, on both halves: centred, drawn
+only while there is another page, and disabled with a spinner while it loads. It takes TanStack
+Query's infinite query as it comes:
+
+```tsx
+<LoadMoreButton
+  hasMore={runs.hasNextPage}
+  onLoadMore={runs.fetchNextPage}
+  loading={runs.isFetchingNextPage}
+/>
+```
+
+<!-- props:LoadMoreButton -->
+`LoadMoreButton`'s props, from the TSDoc in `registry/ui/load-more-button.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `hasMore` (required) | `boolean` |  | Whether there is another page: `hasNextPage`. Off, nothing is drawn. |
+| `onLoadMore` (required) | `(() => unknown)` |  | Asks for the next page: `fetchNextPage`, passed as it is. It is called with nothing, so a function whose first parameter is options is not handed the press event as them. |
+| `loading` | `boolean` | `false` | The next page is on its way: `isFetchingNextPage`. The button is disabled and spins. |
+| `label` | `string` | `"Load more"` | What the button says. |
+| `loadingLabel` | `string` | `"Loading…"` | What it says while `loading`. |
+| `className` | `string` |  | On the row the button is centred in. |
+<!-- /props -->
+
+- `onLoadMore` is called with nothing, so `fetchNextPage` can be passed as it is: it is never
+  handed the press event as its options.
+- A list that grows a `limit` instead of fetching pages passes its own answers:
+  `hasMore={rows.length > limit}`, `onLoadMore={() => setLimit(limit + PAGE)}`,
+  `loading={query.isFetching}`.
+- A Show all / Show fewer toggle is not this: it is a `Button` with `aria-pressed`, since it
+  takes rows away as well.
 
 ## Destructive buttons
 

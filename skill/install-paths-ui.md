@@ -15,6 +15,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `badge` | web | `components/ui/badge.tsx`; also `badge-base.ts` | `import { Badge, badgeVariants } from "@/components/ui/badge"` |
 | `badge` | native | `components/ui/badge.tsx`; also `badge-base.ts`, `badge.web.tsx` | `import { Badge, badgeVariants } from "@/components/ui/badge"` |
 | `badge-stories` | web | `components/ui/badge.stories.tsx` | — (stories) |
+| `breakdown-bar` | both | `components/ui/breakdown-bar.tsx` | `import { BreakdownBar } from "@/components/ui/breakdown-bar"` |
 | `button` | both | `components/ui/button.tsx` | `import { Button, buttonTextVariants, buttonVariants, isIconSize } from "@/components/ui/button"` |
 | `button-stories` | web | `components/ui/button.stories.tsx` | — (stories) |
 | `calendar` | web | `components/ui/calendar.tsx`; also `calendar-base.ts` | `import { Calendar } from "@/components/ui/calendar"` |
@@ -59,13 +60,17 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `item` | native | `components/ui/item.tsx`; also `item-base.ts`, `item.web.tsx` | `import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, … 4 more } from "@/components/ui/item"` |
 | `kbd` | web | `components/ui/kbd.tsx`; also `kbd-base.ts` | `import { Kbd, KbdGroup } from "@/components/ui/kbd"` |
 | `kbd` | native | `components/ui/kbd.tsx`; also `kbd-base.ts`, `kbd.web.tsx` | `import { Kbd, KbdGroup } from "@/components/ui/kbd"` |
+| `key-value-editor` | both | `components/ui/key-value-editor.tsx` | `import { KeyValueEditor } from "@/components/ui/key-value-editor"` |
+| `key-value-field` | both | `components/ui/key-value-field.tsx` | `import { KeyValueField } from "@/components/ui/key-value-field"` |
 | `label` | web | `components/ui/label.tsx`; also `label-base.ts` | `import { Label } from "@/components/ui/label"` |
 | `label` | native | `components/ui/label.tsx`; also `label-base.ts`, `label.web.tsx` | `import { Label } from "@/components/ui/label"` |
+| `load-more-button` | both | `components/ui/load-more-button.tsx` | `import { LoadMoreButton } from "@/components/ui/load-more-button"` |
 | `menu` | web | `components/ui/menu.tsx`; also `menu-base.ts` | `import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, … 2 more } from "@/components/ui/menu"` |
 | `menu` | native | `components/ui/menu.tsx`; also `menu-base.ts`, `menu.web.tsx` | `import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, … 2 more } from "@/components/ui/menu"` |
 | `overflows` | web | `components/ui/overflows.tsx` | `import { useOverflows } from "@/components/ui/overflows"` |
 | `overflows` | native | `components/ui/overflows.tsx`; also `overflows.web.tsx` | `import { useOverflows } from "@/components/ui/overflows"` |
 | `overlay` | both | `components/ui/overlay.tsx` | `import { useTopLayer, OverlayHost, OverlayLayer, OverlayPortal } from "@/components/ui/overlay"` |
+| `period-stepper` | both | `components/ui/period-stepper.tsx` | `import { PeriodStepper } from "@/components/ui/period-stepper"` |
 | `popover` | web | `components/ui/popover.tsx`; also `popover-base.ts` | `import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, … 2 more } from "@/components/ui/popover"` |
 | `popover` | native | `components/ui/popover.tsx`; also `popover-base.ts`, `popover.web.tsx` | `import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, … 2 more } from "@/components/ui/popover"` |
 | `progress` | web | `components/ui/progress.tsx`; also `progress-base.ts` | `import { Progress } from "@/components/ui/progress"` |
@@ -76,6 +81,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `reduced-motion` | native | `components/ui/reduced-motion.tsx`; also `reduced-motion.web.tsx` | `import { useReducedMotion } from "@/components/ui/reduced-motion"` |
 | `search-input` | web | `components/ui/search-input.tsx`; also `search-input-base.ts` | `import { SearchInput } from "@/components/ui/search-input"` |
 | `search-input` | native | `components/ui/search-input.tsx`; also `search-input-base.ts`, `search-input.web.tsx` | `import { SearchInput } from "@/components/ui/search-input"` |
+| `secret-reveal` | both | `components/ui/secret-reveal.tsx` | `import { SecretReveal } from "@/components/ui/secret-reveal"` |
 | `segmented` | both | `components/ui/segmented.tsx` | `import { segmentedItemClass, segmentedTextClass, SegmentedButton, SegmentedGroup } from "@/components/ui/segmented"` |
 | `segmented-field` | both | `components/ui/segmented-field.tsx` | `import { SegmentedField } from "@/components/ui/segmented-field"` |
 | `segmented-stories` | web | `components/ui/segmented.stories.tsx` | — (stories) |
@@ -86,6 +92,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `skeleton` | native | `components/ui/skeleton.tsx`; also `skeleton-base.ts`, `skeleton.web.tsx` | `import { Skeleton } from "@/components/ui/skeleton"` |
 | `spinner` | web | `components/ui/spinner.tsx`; also `spinner-base.ts` | `import { Spinner } from "@/components/ui/spinner"` |
 | `spinner` | native | `components/ui/spinner.tsx`; also `spinner-base.ts`, `spinner.web.tsx` | `import { Spinner } from "@/components/ui/spinner"` |
+| `status-badge` | both | `components/ui/status-badge.tsx` | `import { StatusBadge } from "@/components/ui/status-badge"` |
 | `surface-colors` | web | `components/ui/surface-colors.tsx` | `import { useSurfaceColors } from "@/components/ui/surface-colors"` |
 | `surface-colors` | native | `components/ui/surface-colors.tsx`; also `surface-colors.web.tsx` | `import { useSurfaceColors } from "@/components/ui/surface-colors"` |
 | `switch` | web | `components/ui/switch.tsx`; also `switch-base.ts` | `import { Switch } from "@/components/ui/switch"` |

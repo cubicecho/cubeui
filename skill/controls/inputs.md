@@ -157,23 +157,9 @@ It also takes the props declared in `registry/ui/input-base.ts`: `aria-described
 
 ### Filter bar
 
-A list page's filter bar is a search box, a select or two, and the buttons that act on the list,
-in one wrapping row. There is no component for it — it is one `div`:
-
-```tsx
-<div className="flex flex-wrap items-center gap-2">
-  <SearchInput placeholder="Search runs" value={query} onChangeText={setQuery} wrapperClassName="w-64" />
-  <Combobox options={STATUSES} value={status} onValueChange={setStatus} className="w-40" />
-  <Button variant="outline" onClick={reset} content="Reset" />
-</div>
-```
-
-- `flex-wrap`, so a narrow window stacks the controls rather than squeezing them; `items-center`
-  and `gap-2` so a select and a button sit on the search box's line.
-- Give the search box and each select a width: both are full width by default, and in a row
-  that means one control takes the line.
-- Put it above the list, inside the page's content, not in `PageHeader`'s `actionSlot` — those are
-  the page's actions, not the list's.
+A search box in a row of filters over a list goes in [`FilterBar`](../layout/list-rows.md#filterbar)'s
+`contentSlot`, with a width (`wrapperClassName="w-56"`): the bar wraps the row, shows Clear
+filters while one is set, and announces the count. Do not write the `flex-wrap` row by hand.
 
 ## Password
 

@@ -11,6 +11,7 @@ import { DialogLayout } from "../../registry/layout/dialog-layout";
 import { EmptyState } from "../../registry/layout/empty-state";
 import { ErrorPage } from "../../registry/layout/error-page";
 import { FileTree } from "../../registry/layout/file-tree";
+import { FilterBar } from "../../registry/layout/filter-bar";
 import { GridLayout } from "../../registry/layout/grid-layout";
 import { HeaderContentFooter } from "../../registry/layout/header-content-footer";
 import { List } from "../../registry/layout/list";
@@ -25,6 +26,7 @@ import { SettingRow } from "../../registry/layout/setting-row";
 import { Sidebar, SidebarItem, SidebarSection } from "../../registry/layout/sidebar";
 import { SidebarLayout, SplitLayout } from "../../registry/layout/split-layout";
 import { StatTile } from "../../registry/layout/stat-tile";
+import type { KeyValueRow } from "../../registry/lib/key-value";
 import { Alert } from "../../registry/ui/alert";
 import {
   AlertDialog,
@@ -38,6 +40,7 @@ import {
   AlertDialogTrigger,
 } from "../../registry/ui/alert-dialog.tsx";
 import { Badge } from "../../registry/ui/badge.tsx";
+import { BreakdownBar } from "../../registry/ui/breakdown-bar";
 import { Button } from "../../registry/ui/button";
 import { Calendar } from "../../registry/ui/calendar";
 import {
@@ -122,7 +125,10 @@ import {
   ItemTitle,
 } from "../../registry/ui/item.tsx";
 import { Kbd, KbdGroup } from "../../registry/ui/kbd.tsx";
+import { KeyValueEditor } from "../../registry/ui/key-value-editor";
+import { KeyValueField } from "../../registry/ui/key-value-field";
 import { Label } from "../../registry/ui/label.tsx";
+import { LoadMoreButton } from "../../registry/ui/load-more-button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -132,6 +138,7 @@ import {
   MenuTrigger,
 } from "../../registry/ui/menu.tsx";
 import { PasswordInput } from "../../registry/ui/password-input";
+import { PeriodStepper } from "../../registry/ui/period-stepper";
 import {
   Popover,
   PopoverContent,
@@ -144,6 +151,7 @@ import { Progress } from "../../registry/ui/progress.tsx";
 import { RadioGroup, RadioGroupItem } from "../../registry/ui/radio-group";
 import { RadioGroupField } from "../../registry/ui/radio-group-field";
 import { SearchInput } from "../../registry/ui/search-input.tsx";
+import { SecretReveal } from "../../registry/ui/secret-reveal";
 import { SegmentedButton, SegmentedGroup } from "../../registry/ui/segmented";
 import { SegmentedField } from "../../registry/ui/segmented-field";
 import {
@@ -156,6 +164,7 @@ import {
 import { Separator } from "../../registry/ui/separator";
 import { Skeleton } from "../../registry/ui/skeleton.tsx";
 import { Spinner } from "../../registry/ui/spinner.tsx";
+import { StatusBadge } from "../../registry/ui/status-badge";
 import { Switch } from "../../registry/ui/switch.tsx";
 import { SwitchField } from "../../registry/ui/switch-field.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../registry/ui/tabs.tsx";
@@ -230,6 +239,8 @@ const NOT_SHOWN: Record<string, string> = {
   "number-draft": "Two functions NumberField reads the text being typed with. Not a component.",
   "select-options":
     "The types a select's options list holds, and the walk into groups. Not a component.",
+  "key-value":
+    "Reads `Name: value` lines and turns rows into a record and back. Functions, not components.",
   tree: "`buildTree` nests a flat list of paths. A function; the file tree is drawn from it.",
   "roving-focus":
     "A hook: one tab stop for a radio group, the swatches and the tabs. Web only in effect: a device has no Tab key.",
@@ -264,6 +275,13 @@ const NOT_SHOWN: Record<string, string> = {
 const onButtonPress = fn();
 
 const noop = () => {};
+
+/** How each run status reads in the gallery, an icon beside the two that are a verdict. */
+const RUN_STATUSES = {
+  ok: { label: "Finished", variant: "positive-soft", iconSlot: <CircleCheck /> },
+  error: { label: "Failed", variant: "destructive-soft", iconSlot: <TriangleAlert /> },
+  queued: { label: "Queued", variant: "outline" },
+} as const;
 
 function Stack({ children }: { children: ReactNode }) {
   return <View className="flex-col gap-3">{children}</View>;
@@ -572,6 +590,45 @@ const { useAppForm } = createAppForm({
   SegmentedField,
 });
 
+const { useAppForm: useHeadersForm } = createAppForm({ KeyValueField });
+
+function KeyValues() {
+  const [env, setEnv] = useState<KeyValueRow[]>([{ key: "LOG_LEVEL", value: "info" }]);
+  const form = useHeadersForm({
+    defaultValues: { headers: [{ key: "Authorization", value: "Bearer abc" }] as KeyValueRow[] },
+    onSubmit: noop,
+  });
+  return (
+    <Stack>
+      <KeyValueEditor
+        aria-label="Environment"
+        value={env}
+        onValueChange={setEnv}
+        keyLabel="Variable"
+        valueLabel="Value"
+        addLabel="Add variable"
+      />
+      <form.AppForm>
+        <Form>
+          <form.AppField name="headers">
+            {(field) => (
+              <field.KeyValueField
+                label="Headers"
+                description="Sent with every request."
+                keyLabel="Name"
+                valueLabel="Value"
+                addLabel="Add header"
+                emptyTitle="No headers"
+                masked
+              />
+            )}
+          </form.AppField>
+        </Form>
+      </form.AppForm>
+    </Stack>
+  );
+}
+
 const OWNER_OPTIONS = [
   { value: "ada", label: "Ada Lovelace", group: "Design" },
   { value: "grace", label: "Grace Hopper", group: "Engineering" },
@@ -703,6 +760,12 @@ function Rows() {
             <PropertyRow label="Owner" value="Dana Whitfield" />
             <PropertyRow label="Region" value="eu-west-1" hint="Set when created" />
             <PropertyRow label="Plan" value={<Badge variant="secondary">Team</Badge>} />
+            <PropertyRow
+              label="Workspace ID"
+              value="ws_8f2c41d07a"
+              code
+              copyValue="ws_8f2c41d07a"
+            />
           </>
         }
       />
@@ -799,7 +862,7 @@ const sections: GallerySection[] = [
   },
   {
     title: "Badges and chips",
-    items: ["badge", "toggle-chip"],
+    items: ["badge", "toggle-chip", "status-badge"],
     content: (
       <Stack>
         <Row>
@@ -824,6 +887,12 @@ const sections: GallerySection[] = [
           <ToggleChip selected={false} size="sm" onPress={noop}>
             Small
           </ToggleChip>
+        </Row>
+        <Row>
+          <StatusBadge status="ok" statuses={RUN_STATUSES} />
+          <StatusBadge status="error" statuses={RUN_STATUSES} />
+          <StatusBadge status="queued" statuses={RUN_STATUSES} />
+          <StatusBadge status="cancelled" statuses={RUN_STATUSES} />
         </Row>
       </Stack>
     ),
@@ -885,6 +954,24 @@ const sections: GallerySection[] = [
     ),
   },
   {
+    title: "A secret shown once",
+    items: ["secret-reveal"],
+    content: (
+      <SecretReveal
+        value="mcp_live_7f3c9a1e5b2d4f60a8c1e9b7d3f5a2c4"
+        label="API key"
+        title="Copy it now"
+        description="Only its hash is kept, so it will not be shown again."
+      />
+    ),
+  },
+  {
+    title: "Names and values",
+    items: ["key-value-editor", "key-value-field"],
+    description: "Rows of two boxes; on a phone the name sits over the value.",
+    content: <KeyValues />,
+  },
+  {
     title: "Alerts",
     items: ["alert"],
     content: (
@@ -902,11 +989,18 @@ const sections: GallerySection[] = [
   },
   {
     title: "Progress and loading",
-    items: ["progress", "spinner", "skeleton"],
+    items: ["progress", "breakdown-bar", "spinner", "skeleton"],
     content: (
       <Stack>
         <Progress value={40} label="Upload" valueLabel="40%" />
         <Progress value={100} label="Import" valueLabel="Done" />
+        <Progress value={86} warningAt={80} negativeAt={95} label="Context window" />
+        <BreakdownBar
+          parts={[
+            { label: "Focus", value: 5400, color: "#0284c7", valueLabel: "1h 30m" },
+            { label: "Distracting", value: 1800, color: "#d97706", valueLabel: "30m" },
+          ]}
+        />
         <Row>
           <Spinner label="Loading projects" />
           <Caption>Spinner</Caption>
@@ -1018,6 +1112,37 @@ const sections: GallerySection[] = [
         onSelect={noop}
         meta={(node) => (node.type === "file" ? "1 KB" : null)}
       />
+    ),
+  },
+  {
+    title: "Filter bar, period stepper and Load more",
+    items: ["filter-bar", "period-stepper", "load-more-button"],
+    content: (
+      <Stack>
+        <FilterBar
+          contentSlot={
+            <>
+              <SearchInput label="Search runs" placeholder="Search runs" wrapperClassName="w-48" />
+              <ToggleChip selected onPress={noop}>
+                Failed
+              </ToggleChip>
+            </>
+          }
+          status="3 of 40 runs"
+          isFiltered
+          onClear={noop}
+        />
+        <PeriodStepper
+          label="Week of 16 Nov"
+          previousLabel="Previous week"
+          nextLabel="Next week"
+          onPrevious={noop}
+          onNext={noop}
+          onToday={noop}
+          todayLabel="This week"
+        />
+        <LoadMoreButton hasMore onLoadMore={noop} />
+      </Stack>
     ),
   },
   {

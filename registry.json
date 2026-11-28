@@ -378,6 +378,32 @@
       ]
     },
     {
+      "name": "load-more-button",
+      "type": "registry:ui",
+      "title": "Load more button",
+      "description": "The centred Load more button under a paged list, drawn only while `hasMore`, disabled with a spinner while `loading`: TanStack Query's `hasNextPage`, `fetchNextPage` and `isFetchingNextPage` as they come.",
+      "registryDependencies": ["@cubeui/button", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/load-more-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "period-stepper",
+      "type": "registry:ui",
+      "title": "Period stepper",
+      "description": "Previous and next around the period shown, and Today while it is not the current one, above a day, week or month view. Each step is a press or a router link, and `canGoNext` refuses one into the future. No date maths: the caller's labels and answers.",
+      "registryDependencies": ["@cubeui/button", "@cubeui/icons", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/period-stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "password-input",
       "type": "registry:component",
       "title": "Password Input",
@@ -877,8 +903,8 @@
       "name": "property-list",
       "type": "registry:component",
       "title": "Property List",
-      "description": "Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `<dl>` of `<dt>`/`<dd>` groups on the web, `role=\"list\"` on device; `layout=\"inline\"` puts labels beside values and wraps to stacked when narrow.",
-      "registryDependencies": ["@cubeui/utils"],
+      "description": "Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `<dl>` of `<dt>`/`<dd>` groups on the web, `role=\"list\"` on device; `layout=\"inline\"` puts labels beside values and wraps to stacked when narrow. `copyValue` draws a `CopyButton` at a row's end, and `code` draws a string value as code.",
+      "registryDependencies": ["@cubeui/utils", "@cubeui/copy-button"],
       "files": [
         {
           "path": "registry/layout/property-list.tsx",
@@ -926,6 +952,19 @@
       "files": [
         {
           "path": "registry/layout/stat-tile.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Filter Bar",
+      "description": "The row of filters over a list: the app's controls in `contentSlot`, in a row that wraps; a Clear filters button while `isFiltered`, calling `onClear`; a muted `status` line such as \"12 of 40 runs\", announced politely; and `actionSlot` at the far end. It holds no filter state.",
+      "registryDependencies": ["@cubeui/button", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/layout/filter-bar.tsx",
           "type": "registry:component"
         }
       ]
@@ -986,7 +1025,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
+      "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words; `warningAt` and `negativeAt` turn the fill `warning` and then `negative` as it fills. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
       "registryDependencies": ["@cubeui/utils", "@cubeui/reduced-motion"],
       "files": [
         {
@@ -999,6 +1038,24 @@
         },
         {
           "path": "registry/ui/progress.web.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breakdown-bar",
+      "type": "registry:ui",
+      "title": "Breakdown Bar",
+      "description": "A whole split into its parts: one bar drawn in each part's share, and a legend under it naming each part with its amount and its share, so colour is never the only way to tell them apart. Each part's colour is the caller's hex, made to show in the theme it is drawn in, as `ColorDot`'s is.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/color",
+        "@cubeui/surface-colors",
+        "@cubeui/color-dot"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/breakdown-bar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1086,6 +1143,19 @@
       ]
     },
     {
+      "name": "status-badge",
+      "type": "registry:ui",
+      "title": "Status badge",
+      "description": "A status as a Badge, looked up in the app's typed map of statuses to a label, a variant and an optional icon. A status the map does not know is drawn as its own text in `outline`.",
+      "registryDependencies": ["@cubeui/badge", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/status-badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy button",
@@ -1107,6 +1177,70 @@
         },
         {
           "path": "registry/ui/copy-button.web.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "secret-reveal",
+      "type": "registry:ui",
+      "title": "Secret Reveal",
+      "description": "A key or a secret shown the one time it can be: a warning `Alert` with the app's own `title` and `description`, then the `value` in a wrapped `CodeBlock` titled by `label`, with a `CopyButton` named \"Copy {label}\". The body of a dialog or card; its Done stays in that shell's footer.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/alert",
+        "@cubeui/code",
+        "@cubeui/copy-button"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/secret-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "key-value",
+      "type": "registry:lib",
+      "title": "Key and value",
+      "description": "Name and value pairs as text and as rows: `parseKeyValueLines`, which reads `Name: value` lines into a record and reports each line with no `:`, no name, or a name used again; `formatKeyValueLines`, which writes them back; and `recordToRows`, `rowsToRecord` and `duplicateKeys`, for a `KeyValueEditor`'s rows.",
+      "files": [
+        {
+          "path": "registry/lib/key-value.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "key-value-editor",
+      "type": "registry:ui",
+      "title": "Key Value Editor",
+      "description": "Name and value pairs — HTTP headers, environment variables — as rows of two boxes, each removable, with an add button under them. Every box and button is named by its row's place (\"Name 2\", \"Remove row 2\"); the two boxes stack on a narrow screen; `masked` hides the values behind a show button.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/key-value",
+        "@cubeui/button",
+        "@cubeui/icons",
+        "@cubeui/input",
+        "@cubeui/password-input",
+        "@cubeui/empty-state"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/key-value-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "key-value-field",
+      "type": "registry:ui",
+      "title": "Key Value Field",
+      "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.",
+      "registryDependencies": ["@cubeui/key-value", "@cubeui/key-value-editor", "@cubeui/form"],
+      "files": [
+        {
+          "path": "registry/ui/key-value-field.tsx",
           "type": "registry:ui"
         }
       ]

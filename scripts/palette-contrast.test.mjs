@@ -248,6 +248,41 @@ for (const [set, map] of sets) {
 }
 
 /**
+ * A mark that says something with its colour alone is 3:1 against what it is drawn on (WCAG
+ * 1.4.11): a status dot — `Badge`'s in each status, `default`'s `neutral` and `secondary`'s `/60`
+ * grey — on the page, a card and a row under the pointer, and `Progress`'s fill, at each tone
+ * `warningAt` and `negativeAt` give it, on its `/10` track over the page or a card.
+ *
+ * A dot on a chosen tab is not on the tint: `TabsTrigger` rings its `trailingSlot` in the list's
+ * background, because on `bg-active/40` a dot is under 3:1 in some palettes, and on `/60` about 2:1.
+ */
+const DOTS = [["positive"], ["warning"], ["negative"], ["info"], ["neutral"], ["foreground", 0.6]];
+const DOT_SURFACES = ["background", "secondary", "hover"];
+const FILL_TONES = ["neutral", "warning", "negative"];
+const TRACK_ALPHA = 0.1;
+for (const [set, map] of sets) {
+  test(`${set}: a status dot and a progress fill are 3:1 or more`, () => {
+    const short = (mark, alpha, surface) => {
+      const r = Math.round(ratio(map[mark], surfaceRgb(map, surface), alpha) * 100) / 100;
+      const name = `${mark}${alpha ? `@${alpha}` : ""} on ${surfaceName(surface)}`;
+      return r < MARK_APART ? [`${name}: ${r.toFixed(2)}:1, needs ${MARK_APART}`] : [];
+    };
+    const dots = DOTS.flatMap(([mark, alpha]) =>
+      DOT_SURFACES.flatMap((surface) => short(mark, alpha, surface)),
+    );
+    const fills = FILL_TONES.flatMap((tone) =>
+      SURFACES.flatMap((surface) =>
+        short(tone, undefined, [
+          [surface, 1],
+          ["foreground", TRACK_ALPHA],
+        ]),
+      ),
+    );
+    assert.deepEqual([...dots, ...fills], []);
+  });
+}
+
+/**
  * Nothing draws a focus ring: a focused thing looks hovered. An unchosen thing and a filled button
  * take `bg-hover` with `text-foreground`, so for each solid fill a control rests on, the hover fill
  * has to differ from it by 3:1 (WCAG 2.4.13's change of contrast) on the surfaces it sits on, and

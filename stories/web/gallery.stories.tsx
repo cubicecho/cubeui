@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorPage } from "@/components/error-page";
 import { FieldRow } from "@/components/field-row";
 import { FileTree } from "@/components/file-tree";
+import { FilterBar } from "@/components/filter-bar";
 import { FormField } from "@/components/form-field";
 import { GridLayout } from "@/components/grid-layout";
 import { HeaderContentFooter } from "@/components/header-content-footer";
@@ -57,6 +58,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { BreakdownBar } from "@/components/ui/breakdown-bar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -152,7 +154,10 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { KeyValueEditor } from "@/components/ui/key-value-editor";
+import { KeyValueField } from "@/components/ui/key-value-field";
 import { Label } from "@/components/ui/label";
+import { LoadMoreButton } from "@/components/ui/load-more-button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -161,6 +166,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { PeriodStepper } from "@/components/ui/period-stepper";
 import {
   Popover,
   PopoverClose,
@@ -174,6 +180,7 @@ import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { RadioGroupField } from "@/components/ui/radio-group-field";
 import { SearchInput } from "@/components/ui/search-input";
+import { SecretReveal } from "@/components/ui/secret-reveal";
 import { SegmentedButton, SegmentedGroup } from "@/components/ui/segmented";
 import { SegmentedField } from "@/components/ui/segmented-field";
 import {
@@ -188,6 +195,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { StatusBadge, type StatusLook } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { SwitchField } from "@/components/ui/switch-field";
 import {
@@ -205,6 +213,7 @@ import { ThemePicker } from "@/components/ui/theme-picker";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { ToggleChip } from "@/components/ui/toggle-chip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { KeyValueRow } from "@/lib/key-value";
 import { readableTextColor } from "@/lib/readable-text-color";
 import registry from "../../registry.web.json";
 import { Gallery, type GallerySection, unaccountedItems } from "../gallery/gallery";
@@ -258,6 +267,7 @@ const NOT_SHOWN: Record<string, string> = {
   "form-binding": "Types and one function; the form fields are bound to a form through them.",
   "number-draft": "Two functions; NumberField reads the text being typed with them.",
   "select-options": "Types and functions; the selects read their options list through them.",
+  "key-value": "Functions; they read `Name: value` lines, and turn editor rows into a record.",
   tree: "`buildTree`, a function; the file tree is drawn from what it returns.",
   "roving-focus":
     "A hook; the radio group, the swatches and the device tabs are one tab stop by it.",
@@ -621,6 +631,13 @@ function Feedback() {
             }
           />
           <Progress value={40} label="Upload" valueLabel="40%" />
+          <Progress value={86} warningAt={80} negativeAt={95} label="Context window" />
+          <BreakdownBar
+            parts={[
+              { label: "Focus", value: 5400, color: "#0284c7", valueLabel: "1h 30m" },
+              { label: "Distracting", value: 1800, color: "#d97706", valueLabel: "30m" },
+            ]}
+          />
           <Separator />
           <div className="flex h-6 items-center gap-3 text-foreground text-sm">
             <span>Left</span>
@@ -1256,6 +1273,49 @@ const HOOK_TAGS = [
   { value: "work", label: "Work" },
 ];
 
+const { useAppForm: useHeadersForm } = createAppForm({ KeyValueField });
+
+function KeyValues() {
+  const [env, setEnv] = useState<KeyValueRow[]>([{ key: "LOG_LEVEL", value: "info" }]);
+  const form = useHeadersForm({
+    defaultValues: { headers: [{ key: "Authorization", value: "Bearer abc" }] as KeyValueRow[] },
+    onSubmit: noop,
+  });
+  return (
+    <Stack
+      content={
+        <>
+          <KeyValueEditor
+            aria-label="Environment"
+            value={env}
+            onValueChange={setEnv}
+            keyLabel="Variable"
+            valueLabel="Value"
+            addLabel="Add variable"
+          />
+          <form.AppForm>
+            <Form>
+              <form.AppField name="headers">
+                {(field) => (
+                  <field.KeyValueField
+                    label="Headers"
+                    description="Sent with every request."
+                    keyLabel="Name"
+                    valueLabel="Value"
+                    addLabel="Add header"
+                    emptyTitle="No headers"
+                    masked
+                  />
+                )}
+              </form.AppField>
+            </Form>
+          </form.AppForm>
+        </>
+      }
+    />
+  );
+}
+
 function HookFormSample() {
   const form = useHookForm({
     defaultValues: {
@@ -1439,7 +1499,9 @@ function Properties() {
             <PropertyRow
               label="API key"
               value="sk-live-…1234"
-              actionSlot={<CopyButton value="sk-live-1234" label="Copy the key" />}
+              code
+              copyValue="sk-live-1234"
+              copyLabel="Copy the key"
             />
           </>
         }
@@ -1478,6 +1540,55 @@ function SettingRows() {
         description="Everything in this workspace, as JSON."
         actionSlot={<Button size="sm" variant="outline" content="Export" />}
       />
+    </div>
+  );
+}
+
+/** A filter bar over a list, one filter set: the button that clears it and the count it leaves. */
+function FilterBars() {
+  const [failedOnly, setFailedOnly] = useState(true);
+  return (
+    <FilterBar
+      contentSlot={
+        <>
+          <SearchInput label="Search runs" placeholder="Search runs" wrapperClassName="w-56" />
+          <ToggleChip selected={failedOnly} onClick={() => setFailedOnly(failedOnly === false)}>
+            Failed
+          </ToggleChip>
+        </>
+      }
+      status={failedOnly ? "3 of 40 runs" : undefined}
+      isFiltered={failedOnly}
+      onClear={() => setFailedOnly(false)}
+      actionSlot={<Button variant="outline" iconSlot={<Download />} content="Export" />}
+    />
+  );
+}
+
+/** How each run status reads, with an icon beside the two that are a verdict. */
+const RUN_STATUSES = {
+  ok: { label: "Finished", variant: "positive-soft", iconSlot: <Check /> },
+  error: { label: "Failed", variant: "destructive-soft", iconSlot: <TriangleAlert /> },
+  queued: { label: "Queued", variant: "outline" },
+} satisfies Record<string, StatusLook>;
+
+/** Load more under a list, and a week stepped back from the current one. */
+function Paging() {
+  const [weeksBack, setWeeksBack] = useState(1);
+  return (
+    <div className="flex flex-col gap-4">
+      <PeriodStepper
+        label={weeksBack === 0 ? "This week" : `${weeksBack} weeks ago`}
+        previousLabel="Previous week"
+        nextLabel="Next week"
+        onPrevious={() => setWeeksBack(weeksBack + 1)}
+        onNext={() => setWeeksBack(weeksBack - 1)}
+        canGoNext={weeksBack > 0}
+        isCurrent={weeksBack === 0}
+        onToday={() => setWeeksBack(0)}
+        todayLabel="This week"
+      />
+      <LoadMoreButton hasMore onLoadMore={noop} />
     </div>
   );
 }
@@ -1622,6 +1733,19 @@ const sections: GallerySection[] = [
   { title: "Badge", items: ["badge"], content: <Badges /> },
   { title: "Key caps", items: ["kbd"], content: <KeyCaps /> },
   {
+    title: "Status badge",
+    items: ["status-badge"],
+    description: "A status looked up in the app's map; one it does not know is drawn as it came.",
+    content: (
+      <div className="flex flex-wrap gap-2">
+        <StatusBadge status="ok" statuses={RUN_STATUSES} />
+        <StatusBadge status="error" statuses={RUN_STATUSES} />
+        <StatusBadge status="queued" statuses={RUN_STATUSES} />
+        <StatusBadge status="cancelled" statuses={RUN_STATUSES} />
+      </div>
+    ),
+  },
+  {
     title: "Icons",
     items: ["icons"],
     description: "A sample of the set. Each takes its size and colour from a class.",
@@ -1634,8 +1758,8 @@ const sections: GallerySection[] = [
   { title: "Code", items: ["code"], content: <CodeSamples /> },
   { title: "Colour bar and dot", items: ["color-bar", "color-dot"], content: <Colors /> },
   {
-    title: "Progress, skeleton, spinner, separator",
-    items: ["progress", "skeleton", "spinner", "separator"],
+    title: "Progress, breakdown, skeleton, spinner, separator",
+    items: ["progress", "breakdown-bar", "skeleton", "spinner", "separator"],
     content: <Feedback />,
   },
   { title: "Tabs", items: ["tabs"], content: <TabsSample /> },
@@ -1696,9 +1820,33 @@ const sections: GallerySection[] = [
     content: <Pickers />,
   },
   {
+    title: "Secret reveal",
+    items: ["secret-reveal"],
+    content: (
+      <div className="max-w-xl">
+        <SecretReveal
+          value="mcp_live_7f3c9a1e5b2d4f60a8c1e9b7d3f5a2c4"
+          label="API key"
+          title="Copy it now"
+          description="Only its hash is kept, so it will not be shown again."
+        />
+      </div>
+    ),
+  },
+  {
+    title: "Key and value editor",
+    items: ["key-value-editor", "key-value-field"],
+    content: <KeyValues />,
+  },
+  {
     title: "Copy, download, icon and confirm buttons",
     items: ["copy-button", "download-button", "confirm-button"],
     content: <IconButtons />,
+  },
+  {
+    title: "Period stepper and Load more",
+    items: ["period-stepper", "load-more-button"],
+    content: <Paging />,
   },
   { title: "Markdown", items: ["markdown"], content: <Markdown content={NOTES} /> },
   { title: "Markdown editor", items: ["markdown-editor"], content: <MarkdownEditing /> },
@@ -1746,6 +1894,7 @@ const sections: GallerySection[] = [
   { title: "Property list", items: ["property-list"], content: <Properties /> },
   { title: "Setting row", items: ["setting-row"], content: <SettingRows /> },
   { title: "Stat tile", items: ["stat-tile"], content: <StatTiles /> },
+  { title: "Filter bar", items: ["filter-bar"], content: <FilterBars /> },
   { title: "Load state", items: ["load-state"], content: <LoadStates /> },
   {
     title: "Error page",

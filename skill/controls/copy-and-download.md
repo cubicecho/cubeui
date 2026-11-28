@@ -5,6 +5,7 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 **Contents**
 
 - [Copy button](#copy-button)
+- [A secret shown once](#a-secret-shown-once)
 - [Download button](#download-button)
 
 ## Copy button
@@ -13,12 +14,8 @@ A button that puts a string on the clipboard is `CopyButton`, on both halves. Do
 `useState(copied)` and the `setTimeout(…, 1500)` again:
 
 ```tsx
-<PropertyRow
-  label="Endpoint"
-  value={url}
-  valueClassName="font-mono"
-  actionSlot={<CopyButton value={url} label="Copy endpoint URL" />}
-/>
+// In a PropertyRow, `copyValue` draws it: no CopyButton at the call site.
+<PropertyRow label="Endpoint" value={url} code copyValue={url} copyLabel="Copy endpoint URL" />
 
 <CodeBlock
   content={snippet}
@@ -39,7 +36,7 @@ A button that puts a string on the clipboard is `CopyButton`, on both halves. Do
 | --- | --- | --- | --- |
 | `value` (required) | `string` |  | The text that goes on the clipboard. |
 | `label` | `string` |  | The accessible name before the press: say what is copied when the screen has more than one thing that could be — "Copy endpoint URL". The default is `Copy`. For the moment after a press the name is `Copied`, whatever this says. Inside a `CodeBlock` with a `title`, the default is "Copy {title}". At a text size it is also drawn beside the icon. |
-| `variant` | `"default" \| "destructive" \| "destructive-outline" \| "positive" \| "positive-outline" \| "info" \| "info-outline" \| "outline" \| "secondary" \| "ghost" \| "link"` |  | The button's variant. The default is `outline`. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "info" \| "destructive-outline" \| "positive-outline" \| "info-outline"` |  | The button's variant. The default is `outline`. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` |  | The button's size. The default is `icon-sm`, which sits flush in a row of small text; a text size draws `label` beside the icon. |
 | `onCopied` | `(() => void)` |  | Called once the text is on the clipboard — a toast, an analytics event. |
 | `onError` | `((error: unknown) => void)` |  | Called when the clipboard refused the text — an insecure origin, a denied permission. The button does not turn into a tick, so it never claims a copy that did not happen; this is where the caller says so, since a shell holds no toasts. |
@@ -74,6 +71,55 @@ an `absolute` corner over it.
   With the hint it stays focusable (`aria-disabled`), and a press copies nothing and calls neither
   callback. Do not draw a `Button` with the copy glyph in its place.
 
+## A secret shown once
+
+A new API key, a pairing secret, a sign-in link that works once: the warning that it will not be
+shown again, the value in a wrapped `CodeBlock`, and a `CopyButton` named for it, is
+`SecretReveal`, on both halves. Do not write the `Alert`, the `CodeBlock` and the `CopyButton`
+out again:
+
+```tsx
+<DialogLayout
+  open
+  onOpenChange={onOpenChange}
+  title="Your new API key"
+  description="An MCP client with it can reach the buckets you open to MCP, and nothing else."
+  contentSlot={
+    <SecretReveal
+      value={key}
+      label="API key"
+      title="Copy it now"
+      description="Only its hash is kept, so it will not be shown again. A lost key is revoked and replaced."
+    />
+  }
+  footerActionsSlot={(close) => <Button content="Done" onPress={close} />}
+/>
+```
+
+<!-- props:SecretReveal -->
+`SecretReveal`'s props, from the TSDoc in `registry/ui/secret-reveal.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `value` (required) | `string` |  | The secret itself, drawn in full and wrapped at any character, since it has no spaces. |
+| `label` | `string` |  | What it is: "API key", "Pairing secret". The code block's title, and so the copy button's name, "Copy API key". Left out, the block has no header and the button is "Copy". |
+| `title` | `ReactNode` |  | The warning's title, in a few words: "Copy it now". The warning is drawn when this or `description` is given; leave both out when the dialog's own title already says it. |
+| `description` | `ReactNode` |  | The warning's line: why it will not be shown again, and what to do if it is lost — "Only its hash is kept, so it will not be shown again. A lost key is revoked and replaced." |
+| `copyLabel` | `string` |  | The copy button's name, when "Copy {label}" is not the right one. |
+| `className` | `string` |  | On the root, the column the warning and the block stand in. |
+<!-- /props -->
+
+- It is the dialog's or card's body, not a dialog: it goes in `contentSlot`, and the Done that
+  closes it stays in the shell's `footerActionsSlot`. More under it — the Claude Code command, the
+  `.mcp.json` — is the app's own `CodeBlock`s, in a fragment with it.
+- `title` and `description` are the warning's, in the app's words: an `Alert variant="warning"`,
+  read as a status. With neither, there is no warning, for a dialog whose own title already says
+  "Copy it now".
+- `label` titles the block and names the copy button "Copy {label}"; `copyLabel` replaces that
+  name. The value always wraps: a key is one long word, and all of it should be on screen.
+- A secret shown again later behind a show button is not this: that is `PasswordInput`, or a
+  masked `PropertyRow` value with `copyValue` holding the whole secret.
+
 ## Download button
 
 A button that saves a file is `DownloadButton`, on both halves. Do not write the busy state, the
@@ -99,7 +145,7 @@ A button that saves a file is `DownloadButton`, on both halves. Do not write the
 | `filename` (required) | `string` |  | The name the file is saved under, extension included: `note.md`. |
 | `mimeType` | `string` |  | The type of a `source` that is a string, and on device of an `href`. A `Blob` carries its own. The default is `text/plain` for a `source`. |
 | `label` | `string` | `"Download"` | What the button says. At a text size (`sm`, `default`, `lg`) it is drawn beside the icon — an "Export" button in a toolbar. At an `icon*` size the square has no room for words, so it is the accessible name alone: say what is downloaded when the screen has more than one thing that could be — "Download note.md". The default is `Download`. |
-| `variant` | `"default" \| "destructive" \| "destructive-outline" \| "positive" \| "positive-outline" \| "info" \| "info-outline" \| "outline" \| "secondary" \| "ghost" \| "link"` | `"outline"` | The button's variant. The default is `outline`. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "info" \| "destructive-outline" \| "positive-outline" \| "info-outline"` | `"outline"` | The button's variant. The default is `outline`. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon-sm"` | The button's size. The default is `icon-sm`, which sits flush in a row of small text; a text size draws `label` beside the icon. |
 | `destination` | `"ask" \| "share" \| "files"` | `"ask"` | Device only: where the file goes. The default is `ask`, which leaves it to the person pressing. The browser has one answer, its own downloads, and ignores this. |
 | `disabled` | `boolean` |  | Off: a press saves nothing. Say why with `hint`, as on `Button` — "Save the note first". |

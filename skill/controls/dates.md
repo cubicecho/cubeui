@@ -2,6 +2,9 @@
 
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
+**Contents:** [Date and date range](#date-and-date-range) · [Period stepper](#period-stepper) ·
+[Numbers, sizes and dates as text](#numbers-sizes-and-dates-as-text) · [Calendar days](#calendar-days)
+
 ## Date and date range
 
 ```tsx
@@ -156,6 +159,74 @@ an end does not have two boxes called "Time":
 
 `DatePicker` is the richer one — `format`, `disabledDates`, `calendarProps`, a range picker, and
 a `FormField`'s `aria-*` on the trigger — and takes `onValueChange`.
+
+## Period stepper
+
+The control over a day, week or month view — ‹ and › around the period shown, and a way back to
+today — is `PeriodStepper`, on both halves. It holds no dates: the caller works out the period,
+its label, the steps either side and whether it is the current one (with `date-fns`, or the
+app's own helpers), and this draws the answer.
+
+```tsx
+<PeriodStepper
+  label={`Week of ${format(start, "d MMM")}`}
+  previousLabel="Previous week"
+  nextLabel="Next week"
+  onPrevious={() => setWeeksBack(weeksBack + 1)}
+  onNext={() => setWeeksBack(weeksBack - 1)}
+  canGoNext={weeksBack > 0}
+  isCurrent={weeksBack === 0}
+  onToday={() => setWeeksBack(0)}
+  todayLabel="This week"
+/>
+
+<PeriodStepper
+  label={formatDay(date)}
+  previousLabel="Previous day"
+  nextLabel="Next day"
+  previousLinkSlot={<Link to={`/${shiftDays(date, -1)}`} />}
+  nextLinkSlot={<Link to={`/${shiftDays(date, 1)}`} />}
+  canGoNext={date < today}
+  nextHint="Tomorrow has not happened yet"
+  isCurrent={date === today}
+  todayLinkSlot={<Link to={`/${today}`} />}
+  todayLabel="Back to today"
+/>
+```
+
+<!-- props:PeriodStepper -->
+`PeriodStepper`'s props, from the TSDoc in `registry/ui/period-stepper.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `label` | `string` |  | The period shown, in the reader's words: "Week of 23 Nov", "Thursday 26 November". Drawn between the steps and announced politely as it changes, so a step is heard as well as seen. |
+| `labelSlot` | `SlotNode` |  | A control in the label's place, for a period the reader can also pick: a date input or a `DatePicker`. It names itself, so nothing is announced for it. Wins over `label`. |
+| `previousLabel` (required) | `string` |  | The ‹ button's name, which is all an icon says: "Previous week". |
+| `nextLabel` (required) | `string` |  | The › button's name: "Next week". |
+| `onPrevious` | `(() => void)` |  | Steps back a period. Or give `previousLinkSlot`. |
+| `previousLinkSlot` | `ReactElement` |  | Steps back as a router link instead: an element with no children, `<Link to="/2026-11-25" />`. |
+| `onNext` | `(() => void)` |  | Steps forward a period. Or give `nextLinkSlot`. |
+| `nextLinkSlot` | `ReactElement` |  | Steps forward as a router link instead. Dropped while `canGoNext` is off, so it is no link. |
+| `canGoPrevious` | `boolean` | `true` | Whether there is a period before this one to step to. Off, ‹ is disabled. |
+| `canGoNext` | `boolean` | `true` | Whether there is a period after this one to step to: off once the next would be in the future. Off, › is disabled. |
+| `nextHint` | `string` |  | Why › is disabled, read and shown as its tooltip while `canGoNext` is off: "Tomorrow has not happened yet". With it, the disabled button keeps its focus so it can be asked. |
+| `isCurrent` | `boolean` | `false` | Whether the period shown is the current one: today, this week. On, Today is not drawn. |
+| `onToday` | `(() => void)` |  | Jumps back to the current period. With it, or `todayLinkSlot`, Today is drawn. |
+| `todayLinkSlot` | `ReactElement` |  | Jumps back as a router link instead. |
+| `todayLabel` | `string` | `"Today"` | The Today button's label: "This week", "Back to today". |
+| `className` | `string` |  | On the row. |
+<!-- /props -->
+
+- `previousLabel` and `nextLabel` are required: they are all the icon-only steps say. Name the
+  period in them ("Previous week"), not just "Previous".
+- Each step is a press (`onPrevious`, `onNext`, `onToday`) or a router link (`previousLinkSlot`,
+  `nextLinkSlot`, `todayLinkSlot`), an element with no children, as `Button`'s `linkSlot` is.
+- `canGoNext={false}` disables › — once the next period would be in the future — and drops its
+  link, since a disabled anchor is still an anchor. `nextHint` says why, as the button's tooltip
+  and description. `canGoPrevious` is the same for ‹.
+- Today is drawn only while `isCurrent` is off and `onToday` or `todayLinkSlot` is given.
+- `label` is announced politely as it changes, so a step is heard as well as seen. A date the
+  reader can also pick goes in `labelSlot` instead: a `DatePicker`, which names itself.
 
 ## Numbers, sizes and dates as text
 

@@ -1,6 +1,6 @@
 ---
 name: cubeui
-description: How to use the cubeui components (PageLayout, GridLayout, HeaderContentFooter, CardLayout, DialogLayout, PageHeader, SplitLayout, SidebarLayout, AppBar, Sidebar, SidebarSection, SidebarItem, AppBarItem, Section, PropertyList, PropertyRow, FormField, FieldRow, useAppForm and its bound fields, ColorPicker, Collapsible, StatTile, SettingRow, CenteredCardLayout, Markdown, MarkdownEditor on the web; Menu, Combobox, SegmentedGroup, SegmentedButton, ThemePicker, useThemePreference, usePalettePreference, PaletteProvider, ConfirmButton, CopyButton, DownloadButton, CodeBlock, DatePicker, DateRangePicker, DateTimeInput, SearchInput, PasswordInput, ColorDot, readableTextColor, Command and the icon set on both; Form, ConfirmDialog, LoadState and the React Native primitives in an Expo app) in a project that installs them from the cubeui shadcn registry. Read before building a page shell, a page title block, a card, a sign-in page, a dialog, a two-pane screen, an app's navigation sidebar or top bar, a section heading, a part of a page that shows and hides, a settings row with a switch, select or button at its end, a list of read-only label and value rows, a dashboard's row of figures or the filter tiles over a list, a form, an icon-only button, a popover menu of actions or of on/off rows, or a destructive action with shadcn primitives — it says which component owns the shape and which props carry which node, so hand-written scaffolding is not re-derived per screen.
+description: How to use the cubeui components (PageLayout, GridLayout, HeaderContentFooter, CardLayout, DialogLayout, PageHeader, SplitLayout, SidebarLayout, AppBar, Sidebar, SidebarSection, SidebarItem, AppBarItem, Section, PropertyList, PropertyRow, FormField, FieldRow, useAppForm and its bound fields, ColorPicker, Collapsible, StatTile, SettingRow, FilterBar, CenteredCardLayout, Markdown, MarkdownEditor on the web; Menu, Combobox, SegmentedGroup, SegmentedButton, ThemePicker, useThemePreference, usePalettePreference, PaletteProvider, ConfirmButton, CopyButton, SecretReveal, KeyValueEditor, KeyValueField, DownloadButton, CodeBlock, DatePicker, DateRangePicker, DateTimeInput, PeriodStepper, SearchInput, PasswordInput, StatusBadge, LoadMoreButton, ColorDot, readableTextColor, Progress, BreakdownBar, Command and the icon set on both; Form, ConfirmDialog, LoadState and the React Native primitives in an Expo app) in a project that installs them from the cubeui shadcn registry. Read before building a page shell, a page title block, a card, a sign-in page, a dialog, a two-pane screen, an app's navigation sidebar or top bar, a section heading, a part of a page that shows and hides, a settings row with a switch, select or button at its end, a list of read-only label and value rows, a dashboard's row of figures or the filter tiles over a list, a form, an icon-only button, a popover menu of actions or of on/off rows, or a destructive action with shadcn primitives — it says which component owns the shape and which props carry which node, so hand-written scaffolding is not re-derived per screen.
 ---
 
 # cubeui
@@ -66,8 +66,8 @@ the layout: a call site moves between the two halves unchanged.
 
 **So are the layout shells.** `HeaderContentFooter`, `PageHeader`,
 `PageLayout`, `SplitLayout`, `SidebarLayout`, `AppBar`, `Sidebar`, `CardLayout`,
-`CenteredCardLayout`, `DialogLayout`, `GridLayout`, `Section`, `Collapsible`, `CollapsibleRow`, `PropertyList`, `List`, `ListItem`, `FileTree`, `StatTile`
-and `SettingRow` are written once in
+`CenteredCardLayout`, `DialogLayout`, `GridLayout`, `Section`, `Collapsible`, `CollapsibleRow`, `PropertyList`, `List`, `ListItem`, `FileTree`, `StatTile`,
+`SettingRow` and `FilterBar` are written once in
 React Native and compiled to the web, so `@cubeui/page-layout` installs in an Expo project and a
 Vite one alike, with the same props.
 
@@ -110,6 +110,8 @@ In an Expo app the table is [native.md](native.md). The import line for every it
 | A list page's failed / loading / empty rungs, or a detail page's failed / loading / not found, in its `PageLayout`'s body | `LoadState` | [layout/lists.md](layout/lists.md#loadstate), [the detail page](layout/lists.md#detail-pages) |
 | The list rows sit in: the `<ul>`, the rule between rows and the padding around each — instead of a `<ul>`, `divide-y` or `role="list"` of your own | `List` | [layout/list-rows.md](layout/list-rows.md#list) |
 | A list row: an avatar or checkbox, a title over a line, a date and buttons at the far end, optionally pressed to open | `ListItem` | [layout/list-rows.md](layout/list-rows.md#listitem) |
+| The row of filters over a list — search, selects, chips — with an "N of M" count and Clear filters while one is set | `FilterBar` | [layout/list-rows.md](layout/list-rows.md#filterbar) |
+| The Load more button under a paged list — `hasNextPage`, `fetchNextPage`, `isFetchingNextPage` | `LoadMoreButton` | [controls/buttons.md](controls/buttons.md#load-more) |
 | Files and folders, nested as they are on disk: folders that fold, a selected file, a size after a name, rename and delete beside a row, a row dragged onto a folder | `FileTree` | [layout/trees-and-tables.md](layout/trees-and-tables.md#filetree) |
 | What an empty list says: the centred block for a page, or `compact` — one muted line — inside a card, sidebar or popover | `EmptyState` | [layout/lists.md](layout/lists.md#empty-states) |
 | What an error boundary renders when a route threw: the whole screen, `role="alert"`, Try again, the raw message for a bug report — instead of a fallback of your own | `ErrorPage` | [layout/lists.md](layout/lists.md#errorpage) |
@@ -122,6 +124,9 @@ In an Expo app the table is [native.md](native.md). The import line for every it
 | A button, with a label, an icon, a link or a `loading` state | `Button` | [controls/buttons.md](controls/buttons.md#button) |
 | An icon-only button | `Button` in an `icon*` size, with `aria-label` | [controls/buttons.md](controls/buttons.md#icon-buttons) |
 | A button that copies a value — an endpoint, a token, a snippet — and ticks when it has | `CopyButton` | [controls/copy-and-download.md](controls/copy-and-download.md#copy-button) |
+| A key or a secret shown the one time it can be — a new API key, a pairing secret — with its warning and a copy button | `SecretReveal` | [controls/copy-and-download.md](controls/copy-and-download.md#a-secret-shown-once) |
+| Name and value pairs to edit — headers, environment variables — as rows of two boxes with add and remove, or bound to a form | `KeyValueEditor`, `KeyValueField` | [controls/key-value.md](controls/key-value.md#key-value-editor) |
+| `Name: value` lines in a textarea, read into a record with an error per bad line, and written back | `parseKeyValueLines`, `formatKeyValueLines` | [controls/key-value.md](controls/key-value.md#name-value-lines) |
 | A button that saves a file — an export, a note, a report — and waits while it is fetched, or a URL the browser downloads itself (`href`) | `DownloadButton` | [controls/copy-and-download.md](controls/copy-and-download.md#download-button) |
 | A block of preformatted text — a config file, a command, a payload, a log — or one value in a box with a copy button, instead of a `<pre>` | `CodeBlock` | [controls/code-and-markdown.md](controls/code-and-markdown.md#code-block) |
 | A Markdown string drawn as a document — a note, a README, a skill, a model's answer — instead of `react-markdown` and an element map of your own (web only) | `Markdown` | [controls/code-and-markdown.md](controls/code-and-markdown.md#markdown) |
@@ -142,13 +147,17 @@ In an Expo app the table is [native.md](native.md). The import line for every it
 | A `YYYY-MM-DD` day — today, a day from a URL, the next day, days between, the week's Monday, the day written out — and today kept current across midnight | `@/lib/day`, `useToday` | [controls/dates.md](controls/dates.md#calendar-days) |
 | A date and a time as one `Date` on both halves — or, with `clearable mode="date"`, an optional date only | `DateTimeInput` | [controls/dates.md](controls/dates.md#date-and-date-range) |
 | A date, a date with its time in the popover, or a start and an end, behind one full-width trigger, on both halves | `DatePicker`, `DateRangePicker` | [controls/dates.md](controls/dates.md#date-and-date-range) |
-| How much of something is done: an upload, a re-embed, a context window filling | `Progress` | [controls/display.md](controls/display.md#progress) |
+| ‹ and › around a day, week or month, with Today, and › refused once the next period is in the future | `PeriodStepper` | [controls/dates.md](controls/dates.md#period-stepper) |
+| How much of something is done: an upload, a re-embed, a context window that warns as it fills | `Progress`, `warningAt`, `negativeAt` | [controls/progress.md](controls/progress.md#progress) |
+| A whole split into its parts, with a legend: tokens by source, time by kind | `BreakdownBar` | [controls/progress.md](controls/progress.md#breakdown-bar) |
+| A dot for something live, connected, stale or failing, pulsing or still | `Badge` with no children, `pulse` | [controls/display.md](controls/display.md#status-dot) |
 | A colour-coded thing: a swatch, a card's accent stripe, legible text on a chip | `ColorDot`, `Card accentColor`, `readableTextColor` | [controls/display.md](controls/display.md#colour) |
 | A text field with an icon inside it at the start, or an icon button at the end | `Input leadingSlot`, `Input trailingSlot` | [controls/inputs.md](controls/inputs.md#an-icon-in-an-input) |
 | A fixed part of a field's value: a URL prefix, a domain, a unit | `Input prefixText`, `Input suffixText` | [controls/inputs.md](controls/inputs.md#fixed-text-in-an-input) |
 | A search or filter box — named, with a ✕ that clears it — alone or in a filter bar | `SearchInput` | [controls/inputs.md](controls/inputs.md#search) |
 | A value that should settle before it is sent — a lookup as the reader types, outside a `SearchInput` | `useDebouncedValue` | [controls/inputs.md](controls/inputs.md#search) |
-| A tag or filter chip with an ✕ that takes it off | `Badge onRemove` | [controls/display.md](controls/display.md#removable-badge) |
+| A tag or filter chip with an ✕ that takes it off | `Badge onRemove` | [controls/badges.md](controls/badges.md#removable-badge) |
+| A status as a badge — a run's, a host's — from the app's map of statuses to words and colours, with a fallback for one it does not know | `StatusBadge` | [controls/badges.md](controls/badges.md#status-badge) |
 | An upload of one file or several, dropped or picked — as text, as bytes (`read="bytes"`, for a `.zip` or an image), unread as a `Blob` with its `size` (`read="none"`, for a large upload), or a whole folder (`directory`) | `FilePicker` | [controls/inputs.md](controls/inputs.md#file-picker) |
 | An Upload button in a page header or toolbar that opens the file dialog directly | `FilePickerButton` | [controls/inputs.md](controls/inputs.md#as-a-button) |
 | A callout on a screen — a key shown once, a fallback in use, the last error — tinted, with an icon | `Alert` | [controls/display.md](controls/display.md#alert) |
