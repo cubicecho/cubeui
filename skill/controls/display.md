@@ -1,12 +1,11 @@
-# cubeui controls: Badges, dots and alerts
+# cubeui controls: Colour, dots and alerts
 
-Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
+Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares. A removable badge and `StatusBadge` are in [badges.md](badges.md).
 
 **Contents**
 
 - [Colour](#colour)
 - [Status dot](#status-dot)
-- [Removable badge](#removable-badge)
 - [Alert](#alert)
 - [Spinner](#spinner)
 - [Toast](#toast)
@@ -107,66 +106,6 @@ halves: the status colours are its `variant`, and it is not `ColorDot`, whose co
   `className="self-center"`.
 - On a tab it goes in `TabsTrigger`'s `trailingSlot` ([icons.md](icons.md)), which rings it in the
   list's background so it shows on the chosen tab's tint.
-
-## Removable badge
-
-A tag or filter chip the user can take off is `Badge` with `onRemove`, on both halves:
-
-```tsx
-<Badge
-  backgroundColor={tag.color}
-  textColor={readableTextColor(tag.color)}
-  onRemove={() => untag(tag)}
->
-  {tag.name}
-</Badge>
-```
-
-<!-- props:Badge -->
-`Badge`'s props, from the TSDoc in `registry/ui/badge.tsx`:
-
-| Prop | Type | Default | What it is |
-| --- | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "warning" \| "info" \| "destructive-soft" \| "positive-soft" \| "warning-soft" \| "info-soft"` | `"default"` | What the badge says, which picks its colours: `default` for a label with nothing to say; `positive`, `warning`, `destructive` and `info` for a status, filled; each `-soft` for the same status as a tint, quieter beside text; `outline` and `secondary` for a quiet tag. `ghost` and `link` are kept for shadcn code. |
-| `backgroundColor` | `string` |  | Overrides the variant's background with a literal colour — for a badge standing in for a user-chosen tag or category. Passing it also drops the variant's label colour, since the caller's background is unknown and `text-neutral-foreground` would be a guess. Pair it with `readableTextColor` when the label has to stay legible on an arbitrary hue. |
-| `textColor` | `string` |  | Overrides the label's colour, for the same case as `backgroundColor`: with an arbitrary hue behind it, neither the variant's label colour nor the `text-foreground` fallback is guaranteed to be legible. `readableTextColor` is what computes the value to pass. |
-| `className` | `string` |  | On the badge's box, the pill or the dot. |
-| `label` | `string` |  | What the dot stands for: its accessible name, and on the web its tooltip under the pointer. In the pill form the text is already the name, so there it only feeds `removeLabel`'s default when the children hold no text of their own. |
-| `onRemove` | `(() => void)` |  | Draws a trailing ✕, a button of its own, that calls this — a tag or a filter chip the user can take off. The ✕ is in the label's colour, and pressing it reaches nothing else on the badge. Ignored by the dot, which has no room for it, and by the web half's `asChild`, whose one child is the whole badge. |
-| `mono` | `boolean` | `false` | Sets the label in monospace at normal weight, for a machine string: an id, a tool name, a cron expression. It is on the label's type, not the container, so it reaches the `Text` on native. `variant` stays free for colour. |
-| `pulse` | `boolean` | `false` | Pulses the dot, for something live: a run in progress, a connection that is up. The dot only; a badge with children ignores it. It stops for a reader who asked for reduced motion. |
-| `removeLabel` | `string` |  | The ✕'s accessible name. Defaults to `Remove <text>`, the badge's own text. |
-| `children` | `ReactNode` |  | The label: text, a number, or elements such as an icon beside text. Absent — including an empty string — collapses the badge to a dot. |
-<!-- /props -->
-
-- `variant` is shadcn's six (`default`, `secondary`, `destructive`, `outline`, `ghost`, `link`)
-  and three meanings of cubeui's own: `positive`, `warning` and `info`. There is no `success`: the
-  word is `positive`, as on `Button` and in the tokens. A toast's tone is the token's word too:
-  `toast("Saved", "positive")`, beside `negative`, `warning` and `info`.
-- Each coloured meaning has a `-soft` form: `destructive-soft`, `positive-soft`, `warning-soft` and
-  `info-soft`. Use it for a badge that is not the main thing on its row, such as a status in a
-  long list, where a solid fill on every row drowns the titles. It is a tint and an edge in the
-  hue with a dot before the words, and the words stay the foreground, because the hue on its own
-  tint is under 4.5:1. Do not pass `text-negative` to "fix" that. With no children a soft badge is
-  the solid dot. `badgeVariants` gives the pill's classes but not the dot.
-- It draws a trailing ✕ in the label's colour — the variant's, or `textColor` — at the badge's
-  icon size. Do not wrap the badge in a second pill with a `Pressable` beside it.
-- The ✕ is a button named `removeLabel`, default `Remove <text>`. On the web it is
-  `type="button"`, so it never submits a form, and its press stops there: the badge's own
-  `onClick` does not fire. The hit area is bigger than the glyph and the pill is no taller.
-- The dot (no children) ignores `onRemove`, and so does the web's `asChild`.
-- A dot with a `label` shows it as a tooltip under the pointer on the web, a soft variant's dot
-  too: its colour is all a sighted reader has, and two status colours can be one colour to a
-  reader with a colour-vision deficiency. Give every dot that means something a `label`. The
-  tooltip is not its description, so the name is read once.
-- `mono` sets the label in monospace at normal weight, for a machine string: a tool name, an id,
-  a cron expression. Write `<Badge variant="outline" mono>{name}</Badge>`, not
-  `className="font-mono font-normal"`: a class lands on the container, which on native does not
-  reach the label's `Text`. It goes with any `variant` and with `onRemove`.
-- `pulse` breathes a dot for something live: `<Badge variant="positive" label="Live" pulse />`.
-  Do not hand-draw a `size-2 rounded-full animate-pulse` span. It pulses on device too (a CSS
-  keyframe does nothing there), stops under the system's reduced-motion setting on both halves,
-  and is ignored by a badge with children.
 
 ## Alert
 

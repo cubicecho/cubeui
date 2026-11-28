@@ -1,12 +1,13 @@
-# cubeui layout: List rows
+# cubeui layout: List rows, and the bar over them
 
-Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares. A list page's states — failed, loading, empty — are [lists.md](lists.md)'s `LoadState` and `EmptyState`; this file is the rows they stand in for.
+Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares. A list page's states — failed, loading, empty — are [lists.md](lists.md)'s `LoadState` and `EmptyState`; this file is the rows they stand in for, and the filter bar above them.
 
 **Contents**
 
 - [CollapsibleRow](#collapsiblerow)
 - [List](#list)
 - [ListItem](#listitem)
+- [FilterBar](#filterbar)
 
 ## CollapsibleRow
 
@@ -210,3 +211,53 @@ far end — optionally pressable. One source for both platforms: `@cubeui/list-i
 - A link in an `ItemDescription` is `text-info` and underlined on the web, and `foreground` on a
   `selected` row, where `info` is too faint on the tint. On device, give the link's `Text` the
   class yourself.
+
+## FilterBar
+
+The row of filters over a list is `FilterBar`, on both halves: the app's own controls in a row
+that wraps, a **Clear filters** button only while a filter is set, one muted line on what the
+filters leave, and the list's own actions at the far end. Do not write the `flex-wrap` row, the
+`isFiltered && <Button>` and the `aria-live` count by hand:
+
+```tsx
+<FilterBar
+  contentSlot={
+    <>
+      <SearchInput label="Search runs" value={query} onChangeText={setQuery} wrapperClassName="w-56" />
+      <Combobox aria-label="Status" options={STATUSES} value={status} onValueChange={setStatus} className="w-40" />
+    </>
+  }
+  status={isFiltered ? `${shown.length} of ${runs.length} runs` : undefined}
+  isFiltered={isFiltered}
+  onClear={() => setFilters(NO_FILTERS)}
+  actionSlot={<Button variant="outline" iconSlot={<Download />} content="Export" />}
+/>
+```
+
+<!-- props:FilterBar -->
+`FilterBar`'s props, from the TSDoc in `registry/layout/filter-bar.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `contentSlot` (required) | `SlotNode` |  | The filter controls — a `SearchInput`, a `Combobox` or two, `ToggleChip`s — laid out in a row that wraps onto a second line when the bar is too narrow for them. Give each control a width: a search box and a select are full width by default, and in a row one would take the line. |
+| `status` | `string` |  | One muted line on what the filters leave: "12 of 40 runs", "No todos match". Announced politely as it changes, so a screen reader hears the count after each keystroke settles. Drawn at the far end, before `actionSlot`. |
+| `isFiltered` | `boolean` | `false` | Whether any filter is set, which is when the Clear filters button shows. The caller's to say, never worked out here: an unfiltered bar has no button to press. |
+| `onClear` | `(() => void)` |  | Puts every filter back. With `isFiltered`, it is what the Clear filters button calls. |
+| `clearLabel` | `string` | `"Clear filters"` | The clear button's label. |
+| `actionSlot` | `SlotNode` |  | The far end: what acts on the list itself rather than filtering it — a view toggle, an Export. |
+| `className` | `string` |  | On the bar, the wrapping row. |
+<!-- /props -->
+
+- **It holds no filter state.** The values are the caller's — a `useState`, the URL — and so is
+  `isFiltered`, because only the caller knows what "nothing set" means for its filters. Clear
+  filters shows while `isFiltered` is on and `onClear` is given, and `onClear` puts every filter
+  back.
+- **Give each control a width** (`wrapperClassName="w-56"` on a `SearchInput`, `className="w-40"`
+  on a `Combobox`): both are full width by default, and in a row one would take the line. On a
+  phone the row wraps rather than squeezing them.
+- **`status` is words, announced politely.** It is drawn at the far end, before `actionSlot`, in
+  a live region that is there from the first render, so a screen reader hears the count change.
+  Pass it only while it says something — a count on an unfiltered list is noise.
+- **`actionSlot` is what acts on the list rather than filtering it**: a view toggle, an Export.
+  The page's own actions stay in `PageHeader`'s `actionSlot`.
+- Put it above the list, inside the page's content, or in `PageLayout`'s `headerContentSlot`.

@@ -11,6 +11,7 @@ import { DialogLayout } from "../../registry/layout/dialog-layout";
 import { EmptyState } from "../../registry/layout/empty-state";
 import { ErrorPage } from "../../registry/layout/error-page";
 import { FileTree } from "../../registry/layout/file-tree";
+import { FilterBar } from "../../registry/layout/filter-bar";
 import { GridLayout } from "../../registry/layout/grid-layout";
 import { HeaderContentFooter } from "../../registry/layout/header-content-footer";
 import { List } from "../../registry/layout/list";
@@ -123,6 +124,7 @@ import {
   ItemTitle,
 } from "../../registry/ui/item.tsx";
 import { Label } from "../../registry/ui/label.tsx";
+import { LoadMoreButton } from "../../registry/ui/load-more-button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -132,6 +134,7 @@ import {
   MenuTrigger,
 } from "../../registry/ui/menu.tsx";
 import { PasswordInput } from "../../registry/ui/password-input";
+import { PeriodStepper } from "../../registry/ui/period-stepper";
 import {
   Popover,
   PopoverContent,
@@ -156,6 +159,7 @@ import {
 import { Separator } from "../../registry/ui/separator";
 import { Skeleton } from "../../registry/ui/skeleton.tsx";
 import { Spinner } from "../../registry/ui/spinner.tsx";
+import { StatusBadge } from "../../registry/ui/status-badge";
 import { Switch } from "../../registry/ui/switch.tsx";
 import { SwitchField } from "../../registry/ui/switch-field.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../registry/ui/tabs.tsx";
@@ -259,6 +263,13 @@ const NOT_SHOWN: Record<string, string> = {
 const onButtonPress = fn();
 
 const noop = () => {};
+
+/** How each run status reads in the gallery, an icon beside the two that are a verdict. */
+const RUN_STATUSES = {
+  ok: { label: "Finished", variant: "positive-soft", iconSlot: <CircleCheck /> },
+  error: { label: "Failed", variant: "destructive-soft", iconSlot: <TriangleAlert /> },
+  queued: { label: "Queued", variant: "outline" },
+} as const;
 
 function Stack({ children }: { children: ReactNode }) {
   return <View className="flex-col gap-3">{children}</View>;
@@ -780,7 +791,7 @@ const sections: GallerySection[] = [
   },
   {
     title: "Badges and chips",
-    items: ["badge", "toggle-chip"],
+    items: ["badge", "toggle-chip", "status-badge"],
     content: (
       <Stack>
         <Row>
@@ -805,6 +816,12 @@ const sections: GallerySection[] = [
           <ToggleChip selected={false} size="sm" onPress={noop}>
             Small
           </ToggleChip>
+        </Row>
+        <Row>
+          <StatusBadge status="ok" statuses={RUN_STATUSES} />
+          <StatusBadge status="error" statuses={RUN_STATUSES} />
+          <StatusBadge status="queued" statuses={RUN_STATUSES} />
+          <StatusBadge status="cancelled" statuses={RUN_STATUSES} />
         </Row>
       </Stack>
     ),
@@ -1006,6 +1023,37 @@ const sections: GallerySection[] = [
         onSelect={noop}
         meta={(node) => (node.type === "file" ? "1 KB" : null)}
       />
+    ),
+  },
+  {
+    title: "Filter bar, period stepper and Load more",
+    items: ["filter-bar", "period-stepper", "load-more-button"],
+    content: (
+      <Stack>
+        <FilterBar
+          contentSlot={
+            <>
+              <SearchInput label="Search runs" placeholder="Search runs" wrapperClassName="w-48" />
+              <ToggleChip selected onPress={noop}>
+                Failed
+              </ToggleChip>
+            </>
+          }
+          status="3 of 40 runs"
+          isFiltered
+          onClear={noop}
+        />
+        <PeriodStepper
+          label="Week of 16 Nov"
+          previousLabel="Previous week"
+          nextLabel="Next week"
+          onPrevious={noop}
+          onNext={noop}
+          onToday={noop}
+          todayLabel="This week"
+        />
+        <LoadMoreButton hasMore onLoadMore={noop} />
+      </Stack>
     ),
   },
   {
