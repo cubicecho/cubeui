@@ -55,6 +55,8 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `input` | native | `components/ui/input.tsx`; also `input-base.ts`, `input.web.tsx` | `import { Input } from "@/components/ui/input"` |
 | `item` | web | `components/ui/item.tsx`; also `item-base.ts` | `import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, … 4 more } from "@/components/ui/item"` |
 | `item` | native | `components/ui/item.tsx`; also `item-base.ts`, `item.web.tsx` | `import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, … 4 more } from "@/components/ui/item"` |
+| `key-value-editor` | both | `components/ui/key-value-editor.tsx` | `import { KeyValueEditor } from "@/components/ui/key-value-editor"` |
+| `key-value-field` | both | `components/ui/key-value-field.tsx` | `import { KeyValueField } from "@/components/ui/key-value-field"` |
 | `label` | web | `components/ui/label.tsx`; also `label-base.ts` | `import { Label } from "@/components/ui/label"` |
 | `label` | native | `components/ui/label.tsx`; also `label-base.ts`, `label.web.tsx` | `import { Label } from "@/components/ui/label"` |
 | `menu` | web | `components/ui/menu.tsx`; also `menu-base.ts` | `import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, … 2 more } from "@/components/ui/menu"` |
@@ -72,6 +74,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `reduced-motion` | native | `components/ui/reduced-motion.tsx`; also `reduced-motion.web.tsx` | `import { useReducedMotion } from "@/components/ui/reduced-motion"` |
 | `search-input` | web | `components/ui/search-input.tsx`; also `search-input-base.ts` | `import { SearchInput } from "@/components/ui/search-input"` |
 | `search-input` | native | `components/ui/search-input.tsx`; also `search-input-base.ts`, `search-input.web.tsx` | `import { SearchInput } from "@/components/ui/search-input"` |
+| `secret-reveal` | both | `components/ui/secret-reveal.tsx` | `import { SecretReveal } from "@/components/ui/secret-reveal"` |
 | `segmented` | both | `components/ui/segmented.tsx` | `import { segmentedItemClass, segmentedTextClass, SegmentedButton, SegmentedGroup } from "@/components/ui/segmented"` |
 | `segmented-field` | both | `components/ui/segmented-field.tsx` | `import { SegmentedField } from "@/components/ui/segmented-field"` |
 | `segmented-stories` | web | `components/ui/segmented.stories.tsx` | — (stories) |

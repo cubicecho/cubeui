@@ -14,13 +14,7 @@ Read-only facts — a label, a value, a line under the value — which is most o
     <PropertyList
       contentSlot={[
         <PropertyRow key="e" label="Embedder" value="bge-small" hint="Set with RAGDOWN_EMBEDDER" />,
-        <PropertyRow
-          key="d"
-          label="Docs folder"
-          value="/data/notes"
-          valueClassName="font-mono"
-          actionSlot={<CopyButton value="/data/notes" label="Copy docs folder" />}
-        />,
+        <PropertyRow key="d" label="Docs folder" value="/data/notes" code copyValue="/data/notes" />,
         <PropertyRow key="i" label="Index" value="1,204 chunks" hint="Synced 2 minutes ago" />,
       ]}
     />
@@ -47,6 +41,9 @@ Read-only facts — a label, a value, a line under the value — which is most o
 | `value` (required) | `ReactNode` |  | The fact itself: a string, or a node — a `Badge`, a relative time. Not a control: a value the user edits is a form field (`FormField`), and this row has no label for it. |
 | `hint` | `ReactNode` |  | One muted line under the value, on where it comes from or what it means: "Set with `RAGDOWN_EMBEDDER`". Part of the `<dd>`, so it is read with the value rather than as a fact of its own. |
 | `actionSlot` | `SlotNode` |  | The row's far end: a copy button, an edit link. Inside the `<dd>`, after the value, because a `<dl>`'s rows may hold nothing but terms and descriptions — and an action on the value is part of what is said about it. |
+| `copyValue` | `string` |  | A string to put on the clipboard: draws a `CopyButton` at the row's far end, after anything in `actionSlot`, so the copy buttons down a list line up whatever else a row holds. Usually the value itself — `value={id} copyValue={id}` — but it may be what the value stands for, such as the whole key behind a masked one. |
+| `copyLabel` | `string` |  | The copy button's name: "Copy client ID". Left out, it is "Copy {label}" when the label is a string, and "Copy" when it is not. Only with `copyValue`. |
+| `code` | `boolean` | `false` | Draw a string value as code — an id, a URL, a key, a hash: the monospaced type `Code` and `CodeBlock` use, broken anywhere a line will not hold it. Rather than restating `valueClassName="font-mono break-all"` on every row, where each app had picked its own size. |
 | `className` | `string` |  | On the row, the label and value together. |
 | `labelClassName` | `string` |  | On the label's own `Text`, the `<dt>` on the web. |
 | `valueClassName` | `string` |  | A string or number value's own `Text`, so a path, a version or an id is `value={path} valueClassName="font-mono"` rather than a node written to carry the font. On the text and not on the wrapper around it, because on device a `Text` inherits nothing: from the wrapper a `font-mono` reached the string on the web, with the hint and the action, and none of them on a phone. |
@@ -62,12 +59,20 @@ Read-only facts — a label, a value, a line under the value — which is most o
   hold only its term-and-description groups.
 - `PropertyRow` is `label` (what the fact is called), `value` (the fact: a string, or a node such
   as a `Badge`), optional `hint` (one muted line under the value, on where it comes
-  from) and optional `actionSlot` (the far end: a copy button, an edit link). `labelClassName` and
+  from) and optional `actionSlot` (the far end: an edit link, a menu). `labelClassName` and
   `valueClassName` reach the two halves of the row.
+- **A value to copy is `copyValue`, not a `CopyButton` in `actionSlot`.** `copyValue` draws one at
+  the row's far end, after anything in `actionSlot`, named "Copy {label}" — `copyLabel` when that
+  is not the right name. It is usually the value itself, but it may be the whole secret behind a
+  masked value.
+- **An id, a URL, a key or a hash is `code`.** It draws a string value in `Code`'s monospaced type
+  and breaks it inside a word only where the line will not hold it, instead of
+  `valueClassName="font-mono break-all"` on every row. `value={id} code copyValue={id}` is the row
+  three apps wrote thirty-five times.
 - The value keeps to its label: beside it on the label's line, or right under it when stacked.
   The action is level with the value's top, as every action in the heading rhythm is, so a 36px
   button runs below the value's line rather than pushing the value down.
-- **A path, a version, a port or an id is a string with `valueClassName="font-mono"`.**
+- **A path, a version or a port that is not copied is a string with `valueClassName="font-mono"`**, at the value's own size.
   When the value is a string or a number, `valueClassName` is the class of its text — a font, a
   size, a colour — and of nothing else, so the hint and the action keep the page font and it reads
   the same on a device, where a `Text` inherits nothing. Do not pass a raw `<code>` or a `<Code>`

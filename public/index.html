@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cubeui — components for React Native and the DOM</title>
-<meta name="description" content="A shadcn registry of 116 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
+<meta name="description" content="A shadcn registry of 120 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   /* cubeui's default palette, inlined from tokens/palette.mjs. Values, not an import: the page
@@ -85,7 +85,7 @@
 </header>
 
 <p class="tagline">
-  A shadcn registry of 116 items, authored in React Native and compiled to plain DOM
+  A shadcn registry of 120 items, authored in React Native and compiled to plain DOM
   components. One palette, one component vocabulary, two platforms — and no react-native-web in
   the web half.
 </p>
@@ -201,7 +201,7 @@
 <h2>Items</h2>
 
 <p class="counts">
-  102 on both platforms · 14 web-only · 0 native-only.
+  106 on both platforms · 14 web-only · 0 native-only.
   Anything not marked <span class="tag tag-both">both</span> has no half on the other platform.
 </p>
 
@@ -516,6 +516,21 @@
           <td>shadcn's list-row parts — `Item`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter`, `ItemGroup`, `ItemSeparator` — on both halves, with shadcn's names and props. `size="default"` is shadcn's row; `size="sm"` is `ListItem`'s, which is built from these parts. For a row `ListItem` does not fit: a header or footer line, a badge beside the title.</td>
         </tr>
         <tr>
+          <th scope="row"><code>@cubeui/key-value</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>Name and value pairs as text and as rows: `parseKeyValueLines`, which reads `Name: value` lines into a record and reports each line with no `:`, no name, or a name used again; `formatKeyValueLines`, which writes them back; and `recordToRows`, `rowsToRecord` and `duplicateKeys`, for a `KeyValueEditor`'s rows.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/key-value-editor</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>Name and value pairs — HTTP headers, environment variables — as rows of two boxes, each removable, with an add button under them. Every box and button is named by its row's place ("Name 2", "Remove row 2"); the two boxes stack on a narrow screen; `masked` hides the values behind a show button.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/key-value-field</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.</td>
+        </tr>
+        <tr>
           <th scope="row"><code>@cubeui/label</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>A caption for a control. Radix on web so clicking it focuses the control; plain text on native, where that association does not exist.</td>
@@ -613,7 +628,7 @@
         <tr>
           <th scope="row"><code>@cubeui/property-list</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
-          <td>Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `&lt;dl&gt;` of `&lt;dt&gt;`/`&lt;dd&gt;` groups on the web, `role="list"` on device; `layout="inline"` puts labels beside values and wraps to stacked when narrow.</td>
+          <td>Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `&lt;dl&gt;` of `&lt;dt&gt;`/`&lt;dd&gt;` groups on the web, `role="list"` on device; `layout="inline"` puts labels beside values and wraps to stacked when narrow. `copyValue` draws a `CopyButton` at a row's end, and `code` draws a string value as code.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/query-state</code></th>
@@ -654,6 +669,11 @@
           <th scope="row"><code>@cubeui/search-input</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>A search box: Input with a Search icon inside at its start, type=search (a searchbox), named by `label` (default Search), and a named clear button while it holds text.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/secret-reveal</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>A key or a secret shown the one time it can be: a warning `Alert` with the app's own `title` and `description`, then the `value` in a wrapped `CodeBlock` titled by `label`, with a `CopyButton` named "Copy {label}". The body of a dialog or card; its Done stays in that shell's footer.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/section</code></th>

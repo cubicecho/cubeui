@@ -46,7 +46,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `color-field` | web | `components/color-field.tsx` | `import { ColorField, COLOR_SWATCHES, ColorPicker, isHexColor, normalizeHex } from "@/components/color-field"` |
 | `combobox` | both | `components/combobox.tsx` | `import { Combobox } from "@/components/combobox"` |
 | `confirm-button` | both | `components/confirm-button.tsx` | `import { ConfirmButton } from "@/components/confirm-button"` |
-| `control` | web | a set: `button`, `calendar`, `checkbox`, `color-picker`, `combobox`, `command`, `confirm-button`, `copy-button`, `date-picker`, `date-time-input`, `download-button`, `file-picker`, `input`, `menu`, `password-input`, `radio-group`, `search-input`, `segmented`, `select`, `switch`, `switch-field`, `tabs`, `textarea`, `theme-picker`, `toggle-chip` | — (import from each item) |
+| `control` | web | a set: `button`, `calendar`, `checkbox`, `color-picker`, `combobox`, `command`, `confirm-button`, `copy-button`, `date-picker`, `date-time-input`, `download-button`, `file-picker`, `input`, `key-value-editor`, `menu`, `password-input`, `radio-group`, `search-input`, `secret-reveal`, `segmented`, `select`, `switch`, `switch-field`, `tabs`, `textarea`, `theme-picker`, `toggle-chip` | — (import from each item) |
 | `date-field` | web | `components/date-field.tsx` | `import { DateField, DateRangeField, combineDateAndTime, DatePicker, DateRangePicker, setTime } from "@/components/date-field"` |
 | `date-picker` | both | `components/date-picker.tsx` | `import { combineDateAndTime, setTime, PickerTrigger, ClearRow, DatePicker, DateRangePicker } from "@/components/date-picker"` |
 | `description-list` | both | `components/description-list.tsx` | `import { DescriptionList, PropertyRow } from "@/components/description-list"` |
@@ -65,6 +65,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `frame-focus-guard` | both | `lib/frame-focus-guard.ts` | `import { acquireFrameFocusGuard, useFrameFocusGuard, FrameFocusGuard } from "@/lib/frame-focus-guard"` |
 | `grid-layout` | both | `components/grid-layout.tsx` | `import { GridLayout } from "@/components/grid-layout"` |
 | `header-content-footer` | both | `components/header-content-footer.tsx` | `import { PAGE_COLUMN, PROSE_COLUMN, COLUMNS, insetColumn, HeaderContentFooter } from "@/components/header-content-footer"` |
+| `key-value` | both | `lib/key-value.ts` | `import { parseKeyValueLines, formatKeyValueLines, recordToRows, rowsToRecord, duplicateKeys } from "@/lib/key-value"` |
 | `layout` | web | a set: `app-bar`, `card-layout`, `centered-card-layout`, `collapsible`, `collapsible-row`, `dialog-layout`, `empty-state`, `error-page`, `file-tree`, `grid-layout`, `header-content-footer`, `list`, `list-item`, `load-state`, `page-header`, `page-layout`, `property-list`, `section`, `section-heading`, `setting-row`, `sidebar`, `split-layout`, `stat-tile` | — (import from each item) |
 | `list` | both | `components/list.tsx` | `import { hasRows, List, ListRow } from "@/components/list"` |
 | `list-item` | both | `components/list-item.tsx` | `import { rowFillClass, rowPressInsetClass, rowLink, ListItemText, ListItem } from "@/components/list-item"` |

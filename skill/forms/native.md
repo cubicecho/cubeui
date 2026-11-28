@@ -41,6 +41,7 @@ const form = useAppForm({ defaultValues: { title: "", done: false, due: null, co
 | `ComboboxField` | `string`, or `string \| null` with `clearable`; `string[]` with `multiple` | `@cubeui/combobox-field` |
 | `SegmentedField` | `string` | `@cubeui/segmented-field` |
 | `RadioGroupField` | `string` | `@cubeui/radio-group-field` |
+| `KeyValueField` | `KeyValueRow[]` — see [controls/key-value.md](../controls/key-value.md#bound-to-a-form) | `@cubeui/key-value-field` |
 
 Every field takes `disabled`. It is the field's, as on the web: it reaches the control, and the
 label and the description fade with it. `DateTimeField` passes it to `DateTimeInput`.
