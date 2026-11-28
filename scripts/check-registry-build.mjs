@@ -24,7 +24,7 @@
 // fails at runtime on web only — `undefined is not a component`, in whichever app happened to use
 // it first. Nothing upstream catches it because the web file is never on a typechecked path.
 //
-// ## 3. Every npm dependency an item declares carries a version range
+// ## 3. Every npm dependency an item declares carries a version range, but an Expo SDK package
 //
 // `"dependencies": ["nativewind"]` makes the CLI run `npm install nativewind`, which installs the
 // latest *stable* — 4.2.7 — into an app whose components are written against 5. `cssInterop` is
@@ -35,10 +35,13 @@
 // A bare name is only safe for a package with no breaking majors ahead of it, which is not a
 // judgement a build should be making silently. Spell the range.
 //
-// An `expo-*` or `react-native-*` package spells it with `~`. An Expo SDK supports one minor of
-// each native package it bundles, `npx expo install` pins that minor with `~`, and the CLI writes
-// the item's range over the app's. `^` there rewrote an app's `~57.0.7` pin on `expo-file-system`
-// to a caret that lets npm take a version the SDK does not support (#409).
+// The exception is a package whose version the app's Expo SDK chooses — `expo-clipboard`,
+// `expo-sharing`, `react-native-svg`, anything in `expo/bundledNativeModules.json`. That one is
+// declared **bare**. The CLI installs an Expo app's dependencies with `npx expo install`, which
+// picks the SDK's version for a bare name and installs any version it is handed as given. A `^`
+// on one rewrote an app's `~57.0.7` to a caret past what the SDK supports (#409); the `~57.0.2`
+// that replaced it moved every SDK 56 app onto SDK 57's package (#566). No range is right for
+// every SDK, so the item names none. `scripts/dependency-spec.mjs` holds the list and the rule.
 //
 // A prerelease is pinned exactly. A range on one follows every later prerelease of that version,
 // and prereleases break each other freely: `nativewind@^5.0.0-rc.0` took 5.0.0-rc.1 the day it was
@@ -298,6 +301,7 @@ import {
   unresolvedColours,
   weblessColours,
 } from "./colour-classes.mjs";
+import { specProblem } from "./dependency-spec.mjs";
 import { isSource, packageName, packagesIn } from "./imports.mjs";
 import { RESET_CLASS, TOKENS } from "./rn2web/registry.mjs";
 import { scaleProblems } from "./scale-classes.mjs";
@@ -825,21 +829,11 @@ for (const built of BUILT) {
     }
 
     for (const dependency of [...(item.dependencies ?? []), ...(item.devDependencies ?? [])]) {
-      // A scoped name is `@scope/name`, so the `@` that separates the range is
-      // never the first character.
-      if (dependency.slice(1).includes("@") === false) {
-        unpinned.push(`${item.name} declares \`${dependency}\` with no version range`);
+      const problem = specProblem(dependency);
+      if (problem) {
+        unpinned.push(`${item.name} ${problem}`);
       }
       const name = packageName(dependency);
-      const range = dependency.slice(name.length + 1);
-      if (/^(expo|react-native)-/.test(name) && range.startsWith("^")) {
-        unpinned.push(
-          `${item.name} declares \`${dependency}\` with \`^\`, where an Expo app pins with \`~\``,
-        );
-      }
-      if (range.includes("-") && /^\d/.test(range) === false) {
-        unpinned.push(`${item.name} declares \`${dependency}\`, a range on a prerelease`);
-      }
       const seenRange = pinned.get(name);
       if (seenRange && seenRange.spec !== dependency) {
         ranges.push(
@@ -1074,8 +1068,8 @@ if (unpinned.length > 0) {
     "\nThe CLI runs `npm install <name>`, which takes the latest stable. `nativewind` alone" +
       "\ninstalls 4 into an app whose components are written against 5, and the app fails at" +
       "\nimport time in a file it did not write. Spell the range: `lucide-react-native@^1.41.0`." +
-      "\nAn `expo-*` or `react-native-*` package takes `~` on the minor its Expo SDK bundles:" +
-      "\nthe CLI writes the item's range over the app's pin, and `^` lets npm leave the SDK." +
+      "\nA package the Expo SDK versions (`expo-*`, `react-native-svg`) is the exception: it is" +
+      "\ndeclared bare, so `npx expo install` picks the app's own SDK's version for it." +
       "\nA prerelease is an exact version, `nativewind@5.0.0-rc.0`: a range takes the next rc.",
   );
 }
@@ -1337,7 +1331,7 @@ console.log(
   `${checked} built files across ${BUILT.length} registries all carry content and hold distinct ` +
     `basenames within each; ${pairs} items across ${dirs.length} source directories hold distinct ` +
     "names, every platform pair exports the same set, every npm dependency carries a version " +
-    "range (`~` on an Expo package, exact on a prerelease), " +
+    "range (none on an Expo SDK package, exact on a prerelease), " +
     `every cross-item dependency names ${NAMESPACE} and an item its own registry holds, ` +
     "every built item file is still listed by the index beside it, and every item declares exactly " +
     "the packages its own files import plus their required peers, at one range per package, " +

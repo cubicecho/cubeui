@@ -15,7 +15,8 @@
  *   web            Vite + React + TS + Tailwind v4; the stock aliases (`ui` at `@/components/ui`)
  *   web-moved-ui   the same, with `ui` at `@/components/shadcn` — proves the CLI rewrites every
  *                  alias rather than the defaults happening to line up with this repo's
- *   native         React Native + NativeWind 5 against `public/r/native`; typecheck only
+ *   native         React Native + NativeWind 5 on Expo SDK 56 against `public/r/native`: every
+ *                  Expo SDK package at that SDK's version, then a typecheck
  *
  * It needs the network (npm), so it is not part of `npm run check`. Run it after `npm run build`.
  *
@@ -34,6 +35,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isExpoSdkPackage } from "./dependency-spec.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const PUBLIC = join(root, "public");
@@ -183,6 +185,27 @@ function webApp(dir, url, ui) {
   writeFileSync(join(dir, "components.json"), componentsJson(url, ui));
 }
 
+/** The Expo SDK the native app is on. */
+const NATIVE_SDK = "~56.0.24";
+
+/**
+ * The packages the native app's `package.json` holds at another version than its own Expo SDK
+ * bundles, read from that SDK's `bundledNativeModules.json`. Each is a package some item declared
+ * with a version on it, which `expo install` installs as given.
+ */
+function sdkVersions(dir) {
+  const app = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const bundled = JSON.parse(
+    readFileSync(join(dir, "node_modules/expo/bundledNativeModules.json"), "utf8"),
+  );
+  // The framework is the app's own, and this app's is older than its SDK's on purpose.
+  const framework = new Set(["react", "react-dom", "react-native"]);
+  return Object.entries({ ...app.dependencies, ...app.devDependencies })
+    .filter(([name]) => isExpoSdkPackage(name) && framework.has(name) === false)
+    .filter(([name, range]) => name in bundled && bundled[name] !== range)
+    .map(([name, range]) => `${name}@${range}, where the SDK bundles ${bundled[name]}`);
+}
+
 function nativeApp(dir, url) {
   mkdirSync(join(dir, "src"), { recursive: true });
   writeFileSync(
@@ -192,7 +215,16 @@ function nativeApp(dir, url) {
       private: true,
       // `react-dom` because an Expo app has it (Expo web, and the `.web.tsx` halves run there); without
       // it, `radix-ui`'s optional peer floats to a `react-dom` wanting a newer `react` than the app's.
-      dependencies: { react: "19.1.0", "react-dom": "19.1.0", "react-native": "0.81.4" },
+      // `expo` because every Expo app has it, and it is what sends the CLI down `npx expo install`
+      // rather than `npm install`. One SDK behind the newest the items were written on, so an item
+      // that names an SDK's version of a package moves this app forward and `sdkVersions` says so
+      // (#566).
+      dependencies: {
+        expo: NATIVE_SDK,
+        react: "19.1.0",
+        "react-dom": "19.1.0",
+        "react-native": "0.81.4",
+      },
       devDependencies: { "@types/react": "~19.2.0", typescript: "~5.9.3" },
     }),
   );
@@ -212,7 +244,7 @@ function nativeApp(dir, url) {
 const APPS = {
   web: { registry: "r", make: (dir, url) => webApp(dir, url, "@/components/ui") },
   "web-moved-ui": { registry: "r", make: (dir, url) => webApp(dir, url, "@/components/shadcn") },
-  native: { registry: "r/native", make: nativeApp },
+  native: { registry: "r/native", make: nativeApp, verify: sdkVersions },
 };
 
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(APPS);
@@ -240,6 +272,12 @@ try {
         `${SHADCN} add ${items.map((i) => `@cubeui/${i}`).join(" ")} --yes --overwrite`,
         dir,
       );
+      step = "the Expo SDK's versions";
+      const moved = app.verify?.(dir) ?? [];
+      if (moved.length > 0) {
+        console.error(`  left the app's Expo SDK:\n    ${moved.join("\n    ")}`);
+        throw new Error(step);
+      }
       step = "tsc";
       await run("npx tsc --noEmit -p tsconfig.json", dir);
       results.push(`${name}: ${items.length} items installed, tsc passed`);

@@ -187,7 +187,7 @@
         "lucide-react@^1.41.0",
         "nativewind@5.0.0-rc.0",
         "react-native-css@3.1.0-rc.0",
-        "react-native-svg@~15.15.4",
+        "react-native-svg",
         "tailwindcss@^4.3.3"
       ],
       "registryDependencies": ["@cubeui/utils"],
@@ -1161,7 +1161,7 @@
       "title": "Copy button",
       "description": "An icon button that copies `value` to the clipboard and turns into a tick for a moment, named `Copy` (or `label`, or `Copy {title}` inside a titled CodeBlock) and then `Copied`.",
       "registryDependencies": ["@cubeui/button", "@cubeui/code", "@cubeui/icons"],
-      "dependencies": ["expo-clipboard@~57.0.2"],
+      "dependencies": ["expo-clipboard"],
       "files": [
         {
           "path": "registry/ui/copy-button-base.ts",
@@ -1256,7 +1256,7 @@
         "@cubeui/menu",
         "@cubeui/spinner"
       ],
-      "dependencies": ["expo-file-system@~57.0.7", "expo-sharing@~57.0.22"],
+      "dependencies": ["expo-file-system", "expo-sharing"],
       "files": [
         {
           "path": "registry/ui/download-button-base.ts",
