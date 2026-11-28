@@ -24,7 +24,9 @@ export type SearchInputOwnProps = {
   /**
    * The text once typing has paused: what a search that asks a server sends. Called `debounce`
    * milliseconds after the last key, and at once when the box is emptied or Enter is pressed.
-   * `onChangeText` still hears every key, so the box itself never lags.
+   * `onChangeText` still hears every key, so the box itself never lags. A `value` the parent
+   * sets itself — a Clear filters — is not handed back: the parent already knows it, and a wait
+   * still running for older text is dropped rather than calling back with it.
    */
   onSettledText?: ((text: string) => void) | undefined;
   /** How long typing has to pause before `onSettledText`, in milliseconds. */
@@ -48,8 +50,19 @@ export const SEARCH_DEBOUNCE_MS = 250;
 export function useSettledText(
   onSettledText: ((text: string) => void) | undefined,
   debounce: number,
+  value?: string | undefined,
 ): { later: (text: string) => void; now: (text: string) => void } {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The text the running wait will hand over, so a value set from outside can tell it is stale.
+  const waitingFor = useRef<string | undefined>(undefined);
+  // A parent that sets `value` itself (a Clear filters) has already acted on it: a wait still
+  // running for what was typed before would hand the old text back afterwards (#563).
+  useEffect(() => {
+    if (waitingFor.current !== undefined && value !== undefined && value !== waitingFor.current) {
+      clearTimeout(timer.current);
+      waitingFor.current = undefined;
+    }
+  }, [value]);
   // The handler as of the last render, so a wait that outlives a render calls the current one.
   const handler = useRef(onSettledText);
   useEffect(() => {
@@ -59,6 +72,7 @@ export function useSettledText(
 
   const now = (text: string) => {
     clearTimeout(timer.current);
+    waitingFor.current = undefined;
     handler.current?.(text);
   };
   const later = (text: string) => {
@@ -66,7 +80,11 @@ export function useSettledText(
     if (onSettledText === undefined) {
       return;
     }
-    timer.current = setTimeout(() => handler.current?.(text), debounce);
+    waitingFor.current = text;
+    timer.current = setTimeout(() => {
+      waitingFor.current = undefined;
+      handler.current?.(text);
+    }, debounce);
   };
   return { later, now };
 }

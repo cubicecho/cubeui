@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { Button as CompiledButton } from "../compiled/button";
 import { SearchInput as Compiled } from "../compiled/search-input";
 // `search-input.web.tsx`, as an Expo web build runs it; `Device` below is the device source.
 import { SearchInput as Native } from "../registry/ui/search-input";
@@ -200,6 +201,71 @@ export const SettledText: Story = {
         await expect(onSettled).toHaveBeenLastCalledWith("");
         // Enter and the ✕ each ended a wait rather than adding to one.
         await expect(onSettled).toHaveBeenCalledTimes(2);
+      });
+    }
+  },
+};
+
+const onNativeReset = fn();
+const onCompiledReset = fn();
+
+/** A controlled box beside its own Clear filters, which sets `value` without a keystroke. */
+function ResetHarness({
+  half,
+  onSettled,
+}: {
+  half: "Native" | "Compiled";
+  onSettled: (text: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const Box = half === "Native" ? Native : Compiled;
+  return (
+    <div>
+      <Box
+        label={`${half} filter`}
+        value={query}
+        onChangeText={setQuery}
+        onSettledText={onSettled}
+        debounce={settleMs}
+      />
+      <CompiledButton
+        size="sm"
+        variant="outline"
+        onClick={() => setQuery("")}
+        content={`${half} clear filters`}
+      />
+    </div>
+  );
+}
+
+/**
+ * A `value` the parent sets itself drops a wait still running for older text (#563): a Clear
+ * filters pressed part-way through a word does not have that word handed back a moment later.
+ */
+export const AResetFromTheParentDropsTheWait: Story = {
+  render: () => (
+    <SideBySide
+      native={<ResetHarness half="Native" onSettled={onNativeReset} />}
+      compiled={<ResetHarness half="Compiled" onSettled={onCompiledReset} />}
+    />
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    for (const [half, onSettled] of [
+      ["Native", onNativeReset],
+      ["Compiled", onCompiledReset],
+    ] as const) {
+      await step(`${half}: Clear filters mid-word, and the word never settles`, async () => {
+        onSettled.mockClear();
+        const box = canvas.getByRole("searchbox", { name: `${half} filter` });
+
+        await userEvent.type(box, "plan");
+        await userEvent.click(canvas.getByRole("button", { name: `${half} clear filters` }));
+        await expect(box).toHaveValue("");
+        // Past the wait: nothing came back with the old text.
+        await new Promise((resolve) => setTimeout(resolve, settleMs * 2));
+        await expect(onSettled).not.toHaveBeenCalled();
       });
     }
   },
