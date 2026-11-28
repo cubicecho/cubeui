@@ -49,6 +49,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `control` | web | a set: `button`, `calendar`, `checkbox`, `color-picker`, `combobox`, `command`, `confirm-button`, `copy-button`, `date-picker`, `date-time-input`, `download-button`, `file-picker`, `input`, `menu`, `password-input`, `radio-group`, `search-input`, `segmented`, `select`, `switch`, `switch-field`, `tabs`, `textarea`, `theme-picker`, `toggle-chip` | — (import from each item) |
 | `date-field` | web | `components/date-field.tsx` | `import { DateField, DateRangeField, combineDateAndTime, DatePicker, DateRangePicker, setTime } from "@/components/date-field"` |
 | `date-picker` | both | `components/date-picker.tsx` | `import { combineDateAndTime, setTime, PickerTrigger, ClearRow, DatePicker, DateRangePicker } from "@/components/date-picker"` |
+| `day` | both | `lib/day.ts` | `import { dayOf, today, parseDay, dayToDate, addDays, daysBetween, … 2 more } from "@/lib/day"` |
 | `description-list` | both | `components/description-list.tsx` | `import { DescriptionList, PropertyRow } from "@/components/description-list"` |
 | `dialog-layout` | both | `components/dialog-layout.tsx` | `import { DialogLayout } from "@/components/dialog-layout"` |
 | `disclosure` | both | `components/disclosure.tsx` | `import { Disclosure, DisclosureTrigger } from "@/components/disclosure"` |
@@ -61,7 +62,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `form-binding` | both | `lib/form-binding.ts` | `import { fieldOf } from "@/lib/form-binding"` |
 | `form-field` | web | `components/form-field.tsx` | `import { FormField, ticks } from "@/components/form-field"` |
 | `form-set` | web | a set: `app-form`, `color-field`, `date-field`, `field-row`, `form-field`, `password-field`, `radio-group-field` | — (import from each item) |
-| `format` | both | `lib/format.ts` | `import { formatBytes, formatCount, joinStats, formatDuration, formatDate, formatDateTime, … 1 more } from "@/lib/format"` |
+| `format` | both | `lib/format.ts` | `import { formatBytes, formatRate, formatCompact, formatPercent, formatCount, joinStats, … 4 more } from "@/lib/format"` |
 | `frame-focus-guard` | both | `lib/frame-focus-guard.ts` | `import { acquireFrameFocusGuard, useFrameFocusGuard, FrameFocusGuard } from "@/lib/frame-focus-guard"` |
 | `grid-layout` | both | `components/grid-layout.tsx` | `import { GridLayout } from "@/components/grid-layout"` |
 | `header-content-footer` | both | `components/header-content-footer.tsx` | `import { PAGE_COLUMN, PROSE_COLUMN, COLUMNS, insetColumn, HeaderContentFooter } from "@/components/header-content-footer"` |

@@ -143,6 +143,18 @@ It also takes the props declared in `registry/ui/input-base.ts`: `aria-described
   <SearchInput value={text} onChangeText={setText} onSettledText={setQuery} />
   ```
 
+- **Any other value that should settle before it is sent** — a field checked against the server, a
+  URL being typed — is `useDebouncedValue(value, delayMs)` from `@cubeui/debounced-value`, on both
+  halves, rather than a `useDebounced` or a `setTimeout` in an effect of your own. It follows
+  `value` once it has held still for `delayMs`; draw from `value` and ask the server with this:
+
+  ```tsx
+  import { useDebouncedValue } from "@/components/ui/debounced-value";
+
+  const settled = useDebouncedValue(url, 300);
+  const check = useQuery({ queryKey: ["frame-check", settled], queryFn: () => api.check(settled) });
+  ```
+
 ### Filter bar
 
 A list page's filter bar is a search box, a select or two, and the buttons that act on the list,

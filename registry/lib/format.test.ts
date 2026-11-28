@@ -2,12 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 import {
   formatAgo,
   formatBytes,
+  formatCompact,
   formatCount,
   formatDate,
   formatDateTime,
   formatDuration,
+  formatPercent,
+  formatRate,
   joinStats,
 } from "./format";
+
+/** Where the run is in US English, the examples the TSDoc gives can be checked word for word. */
+const US_ENGLISH = new Intl.NumberFormat().resolvedOptions().locale === "en-US";
 
 describe("formatBytes", () => {
   it("counts whole bytes below a kilobyte", () => {
@@ -30,6 +36,71 @@ describe("formatBytes", () => {
 
   it("stays in gigabytes past the last unit", () => {
     expect(formatBytes(2048 * 1024 ** 3)).toBe("2048.0 GB");
+  });
+
+  it("writes binary units, by 1024, on to PiB", () => {
+    expect(formatBytes(512, { units: "binary" })).toBe("512 B");
+    expect(formatBytes(1536, { units: "binary" })).toBe("1.5 KiB");
+    expect(formatBytes(3.2 * 1024 ** 3, { units: "binary" })).toBe("3.2 GiB");
+    expect(formatBytes(2 * 1024 ** 4, { units: "binary" })).toBe("2.0 TiB");
+    expect(formatBytes(2048 * 1024 ** 5, { units: "binary" })).toBe("2048.0 PiB");
+  });
+
+  it("writes decimal units, by 1000, as a disk's label does", () => {
+    expect(formatBytes(999, { units: "decimal" })).toBe("999 B");
+    expect(formatBytes(1500, { units: "decimal" })).toBe("1.5 kB");
+    expect(formatBytes(999_960, { units: "decimal" })).toBe("1.0 MB");
+    expect(formatBytes(4e12, { units: "decimal" })).toBe("4.0 TB");
+  });
+});
+
+describe("formatRate", () => {
+  it("is a size per second, in the units asked for", () => {
+    expect(formatRate(0)).toBe("0 B/s");
+    expect(formatRate(1.4 * 1024 ** 2, { units: "binary" })).toBe("1.4 MiB/s");
+    expect(formatRate(1.4e6, { units: "decimal" })).toBe("1.4 MB/s");
+    expect(formatRate(1536)).toBe("1.5 KB/s");
+  });
+});
+
+describe("formatCompact", () => {
+  const compact = new Intl.NumberFormat(undefined, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
+
+  it("shortens a large count to one decimal place, in the locale's words", () => {
+    expect(formatCompact(340)).toBe(compact.format(340));
+    expect(formatCompact(1234)).toBe(compact.format(1234));
+    expect(formatCompact(3_400_000)).toBe(compact.format(3_400_000));
+  });
+
+  it.runIf(US_ENGLISH)("writes US English as 1.2K and 3.4M", () => {
+    expect(formatCompact(340)).toBe("340");
+    expect(formatCompact(1234)).toBe("1.2K");
+    expect(formatCompact(3_400_000)).toBe("3.4M");
+  });
+});
+
+describe("formatPercent", () => {
+  it("writes a ratio as a whole percentage", () => {
+    expect(formatPercent(0)).toBe("0%");
+    expect(formatPercent(0.425)).toBe("43%");
+    expect(formatPercent(1)).toBe("100%");
+  });
+
+  it("always writes the decimal places it is given", () => {
+    expect(formatPercent(0.425, 1)).toBe("42.5%");
+    expect(formatPercent(0.4, 1)).toBe("40.0%");
+  });
+
+  it("follows the locale", () => {
+    const percent = new Intl.NumberFormat(undefined, {
+      style: "percent",
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+    expect(formatPercent(0.125, 1)).toBe(percent.format(0.125));
   });
 });
 
@@ -100,6 +171,14 @@ describe("formatDate", () => {
   it("is empty for a moment that does not parse", () => {
     expect(formatDate("not a date")).toBe("");
     expect(formatDate(Number.NaN)).toBe("");
+  });
+
+  it("reads a bare day as that day in the reader's zone, not UTC's midnight", () => {
+    expect(formatDate("2026-10-03")).toBe(medium);
+  });
+
+  it("is empty for a day the calendar does not have", () => {
+    expect(formatDate("2026-02-31")).toBe("");
   });
 });
 
@@ -176,6 +255,45 @@ describe("formatAgo", () => {
     expect(formatAgo(now - 5 * 60 * 1000, now, {})).toBe(ago(5 * 60));
   });
 
+  describe("by calendar day", () => {
+    const morning = new Date(2026, 9, 3, 9).getTime();
+    const byDay = (moment: Date) => formatAgo(moment, morning, { by: "day" });
+
+    it("counts the days crossed, however few hours lie between", () => {
+      expect(byDay(new Date(2026, 9, 3, 0, 5))).toBe(relative.format(0, "day"));
+      expect(byDay(new Date(2026, 9, 2, 23))).toBe(relative.format(-1, "day"));
+      expect(byDay(new Date(2026, 9, 1, 10))).toBe(relative.format(-2, "day"));
+      expect(byDay(new Date(2026, 9, 4, 1))).toBe(relative.format(1, "day"));
+    });
+
+    it("counts weeks from seven days, then months and years", () => {
+      expect(byDay(new Date(2026, 8, 27))).toBe(relative.format(-6, "day"));
+      expect(byDay(new Date(2026, 8, 26))).toBe(relative.format(-1, "week"));
+      expect(byDay(new Date(2026, 8, 19))).toBe(relative.format(-2, "week"));
+      expect(byDay(new Date(2026, 6, 3))).toBe(relative.format(-3, "month"));
+      expect(byDay(new Date(2024, 9, 3))).toBe(relative.format(-2, "year"));
+    });
+
+    it("reads a bare day as that day", () => {
+      expect(formatAgo("2026-10-02", morning, { by: "day" })).toBe(relative.format(-1, "day"));
+      expect(formatAgo("2026-10-03", morning, { by: "day" })).toBe(relative.format(0, "day"));
+    });
+
+    it.runIf(US_ENGLISH)("is US English's today and yesterday", () => {
+      expect(byDay(new Date(2026, 9, 3, 0))).toBe("today");
+      expect(byDay(new Date(2026, 9, 2, 0))).toBe("yesterday");
+      expect(byDay(new Date(2026, 8, 30))).toBe("3 days ago");
+    });
+
+    it("keeps a day when the clocks change inside it", () => {
+      // The day the clocks go back is 25 hours long where they do; midnight to midnight is one.
+      const after = new Date(2026, 10, 2, 12).getTime();
+      expect(formatAgo(new Date(2026, 10, 1, 0), after, { by: "day" })).toBe(
+        relative.format(-1, "day"),
+      );
+    });
+  });
+
   it("falls back to English where the runtime has no RelativeTimeFormat", () => {
     vi.stubGlobal("Intl", {});
     try {
@@ -187,6 +305,13 @@ describe("formatAgo", () => {
       expect(formatAgo(now + 2 * 3600 * 1000, now, { style: "narrow" })).toBe("in 2h");
       expect(ago(30)).toBe("now");
       expect(ago(23.6 * 3600)).toBe("1 day ago");
+      const byDay = (days: number) => formatAgo(now - days * 86_400 * 1000, now, { by: "day" });
+      expect(byDay(0)).toBe("today");
+      expect(byDay(1)).toBe("yesterday");
+      expect(byDay(-1)).toBe("tomorrow");
+      expect(byDay(3)).toBe("3 days ago");
+      expect(byDay(7)).toBe("1 week ago");
+      expect(byDay(14)).toBe("2 weeks ago");
     } finally {
       vi.unstubAllGlobals();
     }

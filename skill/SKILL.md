@@ -133,11 +133,13 @@ In an Expo app the table is [native.md](native.md). The import line for every it
 | A popover of on/off rows that stays open — labels on a todo, columns shown — or a one-of-N filter behind a button | `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem` | [controls/menus.md](controls/menus.md#menu) |
 | A select, a tag picker, a date picker, a colour picker, a password box | the controls | [controls/index.md](controls/index.md) |
 | A search box over rows that filter as you type — a command palette, a picker's list that is not a tag picker | `Command` and its parts | [controls/menus.md](controls/menus.md#command) |
+| A keyboard shortcut — ⌘K / Ctrl K, a save key, `?` — that stays quiet while the reader types, and its keys drawn as caps beside the action | `useHotkey`, `chordLabel`, `chordKeys`, `Kbd`, `KbdGroup` | [controls/menus.md](controls/menus.md#keyboard-shortcuts) |
 | A search dialog — a ⌘K palette, "find a todo", "jump to a project" — rather than `Command` in a `Dialog` of your own | `CommandDialog` | [controls/menus.md](controls/menus.md#command) |
 | A row of pills that switches a view or a period, one current | `SegmentedGroup`, `SegmentedButton` | [controls/combobox.md](controls/combobox.md#segmented-control) |
 | A light / dark / system setting, or a palette such as Monokai, stored and applied | `ThemePicker`, `useThemePreference`, `usePalettePreference`, `PaletteProvider` | [controls/theme.md](controls/theme.md#theme) |
 | Text, padding or a gap of your own beside cubeui's: which size, line, weight or step | `CODE_TEXT`, `HEADING_TITLE`, `HEADING_DESCRIPTION` | [controls/theme.md](controls/theme.md#type-and-spacing) |
 | An animation or a scroll of your own that should stop when the reader asks for reduced motion | `motion-safe:` on the web, `useReducedMotion` on both | [controls/index.md](controls/index.md#motion) |
+| A `YYYY-MM-DD` day — today, a day from a URL, the next day, days between, the week's Monday, the day written out — and today kept current across midnight | `@/lib/day`, `useToday` | [controls/dates.md](controls/dates.md#calendar-days) |
 | A date and a time as one `Date` on both halves — or, with `clearable mode="date"`, an optional date only | `DateTimeInput` | [controls/dates.md](controls/dates.md#date-and-date-range) |
 | A date, a date with its time in the popover, or a start and an end, behind one full-width trigger, on both halves | `DatePicker`, `DateRangePicker` | [controls/dates.md](controls/dates.md#date-and-date-range) |
 | How much of something is done: an upload, a re-embed, a context window filling | `Progress` | [controls/display.md](controls/display.md#progress) |
@@ -145,6 +147,7 @@ In an Expo app the table is [native.md](native.md). The import line for every it
 | A text field with an icon inside it at the start, or an icon button at the end | `Input leadingSlot`, `Input trailingSlot` | [controls/inputs.md](controls/inputs.md#an-icon-in-an-input) |
 | A fixed part of a field's value: a URL prefix, a domain, a unit | `Input prefixText`, `Input suffixText` | [controls/inputs.md](controls/inputs.md#fixed-text-in-an-input) |
 | A search or filter box — named, with a ✕ that clears it — alone or in a filter bar | `SearchInput` | [controls/inputs.md](controls/inputs.md#search) |
+| A value that should settle before it is sent — a lookup as the reader types, outside a `SearchInput` | `useDebouncedValue` | [controls/inputs.md](controls/inputs.md#search) |
 | A tag or filter chip with an ✕ that takes it off | `Badge onRemove` | [controls/display.md](controls/display.md#removable-badge) |
 | An upload of one file or several, dropped or picked — as text, as bytes (`read="bytes"`, for a `.zip` or an image), unread as a `Blob` with its `size` (`read="none"`, for a large upload), or a whole folder (`directory`) | `FilePicker` | [controls/inputs.md](controls/inputs.md#file-picker) |
 | An Upload button in a page header or toolbar that opens the file dialog directly | `FilePickerButton` | [controls/inputs.md](controls/inputs.md#as-a-button) |

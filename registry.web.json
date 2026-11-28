@@ -65,10 +65,23 @@
       "name": "format",
       "type": "registry:lib",
       "title": "Format",
-      "description": "How a count, a size in bytes, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatBytes, formatDuration, formatDate, formatDateTime, formatAgo and joinStats, on Intl with no dependency.",
+      "description": "How a count, a size in bytes, a rate, a percentage, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatCompact, formatPercent, formatBytes (binary or decimal units), formatRate, formatDuration, formatDate, formatDateTime, formatAgo (by time or by calendar day) and joinStats, on Intl with no dependency.",
       "files": [
         {
           "path": "registry/lib/format.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "day",
+      "type": "registry:lib",
+      "title": "Day",
+      "description": "The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay in the words formatDate writes. Arithmetic on UTC midnights, so a clock change never moves a day.",
+      "registryDependencies": ["@cubeui/format"],
+      "files": [
+        {
+          "path": "registry/lib/day.ts",
           "type": "registry:lib"
         }
       ]
@@ -988,6 +1001,23 @@
       "dependencies": ["class-variance-authority@^0.7.1", "radix-ui@^1.6.7"]
     },
     {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key cap for a shortcut written beside its action, in a tooltip, a menu row or a shortcuts dialog: shadcn's Kbd and KbdGroup, on both halves.",
+      "registryDependencies": ["@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/kbd-base.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "compiled/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy button",
@@ -1075,6 +1105,51 @@
       "files": [
         {
           "path": "compiled/overflows.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "today",
+      "type": "registry:ui",
+      "title": "Today",
+      "description": "useToday(): the calendar day it is, kept current across midnight and when the app comes back to the front (focus and visibilitychange on the web, AppState on device), from one clock every caller shares.",
+      "registryDependencies": ["@cubeui/day"],
+      "files": [
+        {
+          "path": "registry/ui/today-base.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "compiled/today.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "debounced-value",
+      "type": "registry:ui",
+      "title": "Debounced Value",
+      "description": "useDebouncedValue(value, delayMs): a value that follows another once it has held still, for a lookup that asks a server once typing pauses. SearchInput waits on its own through `onSettledText`.",
+      "files": [
+        {
+          "path": "compiled/debounced-value.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hotkey",
+      "type": "registry:ui",
+      "title": "Hotkey",
+      "description": "useHotkey(chord, handler, options): a page-wide shortcut such as `mod+k` (⌘ on a Mac, Ctrl elsewhere) that stays quiet while someone types in a field or works in an open dialog, plus isTyping, matchesChord and the chord's label (⌘K / Ctrl K). On the web; React Native has no app-wide key events, so on device it does nothing.",
+      "files": [
+        {
+          "path": "registry/ui/hotkey-base.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "compiled/hotkey.tsx",
           "type": "registry:ui"
         }
       ]

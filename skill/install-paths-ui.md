@@ -37,6 +37,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `copy-button` | native | `components/ui/copy-button.tsx`; also `copy-button-base.ts`, `copy-button-view.tsx`, `copy-button.web.tsx` | `import { CopyButton } from "@/components/ui/copy-button"` |
 | `date-time-field` | both | `components/ui/date-time-field.tsx` | `import { DateTimeField } from "@/components/ui/date-time-field"` |
 | `date-time-input` | both | `components/ui/date-time-input.tsx` | `import { DateTimeInput } from "@/components/ui/date-time-input"` |
+| `debounced-value` | both | `components/ui/debounced-value.tsx` | `import { useDebouncedValue } from "@/components/ui/debounced-value"` |
 | `description-hint` | both | `components/ui/description-hint.tsx` | `import { DescribedTitle, DescriptionHint, DescriptionHintText, foldsDescription } from "@/components/ui/description-hint"` |
 | `dialog` | web | `components/ui/dialog.tsx`; also `dialog-base.ts` | `import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, … 4 more } from "@/components/ui/dialog"` |
 | `dialog` | native | `components/ui/dialog.tsx`; also `dialog-base.ts`, `dialog.web.tsx` | `import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, … 4 more } from "@/components/ui/dialog"` |
@@ -49,12 +50,15 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `form` | both | `components/ui/form.tsx` | `import { bindToForm, CheckboxField, createAppForm, Field, FieldControl, FieldDescription, … 17 more } from "@/components/ui/form"` |
 | `form-element` | web | `components/ui/form-element.tsx`; also `form-element-base.ts` | `import { FormElement } from "@/components/ui/form-element"` |
 | `form-element` | native | `components/ui/form-element.tsx`; also `form-element-base.ts`, `form-element.web.tsx` | `import { FormElement } from "@/components/ui/form-element"` |
+| `hotkey` | both | `components/ui/hotkey.tsx`; also `hotkey-base.ts` | `import { chordKeys, chordLabel, isAppleKeyboard, isTyping, matchesChord, useHotkey } from "@/components/ui/hotkey"` |
 | `icons` | web | `components/ui/icons.tsx`; also `icons-base.ts` | `import { icon, Activity, Archive, ArchiveRestore, ArrowDownWideNarrow, ArrowLeft, … 60 more } from "@/components/ui/icons"` |
 | `icons` | native | `components/ui/icons.tsx`; also `icons-base.ts`, `icons.web.tsx` | `import { icon, Activity, Archive, ArchiveRestore, ArrowDownWideNarrow, ArrowLeft, … 60 more } from "@/components/ui/icons"` |
 | `input` | web | `components/ui/input.tsx`; also `input-base.ts` | `import { Input } from "@/components/ui/input"` |
 | `input` | native | `components/ui/input.tsx`; also `input-base.ts`, `input.web.tsx` | `import { Input } from "@/components/ui/input"` |
 | `item` | web | `components/ui/item.tsx`; also `item-base.ts` | `import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, … 4 more } from "@/components/ui/item"` |
 | `item` | native | `components/ui/item.tsx`; also `item-base.ts`, `item.web.tsx` | `import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, … 4 more } from "@/components/ui/item"` |
+| `kbd` | web | `components/ui/kbd.tsx`; also `kbd-base.ts` | `import { Kbd, KbdGroup } from "@/components/ui/kbd"` |
+| `kbd` | native | `components/ui/kbd.tsx`; also `kbd-base.ts`, `kbd.web.tsx` | `import { Kbd, KbdGroup } from "@/components/ui/kbd"` |
 | `label` | web | `components/ui/label.tsx`; also `label-base.ts` | `import { Label } from "@/components/ui/label"` |
 | `label` | native | `components/ui/label.tsx`; also `label-base.ts`, `label.web.tsx` | `import { Label } from "@/components/ui/label"` |
 | `menu` | web | `components/ui/menu.tsx`; also `menu-base.ts` | `import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, … 2 more } from "@/components/ui/menu"` |
@@ -98,6 +102,8 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `theme-picker-stories` | web | `components/ui/theme-picker.stories.tsx` | — (stories) |
 | `toast` | web | `components/ui/toast.tsx`; also `toast-announce.tsx` | `import { ToastProvider, useToast } from "@/components/ui/toast"` |
 | `toast` | native | `components/ui/toast.tsx`; also `toast-announce.tsx`, `toast-announce.web.tsx` | `import { ToastProvider, useToast } from "@/components/ui/toast"` |
+| `today` | web | `components/ui/today.tsx`; also `today-base.ts` | `import { useToday } from "@/components/ui/today"` |
+| `today` | native | `components/ui/today.tsx`; also `today-base.ts`, `today.web.tsx` | `import { useToday } from "@/components/ui/today"` |
 | `toggle-chip` | both | `components/ui/toggle-chip.tsx` | `import { ToggleChip } from "@/components/ui/toggle-chip"` |
 | `toggle-chip-stories` | web | `components/ui/toggle-chip.stories.tsx` | — (stories) |
 | `tooltip` | web | `components/ui/tooltip.tsx`; also `tooltip-base.ts` | `import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"` |

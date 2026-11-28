@@ -30,7 +30,10 @@
       "type": "registry:lib",
       "title": "cn",
       "description": "The class merger every component calls, the hover and focus classes that have to be gated on platform, and the `webAs` declaration the RN→web compiler reads.",
-      "dependencies": ["clsx@^2.1.1", "tailwind-merge@^3.6.0"],
+      "dependencies": [
+        "clsx@^2.1.1",
+        "tailwind-merge@^3.6.0"
+      ],
       "files": [
         {
           "path": "registry/lib/utils.ts",
@@ -47,7 +50,9 @@
       "type": "registry:lib",
       "title": "Color Helpers",
       "description": "Derives an accent that shows on light and dark cards from a user-chosen hex colour.",
-      "registryDependencies": ["@cubeui/readable-text-color"],
+      "registryDependencies": [
+        "@cubeui/readable-text-color"
+      ],
       "files": [
         {
           "path": "registry/lib/color.ts",
@@ -71,10 +76,25 @@
       "name": "format",
       "type": "registry:lib",
       "title": "Format",
-      "description": "How a count, a size in bytes, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatBytes, formatDuration, formatDate, formatDateTime, formatAgo and joinStats, on Intl with no dependency.",
+      "description": "How a count, a size in bytes, a rate, a percentage, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatCompact, formatPercent, formatBytes (binary or decimal units), formatRate, formatDuration, formatDate, formatDateTime, formatAgo (by time or by calendar day) and joinStats, on Intl with no dependency.",
       "files": [
         {
           "path": "registry/lib/format.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "day",
+      "type": "registry:lib",
+      "title": "Day",
+      "description": "The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay in the words formatDate writes. Arithmetic on UTC midnights, so a clock change never moves a day.",
+      "registryDependencies": [
+        "@cubeui/format"
+      ],
+      "files": [
+        {
+          "path": "registry/lib/day.ts",
           "type": "registry:lib"
         }
       ]
@@ -120,7 +140,9 @@
       "type": "registry:lib",
       "title": "Form binding",
       "description": "The types a control bound to a TanStack form field takes — the form, a checked field name, validators and listeners — and the one loosely typed view of `form.Field` that renders it. What the form items and RadioGroupField bind through.",
-      "dependencies": ["@tanstack/react-form@^1.33.5"],
+      "dependencies": [
+        "@tanstack/react-form@^1.33.5"
+      ],
       "files": [
         {
           "path": "registry/lib/form-binding.ts",
@@ -177,7 +199,9 @@
         "react-native-svg@~15.15.4",
         "tailwindcss@^4.3.3"
       ],
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/icons-base.ts",
@@ -198,7 +222,10 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "A Pressable-backed button whose variants split into container and text halves, because native inherits no text colour. An `icon*` size requires an `aria-label`; a `hint` is its tooltip, and with one, `disabled` is `aria-disabled`, so the reason is still reachable.",
-      "dependencies": ["@radix-ui/react-slot@^1.5.0", "class-variance-authority@^0.7.1"],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.5.0",
+        "class-variance-authority@^0.7.1"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/icons",
@@ -217,7 +244,10 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A card with typed text slots, an optional accent bar, and a whole-card press target that stays reachable by keyboard.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/color-bar"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/color-bar"
+      ],
       "files": [
         {
           "path": "registry/ui/card.tsx",
@@ -230,7 +260,10 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A callout: a tinted, bordered box with an icon, a title, a line under it and an optional action. `default`, `info`, `warning` or `destructive`; only `destructive` is announced as an `alert`, the rest as a polite `status`.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/alert.tsx",
@@ -243,7 +276,10 @@
       "type": "registry:ui",
       "title": "Empty",
       "description": "shadcn's `Empty` parts on both halves: the muted icon bubble, the title, the line under it and what to do about it. The one-line shell built on them is `EmptyState`, in `@cubeui/empty-state`; write that in new code.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/empty.tsx",
@@ -256,8 +292,13 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "Radix on web, with its whole prop surface; a Pressable announced through role and aria-checked on device. Controlled or uncontrolled on both.",
-      "dependencies": ["radix-ui@^1.6.7"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/checkbox-base.ts",
@@ -296,7 +337,11 @@
       "type": "registry:ui",
       "title": "Color Bar",
       "description": "The left-edge accent stripe a card wears, readable in both themes and labelled for anyone who cannot see it.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/color", "@cubeui/surface-colors"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/color",
+        "@cubeui/surface-colors"
+      ],
       "files": [
         {
           "path": "registry/ui/color-bar.tsx",
@@ -327,7 +372,10 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "Single-line text entry, with an optional icon at its start (`leadingSlot`) or an icon-sized control at its end (`trailingSlot`). Keeps a real DOM input on web so time, number and min/max survive; a TextInput on device.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/input-base.ts",
@@ -348,7 +396,12 @@
       "type": "registry:ui",
       "title": "Search input",
       "description": "A search box: Input with a Search icon inside at its start, type=search (a searchbox), named by `label` (default Search), and a named clear button while it holds text.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/input", "@cubeui/button", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/input",
+        "@cubeui/button",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/search-input-base.ts",
@@ -369,7 +422,11 @@
       "type": "registry:component",
       "title": "Password Input",
       "description": "A password box with a reveal button that is named, changes its name, and does not submit the form: Input with type=password (secureTextEntry on device) and a show/hide button in its trailing slot.",
-      "registryDependencies": ["@cubeui/input", "@cubeui/button", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/input",
+        "@cubeui/button",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/password-input.tsx",
@@ -382,8 +439,12 @@
       "type": "registry:ui",
       "title": "Label",
       "description": "A caption for a control. Radix on web so clicking it focuses the control; plain text on native, where that association does not exist.",
-      "dependencies": ["radix-ui@^1.6.7"],
-      "registryDependencies": ["@cubeui/utils"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/label-base.ts",
@@ -404,7 +465,9 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "Multi-line text entry. Keeps a real DOM textarea on web; a multiline TextInput on device. Takes a submit key, a ref, and maxRows to grow with its text.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/textarea-base.ts",
@@ -425,7 +488,9 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A modal. Radix on web with its focus trap and scroll lock; a transparent native Modal with a dimmed backdrop and a centred card.",
-      "dependencies": ["radix-ui@^1.6.7"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/icons",
@@ -453,8 +518,14 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "Radix anchored to its trigger on web; a centred native sheet on device, because anchoring is a pointer-era affordance.",
-      "dependencies": ["radix-ui@^1.6.7"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/frame-focus-guard", "@cubeui/overlay"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/frame-focus-guard",
+        "@cubeui/overlay"
+      ],
       "files": [
         {
           "path": "registry/ui/popover-base.ts",
@@ -493,7 +564,10 @@
       "type": "registry:ui",
       "title": "Menu",
       "description": "A popover of actions: radix DropdownMenu on web (arrow keys, typeahead, focus back on the trigger); the popover's centred sheet with menu and menuitem roles on device. A row takes an icon, a label, a trailing node and a destructive colour, and the menu closes when one is chosen. Checkbox rows toggle and keep the menu open; radio rows in a group choose one and close it.",
-      "dependencies": ["@types/react-dom@~19.2.0", "radix-ui@^1.6.7"],
+      "dependencies": [
+        "@types/react-dom@~19.2.0",
+        "radix-ui@^1.6.7"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/icons",
@@ -520,8 +594,15 @@
       "type": "registry:ui",
       "title": "Command",
       "description": "A searchable list of choices: shadcn's Command parts over cmdk on web (arrow keys, Enter, fuzzy ranking); on device a search Input over pressable rows, filtered on every typed word, chosen by press. The same part names and the props Combobox uses on both.",
-      "dependencies": ["cmdk@^1.1.1"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/dialog", "@cubeui/icons", "@cubeui/input"],
+      "dependencies": [
+        "cmdk@^1.1.1"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/dialog",
+        "@cubeui/icons",
+        "@cubeui/input"
+      ],
       "files": [
         {
           "path": "registry/ui/command-base.ts",
@@ -542,7 +623,9 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "A radix listbox under its trigger on web; the options in a Modal sheet on device, which is what every native platform does.",
-      "dependencies": ["radix-ui@^1.6.7"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/icons",
@@ -569,8 +652,13 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "Radix on web; a Pressable track with a moving thumb on device, rather than RN's Switch, whose raw colour props would not follow the theme.",
-      "dependencies": ["radix-ui@^1.6.7"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/tooltip"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/tooltip"
+      ],
       "files": [
         {
           "path": "registry/ui/switch-base.ts",
@@ -591,7 +679,10 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "Radix on web; a row of Pressables over a context on device. Controlled (value/onValueChange) or uncontrolled (defaultValue) on both. A trigger can carry an icon beside its label, in the tab's active or inactive colour, and a dot or a count at its far end as `trailingSlot`. A list with more tabs than fit scrolls sideways and keeps the selected tab in view.",
-      "dependencies": ["@radix-ui/react-slot@^1.5.0", "radix-ui@^1.6.7"],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.5.0",
+        "radix-ui@^1.6.7"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/icons",
@@ -618,8 +709,13 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "Radix on hover and focus on web; long-press on device, which is the platform's own way to ask what a control does.",
-      "dependencies": ["radix-ui@^1.6.7"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/overlay"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/overlay"
+      ],
       "files": [
         {
           "path": "registry/ui/tooltip-base.ts",
@@ -658,7 +754,9 @@
       "type": "registry:ui",
       "title": "Radio Group Field",
       "description": "A set of exclusive choices bound to a TanStack form field, the options on the page and each able to carry a line saying what it means. The group is named by its title through aria-labelledby.",
-      "dependencies": ["@tanstack/react-form@^1.33.5"],
+      "dependencies": [
+        "@tanstack/react-form@^1.33.5"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/error-message",
@@ -708,7 +806,11 @@
         "react-native-css@3.1.0-rc.0",
         "tailwindcss@^4.3.3"
       ],
-      "registryDependencies": ["@cubeui/icons", "@cubeui/radio-group", "@cubeui/tokens"],
+      "registryDependencies": [
+        "@cubeui/icons",
+        "@cubeui/radio-group",
+        "@cubeui/tokens"
+      ],
       "files": [
         {
           "path": "registry/ui/theme-preference-base.ts",
@@ -751,7 +853,10 @@
       "type": "registry:component",
       "title": "List Item",
       "description": "One row of a list: `leadingSlot` (an avatar, a checkbox), a truncating `title` over a `description`, `meta` and `actionSlot` at the far end. With `onPress` the middle is one button and `leadingSlot` and `actionSlot` stay separate controls beside it, never nested in it. Built from `Item`'s parts at `size=\"sm\"`.",
-      "registryDependencies": ["@cubeui/item", "@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/item",
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/list-item.tsx",
@@ -764,7 +869,9 @@
       "type": "registry:component",
       "title": "List",
       "description": "The list a row sits in: a `<ul>` (list and listitem roles on device) that wraps each element of `contentSlot` in its own cell, with a `label` for its accessible name, a rule between rows (`divided`, on by default) and the padding around each row. Holds `ListItem`s, `DisclosureRow`s or rows of your own.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/list.tsx",
@@ -808,7 +915,10 @@
       "type": "registry:component",
       "title": "Collapsible",
       "description": "A titled part of a screen whose body shows and hides: \"Show completed (3)\", \"Raw output\". The header is one button with a turning chevron and `aria-expanded`, an optional `actionSlot` sits beside it rather than inside it, and `contentSlot` is mounted only while open. Uncontrolled with `defaultOpen`, or controlled with `open`/`onOpenChange`.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/layout/collapsible.tsx",
@@ -821,7 +931,9 @@
       "type": "registry:component",
       "title": "Disclosure (deprecated)",
       "description": "The old name of collapsible, kept for one release: Disclosure and DisclosureTrigger, re-exported from it. Install collapsible.",
-      "registryDependencies": ["@cubeui/collapsible"],
+      "registryDependencies": [
+        "@cubeui/collapsible"
+      ],
       "files": [
         {
           "path": "registry/layout/disclosure.tsx",
@@ -852,7 +964,9 @@
       "type": "registry:component",
       "title": "Disclosure Row (deprecated)",
       "description": "The old name of collapsible-row, kept for one release: DisclosureRow, re-exported from it. Install collapsible-row.",
-      "registryDependencies": ["@cubeui/collapsible-row"],
+      "registryDependencies": [
+        "@cubeui/collapsible-row"
+      ],
       "files": [
         {
           "path": "registry/layout/disclosure-row.tsx",
@@ -865,7 +979,9 @@
       "type": "registry:component",
       "title": "Property List",
       "description": "Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `<dl>` of `<dt>`/`<dd>` groups on the web, `role=\"list\"` on device; `layout=\"inline\"` puts labels beside values and wraps to stacked when narrow.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/property-list.tsx",
@@ -878,7 +994,9 @@
       "type": "registry:component",
       "title": "Description List (deprecated)",
       "description": "The old name of property-list, kept for one release: DescriptionList and PropertyRow, re-exported from it. Install property-list.",
-      "registryDependencies": ["@cubeui/property-list"],
+      "registryDependencies": [
+        "@cubeui/property-list"
+      ],
       "files": [
         {
           "path": "registry/layout/description-list.tsx",
@@ -891,7 +1009,11 @@
       "type": "registry:component",
       "title": "Setting Row",
       "description": "One row of a settings page: a `title` and `description` at the start, the control that changes it in `actionSlot` at the end, dropping under the text when the row is too narrow for both. `actionSlot` may be a function handed the title's id, so a switch or select is named by the title through `aria-labelledby`. `descriptionPlacement=\"popover\"` folds the description behind a button beside the title.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/field", "@cubeui/description-hint"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/field",
+        "@cubeui/description-hint"
+      ],
       "files": [
         {
           "path": "registry/layout/setting-row.tsx",
@@ -922,7 +1044,10 @@
       "type": "registry:component",
       "title": "Confirm Button",
       "description": "A destructive button that asks first, with a required description of what is lost: a `Button` that opens `ConfirmDialog`, with `requireText` to ask for the name before a big delete.",
-      "registryDependencies": ["@cubeui/button", "@cubeui/confirm-dialog"],
+      "registryDependencies": [
+        "@cubeui/button",
+        "@cubeui/confirm-dialog"
+      ],
       "files": [
         {
           "path": "registry/ui/confirm-button.tsx",
@@ -935,7 +1060,9 @@
       "type": "registry:component",
       "title": "Section Heading",
       "description": "The small muted heading above a section of content, with an optional heading `level`.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/section-heading.tsx",
@@ -948,7 +1075,10 @@
       "type": "registry:ui",
       "title": "Segmented",
       "description": "A segmented control: the pill, with an optional icon before its label; the named row it sits in, which can hold the current value and drop the labels to icons under a width; and the two class helpers a router link needs instead.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/segmented.tsx",
@@ -961,7 +1091,9 @@
       "type": "registry:ui",
       "title": "Toggle Chip",
       "description": "A small on/off pill — a filter chip, a day toggle, a swatch — with its colour split across container and label.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/toggle-chip.tsx",
@@ -974,7 +1106,10 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/reduced-motion"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/reduced-motion"
+      ],
       "files": [
         {
           "path": "registry/ui/progress-base.ts",
@@ -995,7 +1130,10 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "shadcn's loading placeholder: a rounded `bg-accent` block the caller sizes, pulsing on both halves (`animate-pulse` on the web, the same opacity curve in `Animated` on device), and still when the reader's system asks for reduced motion.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/reduced-motion"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/reduced-motion"
+      ],
       "files": [
         {
           "path": "registry/ui/skeleton-base.ts",
@@ -1016,7 +1154,9 @@
       "type": "registry:ui",
       "title": "Separator",
       "description": "shadcn's one-pixel rule, `orientation` and `decorative` as shadcn's: hidden from assistive tech by default, a `role=\"separator\"` with `decorative={false}`.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/separator.tsx",
@@ -1049,15 +1189,47 @@
           "type": "registry:ui"
         }
       ],
-      "dependencies": ["class-variance-authority@^0.7.1", "radix-ui@^1.6.7"]
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "radix-ui@^1.6.7"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key cap for a shortcut written beside its action, in a tooltip, a menu row or a shortcuts dialog: shadcn's Kbd and KbdGroup, on both halves.",
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/kbd-base.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/kbd.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/kbd.web.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy button",
       "description": "An icon button that copies `value` to the clipboard and turns into a tick for a moment, named `Copy` (or `label`, or `Copy {title}` inside a titled CodeBlock) and then `Copied`.",
-      "registryDependencies": ["@cubeui/button", "@cubeui/code", "@cubeui/icons"],
-      "dependencies": ["expo-clipboard@~57.0.2"],
+      "registryDependencies": [
+        "@cubeui/button",
+        "@cubeui/code",
+        "@cubeui/icons"
+      ],
+      "dependencies": [
+        "expo-clipboard@~57.0.2"
+      ],
       "files": [
         {
           "path": "registry/ui/copy-button-base.ts",
@@ -1088,7 +1260,10 @@
         "@cubeui/menu",
         "@cubeui/spinner"
       ],
-      "dependencies": ["expo-file-system@~57.0.7", "expo-sharing@~57.0.22"],
+      "dependencies": [
+        "expo-file-system@~57.0.7",
+        "expo-sharing@~57.0.22"
+      ],
       "files": [
         {
           "path": "registry/ui/download-button-base.ts",
@@ -1170,11 +1345,65 @@
       ]
     },
     {
+      "name": "today",
+      "type": "registry:ui",
+      "title": "Today",
+      "description": "useToday(): the calendar day it is, kept current across midnight and when the app comes back to the front (focus and visibilitychange on the web, AppState on device), from one clock every caller shares.",
+      "registryDependencies": [
+        "@cubeui/day"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/today-base.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/today.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/today.web.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "debounced-value",
+      "type": "registry:ui",
+      "title": "Debounced Value",
+      "description": "useDebouncedValue(value, delayMs): a value that follows another once it has held still, for a lookup that asks a server once typing pauses. SearchInput waits on its own through `onSettledText`.",
+      "files": [
+        {
+          "path": "registry/ui/debounced-value.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hotkey",
+      "type": "registry:ui",
+      "title": "Hotkey",
+      "description": "useHotkey(chord, handler, options): a page-wide shortcut such as `mod+k` (⌘ on a Mac, Ctrl elsewhere) that stays quiet while someone types in a field or works in an open dialog, plus isTyping, matchesChord and the chord's label (⌘K / Ctrl K). On the web; React Native has no app-wide key events, so on device it does nothing.",
+      "files": [
+        {
+          "path": "registry/ui/hotkey-base.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/hotkey.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
       "description": "A loading indicator: the LoaderCircle glyph turning, one `role=\"status\"` named by `label`, sized and coloured by `className`.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/spinner-base.ts",
@@ -1195,7 +1424,10 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "shadcn's list-row parts — `Item`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter`, `ItemGroup`, `ItemSeparator` — on both halves, with shadcn's names and props. `size=\"default\"` is shadcn's row; `size=\"sm\"` is `ListItem`'s, which is built from these parts. For a row `ListItem` does not fit: a header or footer line, a badge beside the title.",
-      "registryDependencies": ["@cubeui/separator", "@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/separator",
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/item-base.ts",
@@ -1221,8 +1453,13 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Label, description and error chrome around a control. The unbound half of the form set.",
-      "dependencies": ["class-variance-authority@^0.7.1"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/label"],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/label"
+      ],
       "files": [
         {
           "path": "registry/ui/field.tsx",
@@ -1235,7 +1472,11 @@
       "type": "registry:ui",
       "title": "Switch Field",
       "description": "A switch and its caption on one row, with the whole row in the hit target on both platforms.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/label", "@cubeui/switch"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/label",
+        "@cubeui/switch"
+      ],
       "files": [
         {
           "path": "registry/ui/switch-field-base.ts",
@@ -1256,7 +1497,9 @@
       "type": "registry:ui",
       "title": "Alert Dialog",
       "description": "shadcn's modal that interrupts to ask, with the same part names on both halves: radix's `AlertDialog` on the web, the native `Dialog` as an `alertdialog` with no close button on device.",
-      "dependencies": ["radix-ui@^1.6.7"],
+      "dependencies": [
+        "radix-ui@^1.6.7"
+      ],
       "registryDependencies": [
         "@cubeui/button",
         "@cubeui/dialog",
@@ -1279,7 +1522,9 @@
       "type": "registry:component",
       "title": "Unsaved changes guard",
       "description": "useUnsavedChangesGuard() and UnsavedChangesDialog: one question for the three ways out of a page with unsaved edits. It takes the app's router blocker as it comes (TanStack Router's or React Router's, with no router imported), guards the page's own Close button through leave(), and holds a beforeunload listener on the web while there are changes.",
-      "registryDependencies": ["@cubeui/confirm-dialog"],
+      "registryDependencies": [
+        "@cubeui/confirm-dialog"
+      ],
       "files": [
         {
           "path": "registry/ui/unsaved-changes-guard.tsx",
@@ -1310,7 +1555,9 @@
       "type": "registry:ui",
       "title": "Confirm",
       "description": "One confirmation prompt for both platforms, as a promise: `if (await confirm({…})) remove()`.",
-      "registryDependencies": ["@cubeui/confirm-dialog"],
+      "registryDependencies": [
+        "@cubeui/confirm-dialog"
+      ],
       "files": [
         {
           "path": "registry/ui/confirm.tsx",
@@ -1323,7 +1570,9 @@
       "type": "registry:ui",
       "title": "Form Element",
       "description": "A real `<form>` on web so Enter submits; a `View` on native, where nothing raises a submit event.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/ui/form-element-base.ts",
@@ -1344,7 +1593,10 @@
       "type": "registry:ui",
       "title": "Form",
       "description": "Fields bound to TanStack Form: label, control and error wired once, for both platforms. `useAppForm`, the text, number, password, select, checkbox and switch fields, `SubmitButton`, and `bindToForm` for the rest. Every bound field takes `descriptionPlacement=\"popover\"`, which folds the description behind a button beside the label.",
-      "dependencies": ["@radix-ui/react-slot@^1.5.0", "@tanstack/react-form@^1.33.5"],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.5.0",
+        "@tanstack/react-form@^1.33.5"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/button",
@@ -1401,8 +1653,14 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month of single-date selection: react-day-picker on web, a date-fns grid on device.",
-      "dependencies": ["date-fns@^4.4.0", "react-day-picker@^10.0.1"],
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons"],
+      "dependencies": [
+        "date-fns@^4.4.0",
+        "react-day-picker@^10.0.1"
+      ],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons"
+      ],
       "files": [
         {
           "path": "registry/ui/calendar-base.ts",
@@ -1423,7 +1681,9 @@
       "type": "registry:ui",
       "title": "Date Time Input",
       "description": "A date popover and a time field that commit one Date back — or, with `clearable mode=\"date\"`, an optional date only.",
-      "dependencies": ["date-fns@^4.4.0"],
+      "dependencies": [
+        "date-fns@^4.4.0"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/calendar",
@@ -1443,7 +1703,9 @@
       "type": "registry:component",
       "title": "Date Picker",
       "description": "A date and optionally a time behind a popover, plus a range picker that closes when the range is complete. Clearing is a real button, not one nested in another.",
-      "dependencies": ["date-fns@^4.4.0"],
+      "dependencies": [
+        "date-fns@^4.4.0"
+      ],
       "registryDependencies": [
         "@cubeui/utils",
         "@cubeui/button",
@@ -1484,7 +1746,10 @@
       "type": "registry:ui",
       "title": "Date Time Field",
       "description": "`DateTimeInput` bound to a `Date | null` form field, named by its label and its date: \"Due September 15th, 2026\". Its own item for the weight of the calendar.",
-      "registryDependencies": ["@cubeui/date-time-input", "@cubeui/form"],
+      "registryDependencies": [
+        "@cubeui/date-time-input",
+        "@cubeui/form"
+      ],
       "files": [
         {
           "path": "registry/ui/date-time-field.tsx",
@@ -1497,7 +1762,10 @@
       "type": "registry:ui",
       "title": "Color Picker Field",
       "description": "`ColorPicker` bound to a hex-string form field, its swatch row named by the field's label. `ColorField`, under an item name that does not collide with the web-only `color-field`.",
-      "registryDependencies": ["@cubeui/color-picker", "@cubeui/form"],
+      "registryDependencies": [
+        "@cubeui/color-picker",
+        "@cubeui/form"
+      ],
       "files": [
         {
           "path": "registry/ui/color-picker-field.tsx",
@@ -1510,7 +1778,11 @@
       "type": "registry:ui",
       "title": "Combobox Field",
       "description": "`Combobox` bound to a form field, for `createAppForm` or inside `form.AppField`: a string field, or a `string[]` one with `multiple`. The choice with a search box, a list that fills when it opens, a note in it, or several values. `ComboboxField`, kept out of `form` so a form of plain inputs does not install the popover and the command list.",
-      "registryDependencies": ["@cubeui/combobox", "@cubeui/select-options", "@cubeui/form"],
+      "registryDependencies": [
+        "@cubeui/combobox",
+        "@cubeui/select-options",
+        "@cubeui/form"
+      ],
       "files": [
         {
           "path": "registry/ui/combobox-field.tsx",
@@ -1523,7 +1795,11 @@
       "type": "registry:ui",
       "title": "Segmented Field",
       "description": "A `SegmentedGroup` bound to a string form field: a few short choices as pills on the page, the row named by the field's label. For `createAppForm` or inside `form.AppField`.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/segmented", "@cubeui/form"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/segmented",
+        "@cubeui/form"
+      ],
       "files": [
         {
           "path": "registry/ui/segmented-field.tsx",
@@ -1536,7 +1812,11 @@
       "type": "registry:ui",
       "title": "File Picker",
       "description": "A drop zone, or a button, over a hidden file input on web. The native half is a placeholder, not an implementation.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons", "@cubeui/button"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons",
+        "@cubeui/button"
+      ],
       "files": [
         {
           "path": "registry/ui/file-picker-base.ts",
@@ -1578,7 +1858,9 @@
       "type": "registry:component",
       "title": "Query State (deprecated)",
       "description": "The old name of load-state, kept for one release: QueryState, QueryError and RowSkeleton, re-exported from it. Install load-state.",
-      "registryDependencies": ["@cubeui/load-state"],
+      "registryDependencies": [
+        "@cubeui/load-state"
+      ],
       "files": [
         {
           "path": "registry/layout/query-state.tsx",
@@ -1591,7 +1873,11 @@
       "type": "registry:component",
       "title": "Empty State",
       "description": "What an empty list says: the centred icon, title, description and action for a list that is the page, or at `compact` one muted line for a list inside a card, sidebar or popover. Built on `@cubeui/empty`'s parts.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/icons", "@cubeui/empty"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/icons",
+        "@cubeui/empty"
+      ],
       "files": [
         {
           "path": "registry/layout/empty-state.tsx",
@@ -1604,7 +1890,9 @@
       "type": "registry:component",
       "title": "Grid Layout",
       "description": "Equal cells in rows, one to four to a row by the window's width, for cards, tiles or anything of one kind.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/grid-layout.tsx",
@@ -1635,7 +1923,9 @@
       "type": "registry:component",
       "title": "Route Error (deprecated)",
       "description": "The old name of error-page, kept for one release: RouteError, re-exported from it. Install error-page.",
-      "registryDependencies": ["@cubeui/error-page"],
+      "registryDependencies": [
+        "@cubeui/error-page"
+      ],
       "files": [
         {
           "path": "registry/layout/route-error.tsx",
@@ -1648,7 +1938,11 @@
       "type": "registry:component",
       "title": "Header / Content / Footer",
       "description": "The page chassis: chrome that stays, a body that scrolls, floors that let it. Ships the sticky preset alongside the base.",
-      "registryDependencies": ["@cubeui/utils", "@cubeui/reduced-motion", "@cubeui/overflows"],
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/reduced-motion",
+        "@cubeui/overflows"
+      ],
       "files": [
         {
           "path": "registry/layout/header-content-footer.tsx",
@@ -1661,7 +1955,10 @@
       "type": "registry:component",
       "title": "Page Header",
       "description": "The title block a page wears in a header slot: an optional trail, an icon and title at a chosen heading level, a description, the page's buttons at the far end, and a search or filter row beneath. Carries the inset the page chassis leaves it.",
-      "registryDependencies": ["@cubeui/skeleton", "@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/skeleton",
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/page-header.tsx",
@@ -1674,7 +1971,10 @@
       "type": "registry:component",
       "title": "Page Layout",
       "description": "A whole page: a PageHeader pinned above a body that scrolls under it, in a named column.",
-      "registryDependencies": ["@cubeui/header-content-footer", "@cubeui/page-header"],
+      "registryDependencies": [
+        "@cubeui/header-content-footer",
+        "@cubeui/page-header"
+      ],
       "files": [
         {
           "path": "registry/layout/page-layout.tsx",
@@ -1687,7 +1987,9 @@
       "type": "registry:component",
       "title": "App Bar",
       "description": "An app's bar across the top: brand at the start, its places in a named navigation landmark that scrolls sideways when narrow, one line of the app's state that gives way first, and actions at the end. The bar SidebarLayout draws on a phone, and the header of an app with no sidebar.",
-      "registryDependencies": ["@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/app-bar.tsx",
@@ -1758,7 +2060,10 @@
       "type": "registry:component",
       "title": "Centered Card Layout",
       "description": "A page that is one card, centred both ways: a sign-in, a token gate, a check-your-email screen. Full height, padded off the edges, a `max-w-sm` `CardLayout` taking every card slot; on device a scroll view that keeps the form above the keyboard.",
-      "registryDependencies": ["@cubeui/card-layout", "@cubeui/utils"],
+      "registryDependencies": [
+        "@cubeui/card-layout",
+        "@cubeui/utils"
+      ],
       "files": [
         {
           "path": "registry/layout/centered-card-layout.tsx",
@@ -1771,7 +2076,9 @@
       "type": "registry:component",
       "title": "Centered Layout (deprecated)",
       "description": "The old name of centered-card-layout, kept for one release: CenteredLayout, re-exported from it. Install centered-card-layout.",
-      "registryDependencies": ["@cubeui/centered-card-layout"],
+      "registryDependencies": [
+        "@cubeui/centered-card-layout"
+      ],
       "files": [
         {
           "path": "registry/layout/centered-layout.tsx",

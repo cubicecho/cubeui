@@ -119,10 +119,15 @@ its badges with the buttons in `actionSlot`.
 | A date, a date and time, or a date range, behind one trigger — see [controls/dates.md](controls/dates.md#date-and-date-range) | `DatePicker`, `DateRangePicker` | `@cubeui/date-picker` |
 | How much of something is done — an upload, a context window — see [controls/display.md](controls/display.md#progress) | `Progress` | `@cubeui/progress` |
 | A colour-coded thing — see [controls/display.md](controls/display.md#colour) | `ColorDot`, `Card accentColor`, `readableTextColor` | `@cubeui/color-dot`, `@cubeui/card`, `@cubeui/readable-text-color` |
-| A count, a file size, a duration, a date or "3 days ago" as text, and a row of them joined with ` · ` — see [controls/dates.md](controls/dates.md#numbers-sizes-and-dates-as-text) | `formatCount`, `formatBytes`, `formatDuration`, `formatDate`, `formatDateTime`, `formatAgo`, `joinStats` | `@cubeui/format` |
+| A count, a short count (`1.2K`), a percentage, a file size or rate, a duration, a date or "3 days ago" as text, and a row of them joined with ` · ` — see [controls/dates.md](controls/dates.md#numbers-sizes-and-dates-as-text) | `formatCount`, `formatCompact`, `formatPercent`, `formatBytes`, `formatRate`, `formatDuration`, `formatDate`, `formatDateTime`, `formatAgo`, `joinStats` | `@cubeui/format` |
+| A `YYYY-MM-DD` day — today, parsed, moved, counted, written out — see [controls/dates.md](controls/dates.md#calendar-days) | `today`, `dayOf`, `parseDay`, `dayToDate`, `addDays`, `daysBetween`, `startOfWeek`, `formatDay` | `@cubeui/day` |
+| Today, kept current across midnight and when the app comes back to the front | `useToday` | `@cubeui/today` |
 | A text field with an icon inside it — see [controls/inputs.md](controls/inputs.md#an-icon-in-an-input) | `Input leadingSlot`, `Input trailingSlot` | `@cubeui/input` |
 | A tag picker: chips on a trigger, a searchable list in a sheet, each chip removable — see [controls/combobox.md](controls/combobox.md#several-at-once) | `Combobox multiple` | `@cubeui/combobox` |
 | A search or filter box — see [controls/inputs.md](controls/inputs.md#search) | `SearchInput` | `@cubeui/search-input` |
+| A value that settles before it is sent — a lookup as the reader types — see [controls/inputs.md](controls/inputs.md#search) | `useDebouncedValue` | `@cubeui/debounced-value` |
+| A shortcut's keys drawn as caps, for a shortcuts list on a tablet with a keyboard — see [controls/menus.md](controls/menus.md#keyboard-shortcuts) | `Kbd`, `KbdGroup` | `@cubeui/kbd` |
+| A keyboard shortcut. It does nothing on device, which has no app-wide key events; it listens in an Expo web build — see [controls/menus.md](controls/menus.md#keyboard-shortcuts) | `useHotkey` | `@cubeui/hotkey` |
 | A search box over rows that filter as you type, each chosen by a press — see [controls/menus.md](controls/menus.md#command) | `Command` and its parts | `@cubeui/command` |
 | A tag or filter chip the user can take off — see [controls/display.md](controls/display.md#removable-badge) | `Badge onRemove` | `@cubeui/badge` |
 | An icon-only button, its name as its tooltip, and a `hint` with a reason that survives `disabled` — see [controls/buttons.md](controls/buttons.md#icon-buttons) | `Button` in an `icon*` size | `@cubeui/button` |
