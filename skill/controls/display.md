@@ -1,60 +1,16 @@
-# cubeui controls: Badges, alerts and progress
+# cubeui controls: Colour, dots and alerts
 
-Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
+Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares. A removable badge and `StatusBadge` are in [badges.md](badges.md).
 
 **Contents**
 
-- [Progress](#progress)
 - [Colour](#colour)
-- [Removable badge](#removable-badge)
+- [Status dot](#status-dot)
 - [Alert](#alert)
 - [Spinner](#spinner)
 - [Toast](#toast)
 - [Skeleton](#skeleton)
 - [Separator](#separator)
-
-## Progress
-
-```tsx
-<Progress value={done} max={turns} label="Re-embedding progress" valueLabel={`${done} of ${turns} turns`} />
-<Progress value={job.progress * 100} label={`${job.name} upload`} />
-```
-
-<!-- props:Progress -->
-`Progress`'s props, from the TSDoc in `registry/ui/progress.tsx`:
-
-| Prop | Type | Default | What it is |
-| --- | --- | --- | --- |
-| `value` | `number \| null` |  | How much is done, from 0 to `max`. Clamped to that range. Left out (or `null`), the bar is indeterminate: a third of the track sweeping across it, and announced with no value, as Radix's is. Under reduced motion the sweep holds still in the middle, off the start, so it is never read as an amount. |
-| `max` | `number` | `100` | What `value` is out of. 100 unless given, so a percentage needs nothing. |
-| `label` | `string` |  | What is progressing — "Re-embedding progress". The bar's accessible name. |
-| `valueLabel` | `string` |  | The value in words, read instead of the bare number: "1,204 of 5,880 turns". Without it a screen reader says the percentage, which is right when the number means nothing else. |
-| `className` | `string` |  | On the track, the full-width bar the fill is drawn in. A different height is an `h-*` here. |
-| `indicatorClassName` | `string` |  | The filled part: `bg-negative` for a context window nearly full. |
-<!-- /props -->
-
-`@cubeui/progress`, on both halves, for a bar showing how much of something is done — an upload,
-a re-embed, a context window filling. It is one self-closing element: do not draw a track `div`
-with a filled `div` and a `style.width` inside it.
-
-- `value` is shadcn's: 0 to `max`, and `max` is 100 by default, so a percentage needs nothing
-  else. It is clamped to `[0, max]`, so an overshoot draws a full bar, not a longer one.
-- It is `role="progressbar"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. `label`
-  is its accessible name; give one, since a bar with no name is read as "progress bar, 40%".
-  `aria-label` works too, so a shadcn call site ports unchanged.
-- `valueLabel` is the value in words, read instead of the number ("1,204 of 5,880 turns"). Leave
-  it out when the percentage is what the number means.
-- No `value` (or `null`) is indeterminate: announced with no value, and drawn as a third of the
-  track sweeping across it, so it never looks like 0%. Under reduced motion the segment holds still
-  in the middle third, on both halves. Use it where the bar will get a value soon, such as an
-  upload before its first progress event; a wait with no bar to fill is a
-  [`Spinner`](#spinner).
-- The track has a `border-foreground/50` edge, a control's, so its whole length is 3:1 from the
-  page or a card in every palette; the fill sits inside it.
-- `className` is the track (`h-1.5` for a thinner one); `indicatorClassName` is the filled part
-  (`bg-negative` for a context window nearly full). Colours are tokens, as everywhere.
-- A bar of several coloured segments (a breakdown, a stacked share) is not a progress bar and not
-  this component.
 
 ## Colour
 
@@ -102,8 +58,8 @@ Showing a colour the user picked is three small items, all on both halves:
 <span style={{ background: tag.color, color: readableTextColor(tag.color) }}>{tag.name}</span>
 ```
 
-- **`ColorDot`** (`@cubeui/color-dot`) — a round swatch standing in for a category, status or
-  tag in a list; `size` is `sm` (8px, inside a menu row or a chip, the size of `Badge`'s dots) or
+- **`ColorDot`** (`@cubeui/color-dot`) — a round swatch standing in for a category or a tag in a
+  list, in a colour the palette does not hold; a status is a [status dot](#status-dot); `size` is `sm` (8px, inside a menu row or a chip, the size of `Badge`'s dots) or
   `md` (10px, beside its label in a list or a legend). Those are the two dot sizes; do not draw a
   `size-3 rounded-full` of your own. A hex is made light or dark enough to show in the theme
   it is drawn in, as `accentColor` is (below), so a navy tag shows in dark mode. Without `label` it is
@@ -126,65 +82,30 @@ Showing a colour the user picked is three small items, all on both halves:
   does not. It returns `undefined` for anything that is not hex, so the text falls back to the
   inherited foreground. Do not hardcode white on a chip: it fails AA on about half of any palette.
 
-## Removable badge
-
-A tag or filter chip the user can take off is `Badge` with `onRemove`, on both halves:
+## Status dot
 
 ```tsx
-<Badge
-  backgroundColor={tag.color}
-  textColor={readableTextColor(tag.color)}
-  onRemove={() => untag(tag)}
->
-  {tag.name}
-</Badge>
+<Badge variant="positive" label="Live" pulse />
+<View className="flex-row items-center gap-2">
+  <Badge variant="warning" className="self-center" />
+  <Text className="text-sm text-foreground/60">The runner may have stopped.</Text>
+</View>
 ```
 
-<!-- props:Badge -->
-`Badge`'s props, from the TSDoc in `registry/ui/badge.tsx`:
+A dot saying something is live, connected, stale or failing is `Badge` with no children, on both
+halves: the status colours are its `variant`, and it is not `ColorDot`, whose colour is a pick.
 
-| Prop | Type | Default | What it is |
-| --- | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "warning" \| "info" \| "destructive-soft" \| "positive-soft" \| "warning-soft" \| "info-soft"` | `"default"` | What the badge says, which picks its colours: `default` for a label with nothing to say; `positive`, `warning`, `destructive` and `info` for a status, filled; each `-soft` for the same status as a tint, quieter beside text; `outline` and `secondary` for a quiet tag. `ghost` and `link` are kept for shadcn code. |
-| `backgroundColor` | `string` |  | Overrides the variant's background with a literal colour — for a badge standing in for a user-chosen tag or category. Passing it also drops the variant's label colour, since the caller's background is unknown and `text-neutral-foreground` would be a guess. Pair it with `readableTextColor` when the label has to stay legible on an arbitrary hue. |
-| `textColor` | `string` |  | Overrides the label's colour, for the same case as `backgroundColor`: with an arbitrary hue behind it, neither the variant's label colour nor the `text-foreground` fallback is guaranteed to be legible. `readableTextColor` is what computes the value to pass. |
-| `className` | `string` |  | On the badge's box, the pill or the dot. |
-| `label` | `string` |  | What the dot stands for: its accessible name, and on the web its tooltip under the pointer. In the pill form the text is already the name, so there it only feeds `removeLabel`'s default when the children hold no text of their own. |
-| `onRemove` | `(() => void)` |  | Draws a trailing ✕, a button of its own, that calls this — a tag or a filter chip the user can take off. The ✕ is in the label's colour, and pressing it reaches nothing else on the badge. Ignored by the dot, which has no room for it, and by the web half's `asChild`, whose one child is the whole badge. |
-| `mono` | `boolean` | `false` | Sets the label in monospace at normal weight, for a machine string: an id, a tool name, a cron expression. It is on the label's type, not the container, so it reaches the `Text` on native. `variant` stays free for colour. |
-| `pulse` | `boolean` | `false` | Pulses the dot, for something live: a run in progress, a connection that is up. The dot only; a badge with children ignores it. It stops for a reader who asked for reduced motion. |
-| `removeLabel` | `string` |  | The ✕'s accessible name. Defaults to `Remove <text>`, the badge's own text. |
-| `children` | `ReactNode` |  | The label: text, a number, or elements such as an icon beside text. Absent — including an empty string — collapses the badge to a dot. |
-<!-- /props -->
-
-- `variant` is shadcn's six (`default`, `secondary`, `destructive`, `outline`, `ghost`, `link`)
-  and three meanings of cubeui's own: `positive`, `warning` and `info`. There is no `success`: the
-  word is `positive`, as on `Button` and in the tokens. A toast's tone is the token's word too:
-  `toast("Saved", "positive")`, beside `negative`, `warning` and `info`.
-- Each coloured meaning has a `-soft` form: `destructive-soft`, `positive-soft`, `warning-soft` and
-  `info-soft`. Use it for a badge that is not the main thing on its row, such as a status in a
-  long list, where a solid fill on every row drowns the titles. It is a tint and an edge in the
-  hue with a dot before the words, and the words stay the foreground, because the hue on its own
-  tint is under 4.5:1. Do not pass `text-negative` to "fix" that. With no children a soft badge is
-  the solid dot. `badgeVariants` gives the pill's classes but not the dot.
-- It draws a trailing ✕ in the label's colour — the variant's, or `textColor` — at the badge's
-  icon size. Do not wrap the badge in a second pill with a `Pressable` beside it.
-- The ✕ is a button named `removeLabel`, default `Remove <text>`. On the web it is
-  `type="button"`, so it never submits a form, and its press stops there: the badge's own
-  `onClick` does not fire. The hit area is bigger than the glyph and the pill is no taller.
-- The dot (no children) ignores `onRemove`, and so does the web's `asChild`.
-- A dot with a `label` shows it as a tooltip under the pointer on the web, a soft variant's dot
-  too: its colour is all a sighted reader has, and two status colours can be one colour to a
-  reader with a colour-vision deficiency. Give every dot that means something a `label`. The
-  tooltip is not its description, so the name is read once.
-- `mono` sets the label in monospace at normal weight, for a machine string: a tool name, an id,
-  a cron expression. Write `<Badge variant="outline" mono>{name}</Badge>`, not
-  `className="font-mono font-normal"`: a class lands on the container, which on native does not
-  reach the label's `Text`. It goes with any `variant` and with `onRemove`.
-- `pulse` breathes a dot for something live: `<Badge variant="positive" label="Live" pulse />`.
-  Do not hand-draw a `size-2 rounded-full animate-pulse` span. It pulses on device too (a CSS
-  keyframe does nothing there), stops under the system's reduced-motion setting on both halves,
-  and is ignored by a badge with children.
+- `positive` for live or connected, `warning` for stale or busy, `destructive` for failing or
+  unreachable, `info` for a highlight, and `secondary` (the `/60` grey) for ended or idle. Each is
+  3:1 or more on the page, a card and a row under the pointer, in every palette.
+- It is 8px, the dot inside a line of text. Beside the word that says the same ("Live",
+  "Server unreachable") leave `label` off, and it is decoration; standing alone it needs `label`,
+  its accessible name and its tooltip on the web. A dot alone is colour alone.
+- `pulse` for something live. It stops under reduced motion on both halves.
+- On device a badge pins itself to the start of a column; in a centred row pass
+  `className="self-center"`.
+- On a tab it goes in `TabsTrigger`'s `trailingSlot` ([icons.md](icons.md)), which rings it in the
+  list's background so it shows on the chosen tab's tint.
 
 ## Alert
 

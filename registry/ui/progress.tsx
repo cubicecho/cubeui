@@ -20,9 +20,11 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, type LayoutChangeEvent, Platform, View } from "react-native";
 import {
   DEFAULT_MAX,
+  PROGRESS_TONES,
   type ProgressBaseProps,
   progressIndicatorClass,
   progressState,
+  progressTone,
   progressTrackClass,
   SWEEP_DURATION_MS,
   SWEEP_FROM,
@@ -92,9 +94,13 @@ export function Progress({
   valueLabel,
   className,
   indicatorClassName,
+  warningAt,
+  negativeAt,
   ...props
 }: ProgressProps) {
   const { limit, now, percent } = progressState(value, max);
+  const tone = progressTone(now, warningAt, negativeAt);
+  const fill = cn(PROGRESS_TONES[tone], indicatorClassName);
 
   return (
     <View
@@ -109,7 +115,7 @@ export function Progress({
       className={cn(progressTrackClass, className)}
     >
       {now === undefined ? (
-        <Sweep className={indicatorClassName} />
+        <Sweep className={fill} />
       ) : (
         <View
           testID="progress-indicator"
@@ -119,7 +125,7 @@ export function Progress({
               web: "transition-[width] motion-reduce:transition-none",
               default: undefined,
             }),
-            indicatorClassName,
+            fill,
           )}
           style={{ width: `${percent}%` }}
         />

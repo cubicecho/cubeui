@@ -459,12 +459,12 @@ the React Native set.
 |---|---|
 | tokens | `tokens` |
 | lib | `utils`, `color`, `readable-text-color`, `format`, `error-message`, `form-binding`, `number-draft`, `select-options`, `tree`, `bottom-bar`, `frame-focus-guard`, `roving-focus` |
-| primitives | `icons`, `button`, `card`, `code`, `input`, `search-input`, `password-input`, `label`, `textarea`, `switch`, `alert`, `empty`, `item`, `separator`, `progress`, `skeleton`, `spinner`, `copy-button`, `download-button` |
+| primitives | `icons`, `button`, `card`, `code`, `input`, `search-input`, `password-input`, `label`, `textarea`, `switch`, `alert`, `empty`, `item`, `separator`, `progress`, `skeleton`, `spinner`, `copy-button`, `download-button`, `load-more-button`, `period-stepper` |
 | platform-split | `checkbox`, `dialog`, `alert-dialog`, `popover`, `menu`, `command`, `select`, `tabs`, `tooltip`, `calendar`, `file-picker`, `form-element` |
-| pills and swatches | `segmented`, `toggle-chip`, `badge`, `color-bar`, `color-dot`, `color-picker` |
+| pills and swatches | `segmented`, `toggle-chip`, `badge`, `status-badge`, `color-bar`, `color-dot`, `color-picker` |
 | forms | `field`, `form`, `description-hint`, `switch-field`, `date-time-input`, `date-picker`, `date-time-field`, `color-picker-field`, `combobox`, `combobox-field`, `segmented-field`, `radio-group`, `radio-group-field`, `theme-picker` |
 | feedback | `confirm`, `confirm-dialog`, `confirm-button`, `unsaved-changes-guard`, `toast` |
-| layout | `page-layout`, `header-content-footer`, `page-header`, `centered-card-layout`, `grid-layout`, `split-layout` (`SplitLayout` and `SidebarLayout`), `app-bar`, `sidebar`, `card-layout`, `dialog-layout`, `section`, `section-heading`, `collapsible`, `collapsible-row`, `property-list`, `setting-row`, `stat-tile`, `list`, `list-item`, `file-tree`, `empty-state`, `load-state`, `error-page` |
+| layout | `page-layout`, `header-content-footer`, `page-header`, `centered-card-layout`, `grid-layout`, `split-layout` (`SplitLayout` and `SidebarLayout`), `app-bar`, `sidebar`, `card-layout`, `dialog-layout`, `section`, `section-heading`, `collapsible`, `collapsible-row`, `property-list`, `setting-row`, `stat-tile`, `filter-bar`, `list`, `list-item`, `file-tree`, `empty-state`, `load-state`, `error-page` |
 | deprecated, for one release | `query-state` (now `load-state`), `route-error` (now `error-page`), `disclosure` (now `collapsible`), `disclosure-row` (now `collapsible-row`), `description-list` (now `property-list`), `centered-layout` (now `centered-card-layout`) |
 
 Everything generic in `auto-cal/client/src/components/ui` is now here. What was left behind was

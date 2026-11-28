@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "load-more-button",
+  "title": "Load more button",
+  "description": "The centred Load more button under a paged list, drawn only while `hasMore`, disabled with a spinner while `loading`: TanStack Query's `hasNextPage`, `fetchNextPage` and `isFetchingNextPage` as they come.",
+  "registryDependencies": [
+    "@cubeui/button",
+    "@cubeui/utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/load-more-button.tsx",
+      "content": "/**\n * The Load more button under a paged list: centred, drawn only while there is more to load, and\n * disabled with a spinner while the next page is on its way. It takes TanStack Query's three\n * answers as they come — `hasNextPage`, `fetchNextPage`, `isFetchingNextPage` — so a call site is\n * one line, and a press while a page is loading never asks for the same page twice.\n */\nimport { View } from \"react-native\";\nimport { Button } from \"@/components/ui/button\";\nimport { cn } from \"@/lib/utils\";\n\ntype LoadMoreButtonProps = {\n  /** Whether there is another page: `hasNextPage`. Off, nothing is drawn. */\n  hasMore: boolean;\n  /**\n   * Asks for the next page: `fetchNextPage`, passed as it is. It is called with nothing, so a\n   * function whose first parameter is options is not handed the press event as them.\n   */\n  onLoadMore: () => unknown;\n  /** The next page is on its way: `isFetchingNextPage`. The button is disabled and spins. */\n  loading?: boolean | undefined;\n  /**\n   * What the button says.\n   *\n   * @defaultValue \"Load more\"\n   */\n  label?: string | undefined;\n  /**\n   * What it says while `loading`.\n   *\n   * @defaultValue \"Loading…\"\n   */\n  loadingLabel?: string | undefined;\n  /** On the row the button is centred in. */\n  className?: string | undefined;\n};\n\n/**\n * Load more, under a paged list, while there is more.\n *\n * @param props - Whether there is more, how to ask for it, and whether it is on its way.\n * @returns The centred button, or nothing once every page is in.\n */\nexport function LoadMoreButton({\n  hasMore,\n  onLoadMore,\n  loading = false,\n  label = \"Load more\",\n  loadingLabel = \"Loading…\",\n  className,\n}: LoadMoreButtonProps) {\n  if (hasMore === false) {\n    return null;\n  }\n  return (\n    <View testID=\"load-more-button\" className={cn(\"flex-row justify-center\", className)}>\n      <Button\n        variant=\"outline\"\n        loading={loading}\n        loadingLabel={loadingLabel}\n        onPress={() => {\n          onLoadMore();\n        }}\n        content={label}\n      />\n    </View>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

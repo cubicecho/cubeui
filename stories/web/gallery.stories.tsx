@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorPage } from "@/components/error-page";
 import { FieldRow } from "@/components/field-row";
 import { FileTree } from "@/components/file-tree";
+import { FilterBar } from "@/components/filter-bar";
 import { FormField } from "@/components/form-field";
 import { GridLayout } from "@/components/grid-layout";
 import { HeaderContentFooter } from "@/components/header-content-footer";
@@ -57,6 +58,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { BreakdownBar } from "@/components/ui/breakdown-bar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -153,6 +155,7 @@ import {
 import { KeyValueEditor } from "@/components/ui/key-value-editor";
 import { KeyValueField } from "@/components/ui/key-value-field";
 import { Label } from "@/components/ui/label";
+import { LoadMoreButton } from "@/components/ui/load-more-button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -161,6 +164,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { PeriodStepper } from "@/components/ui/period-stepper";
 import {
   Popover,
   PopoverClose,
@@ -189,6 +193,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { StatusBadge, type StatusLook } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { SwitchField } from "@/components/ui/switch-field";
 import {
@@ -597,6 +602,13 @@ function Feedback() {
             }
           />
           <Progress value={40} label="Upload" valueLabel="40%" />
+          <Progress value={86} warningAt={80} negativeAt={95} label="Context window" />
+          <BreakdownBar
+            parts={[
+              { label: "Focus", value: 5400, color: "#0284c7", valueLabel: "1h 30m" },
+              { label: "Distracting", value: 1800, color: "#d97706", valueLabel: "30m" },
+            ]}
+          />
           <Separator />
           <div className="flex h-6 items-center gap-3 text-foreground text-sm">
             <span>Left</span>
@@ -1503,6 +1515,55 @@ function SettingRows() {
   );
 }
 
+/** A filter bar over a list, one filter set: the button that clears it and the count it leaves. */
+function FilterBars() {
+  const [failedOnly, setFailedOnly] = useState(true);
+  return (
+    <FilterBar
+      contentSlot={
+        <>
+          <SearchInput label="Search runs" placeholder="Search runs" wrapperClassName="w-56" />
+          <ToggleChip selected={failedOnly} onClick={() => setFailedOnly(failedOnly === false)}>
+            Failed
+          </ToggleChip>
+        </>
+      }
+      status={failedOnly ? "3 of 40 runs" : undefined}
+      isFiltered={failedOnly}
+      onClear={() => setFailedOnly(false)}
+      actionSlot={<Button variant="outline" iconSlot={<Download />} content="Export" />}
+    />
+  );
+}
+
+/** How each run status reads, with an icon beside the two that are a verdict. */
+const RUN_STATUSES = {
+  ok: { label: "Finished", variant: "positive-soft", iconSlot: <Check /> },
+  error: { label: "Failed", variant: "destructive-soft", iconSlot: <TriangleAlert /> },
+  queued: { label: "Queued", variant: "outline" },
+} satisfies Record<string, StatusLook>;
+
+/** Load more under a list, and a week stepped back from the current one. */
+function Paging() {
+  const [weeksBack, setWeeksBack] = useState(1);
+  return (
+    <div className="flex flex-col gap-4">
+      <PeriodStepper
+        label={weeksBack === 0 ? "This week" : `${weeksBack} weeks ago`}
+        previousLabel="Previous week"
+        nextLabel="Next week"
+        onPrevious={() => setWeeksBack(weeksBack + 1)}
+        onNext={() => setWeeksBack(weeksBack - 1)}
+        canGoNext={weeksBack > 0}
+        isCurrent={weeksBack === 0}
+        onToday={() => setWeeksBack(0)}
+        todayLabel="This week"
+      />
+      <LoadMoreButton hasMore onLoadMore={noop} />
+    </div>
+  );
+}
+
 function StatTiles() {
   const [selected, setSelected] = useState("open");
   return (
@@ -1642,6 +1703,19 @@ const sections: GallerySection[] = [
   { title: "Button", items: ["button"], content: <Buttons /> },
   { title: "Badge", items: ["badge"], content: <Badges /> },
   {
+    title: "Status badge",
+    items: ["status-badge"],
+    description: "A status looked up in the app's map; one it does not know is drawn as it came.",
+    content: (
+      <div className="flex flex-wrap gap-2">
+        <StatusBadge status="ok" statuses={RUN_STATUSES} />
+        <StatusBadge status="error" statuses={RUN_STATUSES} />
+        <StatusBadge status="queued" statuses={RUN_STATUSES} />
+        <StatusBadge status="cancelled" statuses={RUN_STATUSES} />
+      </div>
+    ),
+  },
+  {
     title: "Icons",
     items: ["icons"],
     description: "A sample of the set. Each takes its size and colour from a class.",
@@ -1654,8 +1728,8 @@ const sections: GallerySection[] = [
   { title: "Code", items: ["code"], content: <CodeSamples /> },
   { title: "Colour bar and dot", items: ["color-bar", "color-dot"], content: <Colors /> },
   {
-    title: "Progress, skeleton, spinner, separator",
-    items: ["progress", "skeleton", "spinner", "separator"],
+    title: "Progress, breakdown, skeleton, spinner, separator",
+    items: ["progress", "breakdown-bar", "skeleton", "spinner", "separator"],
     content: <Feedback />,
   },
   { title: "Tabs", items: ["tabs"], content: <TabsSample /> },
@@ -1739,6 +1813,11 @@ const sections: GallerySection[] = [
     items: ["copy-button", "download-button", "confirm-button"],
     content: <IconButtons />,
   },
+  {
+    title: "Period stepper and Load more",
+    items: ["period-stepper", "load-more-button"],
+    content: <Paging />,
+  },
   { title: "Markdown", items: ["markdown"], content: <Markdown content={NOTES} /> },
   { title: "Markdown editor", items: ["markdown-editor"], content: <MarkdownEditing /> },
   {
@@ -1785,6 +1864,7 @@ const sections: GallerySection[] = [
   { title: "Property list", items: ["property-list"], content: <Properties /> },
   { title: "Setting row", items: ["setting-row"], content: <SettingRows /> },
   { title: "Stat tile", items: ["stat-tile"], content: <StatTiles /> },
+  { title: "Filter bar", items: ["filter-bar"], content: <FilterBars /> },
   { title: "Load state", items: ["load-state"], content: <LoadStates /> },
   {
     title: "Error page",

@@ -36,7 +36,7 @@ A button that puts a string on the clipboard is `CopyButton`, on both halves. Do
 | --- | --- | --- | --- |
 | `value` (required) | `string` |  | The text that goes on the clipboard. |
 | `label` | `string` |  | The accessible name before the press: say what is copied when the screen has more than one thing that could be — "Copy endpoint URL". The default is `Copy`. For the moment after a press the name is `Copied`, whatever this says. Inside a `CodeBlock` with a `title`, the default is "Copy {title}". At a text size it is also drawn beside the icon. |
-| `variant` | `"default" \| "destructive" \| "destructive-outline" \| "positive" \| "positive-outline" \| "info" \| "info-outline" \| "outline" \| "secondary" \| "ghost" \| "link"` |  | The button's variant. The default is `outline`. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "info" \| "destructive-outline" \| "positive-outline" \| "info-outline"` |  | The button's variant. The default is `outline`. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` |  | The button's size. The default is `icon-sm`, which sits flush in a row of small text; a text size draws `label` beside the icon. |
 | `onCopied` | `(() => void)` |  | Called once the text is on the clipboard — a toast, an analytics event. |
 | `onError` | `((error: unknown) => void)` |  | Called when the clipboard refused the text — an insecure origin, a denied permission. The button does not turn into a tick, so it never claims a copy that did not happen; this is where the caller says so, since a shell holds no toasts. |
@@ -145,7 +145,7 @@ A button that saves a file is `DownloadButton`, on both halves. Do not write the
 | `filename` (required) | `string` |  | The name the file is saved under, extension included: `note.md`. |
 | `mimeType` | `string` |  | The type of a `source` that is a string, and on device of an `href`. A `Blob` carries its own. The default is `text/plain` for a `source`. |
 | `label` | `string` | `"Download"` | What the button says. At a text size (`sm`, `default`, `lg`) it is drawn beside the icon — an "Export" button in a toolbar. At an `icon*` size the square has no room for words, so it is the accessible name alone: say what is downloaded when the screen has more than one thing that could be — "Download note.md". The default is `Download`. |
-| `variant` | `"default" \| "destructive" \| "destructive-outline" \| "positive" \| "positive-outline" \| "info" \| "info-outline" \| "outline" \| "secondary" \| "ghost" \| "link"` | `"outline"` | The button's variant. The default is `outline`. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "info" \| "destructive-outline" \| "positive-outline" \| "info-outline"` | `"outline"` | The button's variant. The default is `outline`. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon-sm"` | The button's size. The default is `icon-sm`, which sits flush in a row of small text; a text size draws `label` beside the icon. |
 | `destination` | `"ask" \| "share" \| "files"` | `"ask"` | Device only: where the file goes. The default is `ask`, which leaves it to the person pressing. The browser has one answer, its own downloads, and ignores this. |
 | `disabled` | `boolean` |  | Off: a press saves nothing. Say why with `hint`, as on `Button` — "Save the note first". |

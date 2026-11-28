@@ -365,6 +365,32 @@
       ]
     },
     {
+      "name": "load-more-button",
+      "type": "registry:ui",
+      "title": "Load more button",
+      "description": "The centred Load more button under a paged list, drawn only while `hasMore`, disabled with a spinner while `loading`: TanStack Query's `hasNextPage`, `fetchNextPage` and `isFetchingNextPage` as they come.",
+      "registryDependencies": ["@cubeui/button", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/load-more-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "period-stepper",
+      "type": "registry:ui",
+      "title": "Period stepper",
+      "description": "Previous and next around the period shown, and Today while it is not the current one, above a day, week or month view. Each step is a press or a router link, and `canGoNext` refuses one into the future. No date maths: the caller's labels and answers.",
+      "registryDependencies": ["@cubeui/button", "@cubeui/icons", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/period-stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "password-input",
       "type": "registry:component",
       "title": "Password Input",
@@ -918,6 +944,19 @@
       ]
     },
     {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Filter Bar",
+      "description": "The row of filters over a list: the app's controls in `contentSlot`, in a row that wraps; a Clear filters button while `isFiltered`, calling `onClear`; a muted `status` line such as \"12 of 40 runs\", announced politely; and `actionSlot` at the far end. It holds no filter state.",
+      "registryDependencies": ["@cubeui/button", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/layout/filter-bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "confirm-button",
       "type": "registry:component",
       "title": "Confirm Button",
@@ -973,7 +1012,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
+      "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words; `warningAt` and `negativeAt` turn the fill `warning` and then `negative` as it fills. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
       "registryDependencies": ["@cubeui/utils", "@cubeui/reduced-motion"],
       "files": [
         {
@@ -986,6 +1025,24 @@
         },
         {
           "path": "registry/ui/progress.web.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breakdown-bar",
+      "type": "registry:ui",
+      "title": "Breakdown Bar",
+      "description": "A whole split into its parts: one bar drawn in each part's share, and a legend under it naming each part with its amount and its share, so colour is never the only way to tell them apart. Each part's colour is the caller's hex, made to show in the theme it is drawn in, as `ColorDot`'s is.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/color",
+        "@cubeui/surface-colors",
+        "@cubeui/color-dot"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/breakdown-bar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1050,6 +1107,19 @@
         }
       ],
       "dependencies": ["class-variance-authority@^0.7.1", "radix-ui@^1.6.7"]
+    },
+    {
+      "name": "status-badge",
+      "type": "registry:ui",
+      "title": "Status badge",
+      "description": "A status as a Badge, looked up in the app's typed map of statuses to a label, a variant and an optional icon. A status the map does not know is drawn as its own text in `outline`.",
+      "registryDependencies": ["@cubeui/badge", "@cubeui/utils"],
+      "files": [
+        {
+          "path": "registry/ui/status-badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "copy-button",
