@@ -149,3 +149,6 @@ extra headers. `@cubeui/key-value` reads and writes it, so an app keeps no parse
 - `formatKeyValueLines(record)` writes it back, one `Name: value` per line, in the record's order.
 - `recordToRows`, `rowsToRecord(rows, { skipEmptyValues })` and `duplicateKeys(rows)` are the
   editor's side: a record to rows, rows to a record, and the names more than one row uses.
+- `@cubeui/key-value` installs to `lib/key-value.ts`, over an app's own file of that name: move
+  what the app keeps there to a name of its own before adding it
+  ([install-paths.md](../install-paths.md#install-paths-and-imports)).

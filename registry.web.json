@@ -78,7 +78,6 @@
       "type": "registry:lib",
       "title": "Day",
       "description": "The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay in the words formatDate writes. Arithmetic on UTC midnights, so a clock change never moves a day.",
-      "registryDependencies": ["@cubeui/format"],
       "files": [
         {
           "path": "registry/lib/day.ts",
