@@ -57,7 +57,7 @@ export function SearchInput({
     focus: () => inner.current?.focus(),
   }));
 
-  const settled = useSettledText(onSettledText, debounce);
+  const settled = useSettledText(onSettledText, debounce, value);
 
   const change = (next: string) => {
     if (value === undefined) {

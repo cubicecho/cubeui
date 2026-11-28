@@ -27,11 +27,12 @@ const DAYS_PER_WEEK = 7;
 const MONDAY: Weekday = 1;
 /** The width of a month and of a day of the month in `YYYY-MM-DD`. */
 const TWO_DIGITS = 2;
+const YEAR_DIGITS = 4;
 
 /** A day of `year`, `month` (from 0) and `date`, written out. */
 function write(year: number, month: number, date: number): Day {
   const pad = (value: number) => String(value).padStart(TWO_DIGITS, "0");
-  return `${year}-${pad(month + 1)}-${pad(date)}`;
+  return `${String(year).padStart(YEAR_DIGITS, "0")}-${pad(month + 1)}-${pad(date)}`;
 }
 
 /** The day's UTC midnight, or nothing for a string that is not a day on the calendar. */
@@ -41,8 +42,10 @@ function utcMidnight(day: string): number | undefined {
     return undefined;
   }
   const [year, month, date] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
-  const time = Date.UTC(year, month, date);
-  const at = new Date(time);
+  // `Date.UTC` reads a year from 0 to 99 as 19xx; `setUTCFullYear` takes the year as written.
+  const at = new Date(0);
+  at.setUTCFullYear(year, month, date);
+  const time = at.getTime();
   const isOnTheCalendar = at.getUTCMonth() === month && at.getUTCDate() === date;
   return isOnTheCalendar ? time : undefined;
 }
@@ -124,7 +127,11 @@ export function parseDay(value: string | null | undefined): Day | undefined {
  */
 export function dayToDate(day: Day): Date {
   const at = new Date(midnightOf(day));
-  return new Date(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  // Not `new Date(y, m, d)`, which reads a year from 0 to 99 as 19xx.
+  const local = new Date(0);
+  local.setFullYear(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  local.setHours(0, 0, 0, 0);
+  return local;
 }
 
 /**

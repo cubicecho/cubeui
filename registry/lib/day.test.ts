@@ -162,3 +162,23 @@ describe("formatDay", () => {
     expect(formatDay("soon")).toBe("");
   });
 });
+
+describe("a year from 0 to 99", () => {
+  // `Date.UTC` and `new Date(y, m, d)` read these as 19xx; a day keeps the year it was given.
+  it("parses, moves and comes back as written", () => {
+    expect(parseDay("0050-01-01")).toBe("0050-01-01");
+    expect(addDays("0050-01-01", 1)).toBe("0050-01-02");
+    expect(addDays("0099-12-31", 1)).toBe("0100-01-01");
+    expect(daysBetween("0050-01-01", "0050-03-01")).toBe(59);
+  });
+
+  it("is the same year as a local Date", () => {
+    expect(dayToDate("0050-06-15").getFullYear()).toBe(50);
+    expect(dayOf(dayToDate("0050-06-15"))).toBe("0050-06-15");
+  });
+
+  it("is formatted with its own year", () => {
+    expect(formatDay("0050-06-15", "long")).toContain("50");
+    expect(formatDay("0050-06-15", "long")).not.toContain("1950");
+  });
+});

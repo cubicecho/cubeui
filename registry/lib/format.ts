@@ -153,7 +153,10 @@ function milliseconds(moment: Moment): number | undefined {
   const day = typeof moment === "string" ? BARE_DAY.exec(moment) : null;
   if (day !== null) {
     const [year, month, date] = [Number(day[1]), Number(day[2]) - 1, Number(day[3])];
-    const midnight = new Date(year, month, date);
+    // Not `new Date(y, m, d)`, which reads a year from 0 to 99 as 19xx.
+    const midnight = new Date(0);
+    midnight.setFullYear(year, month, date);
+    midnight.setHours(0, 0, 0, 0);
     const isOnTheCalendar = midnight.getMonth() === month && midnight.getDate() === date;
     return isOnTheCalendar ? midnight.getTime() : undefined;
   }
@@ -247,7 +250,9 @@ const DAYS_PER_WEEK = WEEK / DAY;
 function calendarDays(then: number, from: number): number {
   const midnight = (time: number) => {
     const date = new Date(time);
-    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    const utc = new Date(0);
+    utc.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    return utc.getTime();
   };
   return Math.round((midnight(then) - midnight(from)) / (DAY * MS_PER_SECOND));
 }

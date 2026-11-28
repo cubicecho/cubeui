@@ -70,7 +70,11 @@ export function SearchInput({
     [ref],
   );
 
-  const settled = useSettledText(onSettledText, debounce);
+  const settled = useSettledText(
+    onSettledText,
+    debounce,
+    value === undefined ? undefined : String(value),
+  );
 
   // Enter asks now. Left as the caller's own when nothing is settling: `Input` holds Enter back
   // from the browser once it has a handler, and a form that submits on it has to keep the key.
