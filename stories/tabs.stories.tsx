@@ -260,59 +260,81 @@ export const FewTabsStayCentred: Story = {
   },
 };
 
+/** A control's height on the web: an `Input`'s, a `Select`'s and a default `Button`'s. */
+const CONTROL_HEIGHT = 40;
+/** The list's frame around a tab: `p-1` and a 1px border, each side. */
+const LIST_FRAME = 10;
+
+/** Settings tabs with a mark on two of them: an unsaved panel's dot and a count of alerts. */
+function MarkedTabs({ half }: { half: "native" | "compiled" }) {
+  const [Root, List, Trigger, Content, Mark] =
+    half === "native"
+      ? [Tabs, TabsList, TabsTrigger, TabsContent, Badge]
+      : [
+          CompiledTabs,
+          CompiledTabsList,
+          CompiledTabsTrigger,
+          CompiledTabsContent,
+          CompiledBadge as typeof Badge,
+        ];
+  return (
+    <Root defaultValue="device">
+      <List aria-label={`${half} settings`}>
+        <Trigger value="general">General</Trigger>
+        <Trigger value="device" trailingSlot={<Mark variant="warning" label="Unsaved changes" />}>
+          Device
+        </Trigger>
+        <Trigger value="alerts" trailingSlot={<Mark variant="destructive">3</Mark>}>
+          Alerts
+        </Trigger>
+      </List>
+      <Content value="device">
+        {half === "native" ? <Text className="text-foreground">Device.</Text> : "Device."}
+      </Content>
+    </Root>
+  );
+}
+
 /**
- * `trailingSlot` is the far end of a tab (#242): a dot for a server in error. The dot is a `Badge`
- * with a `label`, so it is in the tab's name on both halves, after the label and inside the tab.
+ * `trailingSlot` is the far end of a tab (#242, #557): a dot for a panel with unsaved changes, a
+ * count. The dot is a `Badge` with a `label`, so it is in the tab's name on both halves, after the
+ * label and inside the tab, and neither mark makes the tab taller than 30px or the list than 40px.
+ * The mark is ringed in the list's background, so a dot on the chosen tab is drawn on that and not
+ * on the tint, where a status colour is under 3:1 in some palettes.
  */
 export const TrailingMark: Story = {
   render: () => (
-    <SideBySide
-      native={
-        <Tabs defaultValue="general">
-          <TabsList aria-label="Native settings">
-            <TabsTrigger value="general">General</TabsTrigger>
-            <TabsTrigger
-              value="device"
-              trailingSlot={<Badge variant="destructive" label="Server error" />}
-            >
-              Device
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="general">
-            <Text className="text-foreground">General.</Text>
-          </TabsContent>
-        </Tabs>
-      }
-      compiled={
-        <CompiledTabs defaultValue="general">
-          <CompiledTabsList aria-label="Compiled settings">
-            <CompiledTabsTrigger value="general">General</CompiledTabsTrigger>
-            <CompiledTabsTrigger
-              value="device"
-              trailingSlot={<CompiledBadge variant="destructive" label="Server error" />}
-            >
-              Device
-            </CompiledTabsTrigger>
-          </CompiledTabsList>
-          <CompiledTabsContent value="general">General.</CompiledTabsContent>
-        </CompiledTabs>
-      }
-    />
+    <SideBySide native={<MarkedTabs half="native" />} compiled={<MarkedTabs half="compiled" />} />
   ),
   play: async ({ canvasElement }) => {
-    for (const name of ["Native settings", "Compiled settings"]) {
-      const list = within(canvasElement).getByRole("tablist", { name });
-      const tab = within(list).getByRole("tab", { name: /^Device,? Server error$/ });
-      const mark = within(tab).getByRole("img", { name: "Server error" });
+    for (const half of ["native", "compiled"]) {
+      const list = within(canvasElement).getByRole("tablist", { name: `${half} settings` });
+      const tab = within(list).getByRole("tab", { name: /^Device,? Unsaved changes$/ });
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      const mark = within(tab).getByRole("img", { name: "Unsaved changes" });
       const box = tab.getBoundingClientRect();
       const dot = mark.getBoundingClientRect();
-      // `name` rides along so a failure names which half broke.
+      const ring = mark.parentElement;
+      // `half` rides along so a failure names which half broke.
       await expect({
-        name,
+        half,
         // The label is a bare text node on the web half, so the dot is placed against the tab.
         afterLabel: dot.left > box.left + box.width / 2,
         inside: dot.right <= box.right && dot.top >= box.top && dot.bottom <= box.bottom,
-      }).toEqual({ name, afterLabel: true, inside: true });
+        ring: ring ? getComputedStyle(ring).backgroundColor : "",
+      }).toEqual({ half, afterLabel: true, inside: true, ring: tokenColor("background") });
+
+      const count = within(list).getByRole("tab", { name: /^Alerts\s*3$/ });
+      const heights = [tab, count].map((t) => Math.round(t.getBoundingClientRect().height));
+      await expect({
+        half,
+        heights,
+        list: Math.round(list.getBoundingClientRect().height),
+      }).toEqual({
+        half,
+        heights: [CONTROL_HEIGHT - LIST_FRAME, CONTROL_HEIGHT - LIST_FRAME],
+        list: CONTROL_HEIGHT,
+      });
     }
   },
 };
@@ -628,11 +650,6 @@ export const PaneIsATabStop: Story = {
     }
   },
 };
-
-/** A control's height on the web: an `Input`'s, a `Select`'s and a default `Button`'s. */
-const CONTROL_HEIGHT = 40;
-/** The list's frame around a tab: `p-1` and a 1px border, each side. */
-const LIST_FRAME = 10;
 
 /** Tabs beside a search field and a button, as a toolbar of controls lays them out. */
 function TabsBesideControls({ half }: { half: "native" | "compiled" }) {

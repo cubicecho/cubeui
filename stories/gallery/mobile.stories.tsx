@@ -39,6 +39,7 @@ import {
   AlertDialogTrigger,
 } from "../../registry/ui/alert-dialog.tsx";
 import { Badge } from "../../registry/ui/badge.tsx";
+import { BreakdownBar } from "../../registry/ui/breakdown-bar";
 import { Button } from "../../registry/ui/button";
 import { Calendar } from "../../registry/ui/calendar";
 import {
@@ -899,11 +900,18 @@ const sections: GallerySection[] = [
   },
   {
     title: "Progress and loading",
-    items: ["progress", "spinner", "skeleton"],
+    items: ["progress", "breakdown-bar", "spinner", "skeleton"],
     content: (
       <Stack>
         <Progress value={40} label="Upload" valueLabel="40%" />
         <Progress value={100} label="Import" valueLabel="Done" />
+        <Progress value={86} warningAt={80} negativeAt={95} label="Context window" />
+        <BreakdownBar
+          parts={[
+            { label: "Focus", value: 5400, color: "#0284c7", valueLabel: "1h 30m" },
+            { label: "Distracting", value: 1800, color: "#d97706", valueLabel: "30m" },
+          ]}
+        />
         <Row>
           <Spinner label="Loading projects" />
           <Caption>Spinner</Caption>

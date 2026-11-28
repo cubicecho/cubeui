@@ -965,7 +965,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
+      "description": "A horizontal bar showing how much of something is done: `role=\"progressbar\"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words; `warningAt` and `negativeAt` turn the fill `warning` and then `negative` as it fills. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.",
       "registryDependencies": ["@cubeui/utils", "@cubeui/reduced-motion"],
       "files": [
         {
@@ -974,6 +974,25 @@
         },
         {
           "path": "compiled/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breakdown-bar",
+      "type": "registry:ui",
+      "title": "Breakdown Bar",
+      "description": "A whole split into its parts: one bar drawn in each part's share, and a legend under it naming each part with its amount and its share, so colour is never the only way to tell them apart. Each part's colour is the caller's hex, made to show in the theme it is drawn in, as `ColorDot`'s is.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/color",
+        "@cubeui/surface-colors",
+        "@cubeui/color-dot",
+        "@cubeui/tokens"
+      ],
+      "files": [
+        {
+          "path": "compiled/breakdown-bar.tsx",
           "type": "registry:ui"
         }
       ]

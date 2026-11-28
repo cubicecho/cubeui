@@ -1,59 +1,16 @@
-# cubeui controls: Colour, alerts and progress
+# cubeui controls: Colour, dots and alerts
 
-Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
+Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares. A removable badge and `StatusBadge` are in [badges.md](badges.md).
 
 **Contents**
 
-- [Progress](#progress)
 - [Colour](#colour)
+- [Status dot](#status-dot)
 - [Alert](#alert)
 - [Spinner](#spinner)
 - [Toast](#toast)
 - [Skeleton](#skeleton)
 - [Separator](#separator)
-
-## Progress
-
-```tsx
-<Progress value={done} max={turns} label="Re-embedding progress" valueLabel={`${done} of ${turns} turns`} />
-<Progress value={job.progress * 100} label={`${job.name} upload`} />
-```
-
-<!-- props:Progress -->
-`Progress`'s props, from the TSDoc in `registry/ui/progress.tsx`:
-
-| Prop | Type | Default | What it is |
-| --- | --- | --- | --- |
-| `value` | `number \| null` |  | How much is done, from 0 to `max`. Clamped to that range. Left out (or `null`), the bar is indeterminate: a third of the track sweeping across it, and announced with no value, as Radix's is. Under reduced motion the sweep holds still in the middle, off the start, so it is never read as an amount. |
-| `max` | `number` | `100` | What `value` is out of. 100 unless given, so a percentage needs nothing. |
-| `label` | `string` |  | What is progressing — "Re-embedding progress". The bar's accessible name. |
-| `valueLabel` | `string` |  | The value in words, read instead of the bare number: "1,204 of 5,880 turns". Without it a screen reader says the percentage, which is right when the number means nothing else. |
-| `className` | `string` |  | On the track, the full-width bar the fill is drawn in. A different height is an `h-*` here. |
-| `indicatorClassName` | `string` |  | The filled part: `bg-negative` for a context window nearly full. |
-<!-- /props -->
-
-`@cubeui/progress`, on both halves, for a bar showing how much of something is done — an upload,
-a re-embed, a context window filling. It is one self-closing element: do not draw a track `div`
-with a filled `div` and a `style.width` inside it.
-
-- `value` is shadcn's: 0 to `max`, and `max` is 100 by default, so a percentage needs nothing
-  else. It is clamped to `[0, max]`, so an overshoot draws a full bar, not a longer one.
-- It is `role="progressbar"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. `label`
-  is its accessible name; give one, since a bar with no name is read as "progress bar, 40%".
-  `aria-label` works too, so a shadcn call site ports unchanged.
-- `valueLabel` is the value in words, read instead of the number ("1,204 of 5,880 turns"). Leave
-  it out when the percentage is what the number means.
-- No `value` (or `null`) is indeterminate: announced with no value, and drawn as a third of the
-  track sweeping across it, so it never looks like 0%. Under reduced motion the segment holds still
-  in the middle third, on both halves. Use it where the bar will get a value soon, such as an
-  upload before its first progress event; a wait with no bar to fill is a
-  [`Spinner`](#spinner).
-- The track has a `border-foreground/50` edge, a control's, so its whole length is 3:1 from the
-  page or a card in every palette; the fill sits inside it.
-- `className` is the track (`h-1.5` for a thinner one); `indicatorClassName` is the filled part
-  (`bg-negative` for a context window nearly full). Colours are tokens, as everywhere.
-- A bar of several coloured segments (a breakdown, a stacked share) is not a progress bar and not
-  this component.
 
 ## Colour
 
@@ -101,8 +58,8 @@ Showing a colour the user picked is three small items, all on both halves:
 <span style={{ background: tag.color, color: readableTextColor(tag.color) }}>{tag.name}</span>
 ```
 
-- **`ColorDot`** (`@cubeui/color-dot`) — a round swatch standing in for a category, status or
-  tag in a list; `size` is `sm` (8px, inside a menu row or a chip, the size of `Badge`'s dots) or
+- **`ColorDot`** (`@cubeui/color-dot`) — a round swatch standing in for a category or a tag in a
+  list, in a colour the palette does not hold; a status is a [status dot](#status-dot); `size` is `sm` (8px, inside a menu row or a chip, the size of `Badge`'s dots) or
   `md` (10px, beside its label in a list or a legend). Those are the two dot sizes; do not draw a
   `size-3 rounded-full` of your own. A hex is made light or dark enough to show in the theme
   it is drawn in, as `accentColor` is (below), so a navy tag shows in dark mode. Without `label` it is
@@ -124,6 +81,31 @@ Showing a colour the user picked is three small items, all on both halves:
   a user-chosen backdrop, by WCAG contrast. It does not flip with the theme, because the backdrop
   does not. It returns `undefined` for anything that is not hex, so the text falls back to the
   inherited foreground. Do not hardcode white on a chip: it fails AA on about half of any palette.
+
+## Status dot
+
+```tsx
+<Badge variant="positive" label="Live" pulse />
+<View className="flex-row items-center gap-2">
+  <Badge variant="warning" className="self-center" />
+  <Text className="text-sm text-foreground/60">The runner may have stopped.</Text>
+</View>
+```
+
+A dot saying something is live, connected, stale or failing is `Badge` with no children, on both
+halves: the status colours are its `variant`, and it is not `ColorDot`, whose colour is a pick.
+
+- `positive` for live or connected, `warning` for stale or busy, `destructive` for failing or
+  unreachable, `info` for a highlight, and `secondary` (the `/60` grey) for ended or idle. Each is
+  3:1 or more on the page, a card and a row under the pointer, in every palette.
+- It is 8px, the dot inside a line of text. Beside the word that says the same ("Live",
+  "Server unreachable") leave `label` off, and it is decoration; standing alone it needs `label`,
+  its accessible name and its tooltip on the web. A dot alone is colour alone.
+- `pulse` for something live. It stops under reduced motion on both halves.
+- On device a badge pins itself to the start of a column; in a centred row pass
+  `className="self-center"`.
+- On a tab it goes in `TabsTrigger`'s `trailingSlot` ([icons.md](icons.md)), which rings it in the
+  list's background so it shows on the chosen tab's tint.
 
 ## Alert
 
