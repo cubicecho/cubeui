@@ -35,7 +35,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | Item | On | Lands at | Import |
 | --- | --- | --- | --- |
 | `app-bar` | both | `components/app-bar.tsx` | `import { AppBar } from "@/components/app-bar"` |
-| `app-form` | web | `components/app-form.tsx` | `import { splitProps, useFieldError, SubmitButton, bindToForm, InputField, NumberField, … 7 more } from "@/components/app-form"` |
+| `app-form` | web | `components/app-form.tsx` | `import { splitProps, useFieldError, SubmitButton, bindToForm, InputField, NumberField, … 8 more } from "@/components/app-form"` |
 | `bottom-bar` | both | `lib/bottom-bar.ts` | `import { useReportBottomBar, useBottomBar } from "@/lib/bottom-bar"` |
 | `card-layout` | both | `components/card-layout.tsx` | `import { FloatingSurfaceContext, HeadingRow, CardLayout } from "@/components/card-layout"` |
 | `centered-card-layout` | both | `components/centered-card-layout.tsx` | `import { CenteredCardLayout } from "@/components/centered-card-layout"` |

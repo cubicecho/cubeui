@@ -1171,7 +1171,7 @@
       "name": "key-value-field",
       "type": "registry:ui",
       "title": "Key Value Field",
-      "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.",
+      "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `@cubeui/form`'s `createAppForm` or inside `form.AppField`; a web app on `@cubeui/app-form` has its own `KeyValueField` and needs none of this.",
       "registryDependencies": ["@cubeui/key-value", "@cubeui/key-value-editor", "@cubeui/form"],
       "files": [
         {
@@ -1920,7 +1920,7 @@
       "name": "app-form",
       "type": "registry:component",
       "title": "App Form",
-      "description": "The TanStack Form binding: useAppForm, plus one-element fields — InputField, NumberField, TextareaField, SelectField, ComboboxField, CheckboxField, SwitchField, PasswordField — that take the form and a checked field name instead of a render prop, and SubmitButton. Web-only: no React Native half.",
+      "description": "The TanStack Form binding: useAppForm, plus one-element fields — InputField, NumberField, TextareaField, SelectField, ComboboxField, CheckboxField, SwitchField, PasswordField, KeyValueField — that take the form and a checked field name instead of a render prop, and SubmitButton. Web-only: no React Native half.",
       "registryDependencies": [
         "@cubeui/button",
         "@cubeui/checkbox",
@@ -1932,7 +1932,9 @@
         "@cubeui/combobox",
         "@cubeui/switch",
         "@cubeui/textarea",
-        "@cubeui/password-input"
+        "@cubeui/password-input",
+        "@cubeui/key-value",
+        "@cubeui/key-value-editor"
       ],
       "files": [
         {
