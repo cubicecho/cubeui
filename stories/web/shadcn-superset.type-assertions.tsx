@@ -7,8 +7,8 @@
  * compiling is an app that stops compiling. The `@ts-expect-error` lines are the other direction:
  * they fail if a type is widened to `any` and the positive lines pass for the wrong reason.
  *
- * Covered: alert (every part), empty (every part), input, textarea, checkbox, switch, select (every part), field (every part), item (every part) and
- * `Combobox`'s `<button>` trigger props.
+ * Covered: alert (every part), empty (every part), input, textarea, checkbox, switch, select (every part), field (every part), item (every part),
+ * progress, tabs (every part) and `Combobox`'s `<button>` trigger props.
  */
 
 import { useRef } from "react";
@@ -49,6 +49,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -62,6 +63,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
 export function InputAssertions() {
@@ -293,5 +295,37 @@ export function ComboboxAssertions() {
       onFocus={(event) => event.currentTarget.blur()}
       data-testid="count"
     />
+  );
+}
+
+export function ProgressAssertions() {
+  return (
+    <>
+      <Progress value={33} className="w-[60%]" />
+      <Progress value={null} max={10} aria-label="Upload" id="upload" data-testid="upload" />
+      {/* The widening (#554) sits on top of shadcn's props, not in place of any. */}
+      <Progress value={86} warningAt={80} negativeAt={95} indicatorClassName="h-full" />
+      {/* @ts-expect-error -- a threshold is a number in `value`'s units, not a fraction's word */}
+      <Progress value={86} warningAt="80%" />
+    </>
+  );
+}
+
+export function TabsAssertions() {
+  return (
+    <Tabs defaultValue="account" orientation="horizontal" className="w-[400px]" dir="ltr">
+      <TabsList loop>
+        <TabsTrigger value="account" id="account-tab" data-testid="account">
+          Account
+        </TabsTrigger>
+        <TabsTrigger value="password" disabled>
+          Password
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="account" forceMount>
+        Make changes to your account here.
+      </TabsContent>
+      <TabsContent value="password">Change your password here.</TabsContent>
+    </Tabs>
   );
 }

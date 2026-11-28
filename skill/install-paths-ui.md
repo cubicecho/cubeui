@@ -15,6 +15,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `badge` | web | `components/ui/badge.tsx`; also `badge-base.ts` | `import { Badge, badgeVariants } from "@/components/ui/badge"` |
 | `badge` | native | `components/ui/badge.tsx`; also `badge-base.ts`, `badge.web.tsx` | `import { Badge, badgeVariants } from "@/components/ui/badge"` |
 | `badge-stories` | web | `components/ui/badge.stories.tsx` | — (stories) |
+| `breakdown-bar` | both | `components/ui/breakdown-bar.tsx` | `import { BreakdownBar } from "@/components/ui/breakdown-bar"` |
 | `button` | both | `components/ui/button.tsx` | `import { Button, buttonTextVariants, buttonVariants, isIconSize } from "@/components/ui/button"` |
 | `button-stories` | web | `components/ui/button.stories.tsx` | — (stories) |
 | `calendar` | web | `components/ui/calendar.tsx`; also `calendar-base.ts` | `import { Calendar } from "@/components/ui/calendar"` |

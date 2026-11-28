@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cubeui — components for React Native and the DOM</title>
-<meta name="description" content="A shadcn registry of 116 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
+<meta name="description" content="A shadcn registry of 117 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   /* cubeui's default palette, inlined from tokens/palette.mjs. Values, not an import: the page
@@ -85,7 +85,7 @@
 </header>
 
 <p class="tagline">
-  A shadcn registry of 116 items, authored in React Native and compiled to plain DOM
+  A shadcn registry of 117 items, authored in React Native and compiled to plain DOM
   components. One palette, one component vocabulary, two platforms — and no react-native-web in
   the web half.
 </p>
@@ -201,7 +201,7 @@
 <h2>Items</h2>
 
 <p class="counts">
-  102 on both platforms · 14 web-only · 0 native-only.
+  103 on both platforms · 14 web-only · 0 native-only.
   Anything not marked <span class="tag tag-both">both</span> has no half on the other platform.
 </p>
 
@@ -239,6 +239,11 @@
           <th scope="row"><code>@cubeui/bottom-bar</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>Whether a layout draws a bar along the bottom of the screen, and under which width: useReportBottomBar for the layout that draws it, useBottomBar for what floats at the bottom (a toast) to sit above it.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/breakdown-bar</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>A whole split into its parts: one bar drawn in each part's share, and a legend under it naming each part with its amount and its share, so colour is never the only way to tell them apart. Each part's colour is the caller's hex, made to show in the theme it is drawn in, as `ColorDot`'s is.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/button</code></th>
@@ -608,7 +613,7 @@
         <tr>
           <th scope="row"><code>@cubeui/progress</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
-          <td>A horizontal bar showing how much of something is done: `role="progressbar"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.</td>
+          <td>A horizontal bar showing how much of something is done: `role="progressbar"` with its value announced, `value` from 0 to `max` (100 by default) as shadcn's, clamped. `label` names it; `valueLabel` reads the value in words; `warningAt` and `negativeAt` turn the fill `warning` and then `negative` as it fills. With no value, a third of the track sweeps across it, and holds still in the middle under reduced motion.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/property-list</code></th>
