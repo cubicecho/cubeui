@@ -16,14 +16,15 @@ The native choosing table is [native.md](../native.md).
 | File | What is in it |
 | --- | --- |
 | [icons.md](icons.md) | `@cubeui/icons` |
-| [buttons.md](buttons.md) | `Button`, icon buttons, `ConfirmButton` |
+| [buttons.md](buttons.md) | `Button`, icon buttons, `LoadMoreButton`, `ConfirmButton` |
 | [copy-and-download.md](copy-and-download.md) | `CopyButton`, `DownloadButton`, `downloadBlob`, `downloadUrl` |
 | [menus.md](menus.md) | `Menu`, `MenuItem` and its checkbox and radio rows, `Command`, `CommandDialog` |
 | [combobox.md](combobox.md) | `Combobox`, `SegmentedGroup`, `SegmentedButton` |
-| [dates.md](dates.md) | `DatePicker`, `DateRangePicker`, `DateTimeInput`, the `format*` helpers |
+| [dates.md](dates.md) | `DatePicker`, `DateRangePicker`, `DateTimeInput`, `PeriodStepper`, the `format*` helpers |
 | [code-and-markdown.md](code-and-markdown.md) | `CodeBlock`, `Markdown`, `MarkdownEditor`, `MarkdownCodeEditor` |
 | [inputs.md](inputs.md) | icons and fixed text in an input, `SearchInput`, `PasswordInput`, `FilePicker` |
-| [display.md](display.md) | `Progress`, `ColorDot`, `Badge onRemove`, `Alert`, `Spinner`, `Toast`, `Skeleton`, `Separator` |
+| [badges.md](badges.md) | `Badge onRemove`, `StatusBadge` |
+| [display.md](display.md) | `Progress`, `ColorDot`, `Alert`, `Spinner`, `Toast`, `Skeleton`, `Separator` |
 | [theme.md](theme.md) | `ThemePicker`, `useThemePreference`, `usePalettePreference`, `PaletteProvider`, and the type and spacing scale |
 
 ## Hover, focus, chosen and disabled

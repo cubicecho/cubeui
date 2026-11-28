@@ -154,6 +154,11 @@ title). An app's own component that asks the same question uses `hasSlot` from `
   given, is what is seen instead of it — decorative, never read. On `AppBarItem`, the same object,
   drawn as a dot on the icon. On `AppBar` (and so `SidebarLayout`'s bar), a node: one line of the app's own state
   ("3/5 servers running") between `navSlot` and `actionSlot`, the first part of the bar to give way.
+  On `FilterBar`, words: what the filters leave ("12 of 40 runs"), before `actionSlot`, announced
+  politely as it changes.
+- **`isFiltered`** — whether any filter over a list is set, which is when `FilterBar` draws Clear
+  filters. A boolean the caller is asked for, as `hasUnsavedChanges` is: only it knows what
+  "nothing set" means for its filters.
 - **`leadingSlot`** — the start of a row, before the title: an avatar, a checkbox, an icon. Placed as
   given, not sized like `iconSlot`, and never inside the row's pressed area. On `ListItem`.
 - **`meta`** — the grey line of facts beside the title: a name, a time, a count. On `ListItem` it

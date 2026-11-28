@@ -117,6 +117,7 @@ its badges with the buttons in `actionSlot`.
 | The same, bound to a form field | `RadioGroupField` | `@cubeui/radio-group-field` |
 | A date and a time as one `Date`, or an optional date only (`clearable mode="date"`) — see [controls/dates.md](controls/dates.md#date-and-date-range) | `DateTimeInput` | `@cubeui/date-time-input` |
 | A date, a date and time, or a date range, behind one trigger — see [controls/dates.md](controls/dates.md#date-and-date-range) | `DatePicker`, `DateRangePicker` | `@cubeui/date-picker` |
+| ‹ and › around a day, week or month, with Today — see [controls/dates.md](controls/dates.md#period-stepper) | `PeriodStepper` | `@cubeui/period-stepper` |
 | How much of something is done — an upload, a context window — see [controls/display.md](controls/display.md#progress) | `Progress` | `@cubeui/progress` |
 | A colour-coded thing — see [controls/display.md](controls/display.md#colour) | `ColorDot`, `Card accentColor`, `readableTextColor` | `@cubeui/color-dot`, `@cubeui/card`, `@cubeui/readable-text-color` |
 | A count, a file size, a duration, a date or "3 days ago" as text, and a row of them joined with ` · ` — see [controls/dates.md](controls/dates.md#numbers-sizes-and-dates-as-text) | `formatCount`, `formatBytes`, `formatDuration`, `formatDate`, `formatDateTime`, `formatAgo`, `joinStats` | `@cubeui/format` |
@@ -124,7 +125,8 @@ its badges with the buttons in `actionSlot`.
 | A tag picker: chips on a trigger, a searchable list in a sheet, each chip removable — see [controls/combobox.md](controls/combobox.md#several-at-once) | `Combobox multiple` | `@cubeui/combobox` |
 | A search or filter box — see [controls/inputs.md](controls/inputs.md#search) | `SearchInput` | `@cubeui/search-input` |
 | A search box over rows that filter as you type, each chosen by a press — see [controls/menus.md](controls/menus.md#command) | `Command` and its parts | `@cubeui/command` |
-| A tag or filter chip the user can take off — see [controls/display.md](controls/display.md#removable-badge) | `Badge onRemove` | `@cubeui/badge` |
+| A tag or filter chip the user can take off — see [controls/badges.md](controls/badges.md#removable-badge) | `Badge onRemove` | `@cubeui/badge` |
+| A status as a badge, from the app's map of statuses — see [controls/badges.md](controls/badges.md#status-badge) | `StatusBadge` | `@cubeui/status-badge` |
 | An icon-only button, its name as its tooltip, and a `hint` with a reason that survives `disabled` — see [controls/buttons.md](controls/buttons.md#icon-buttons) | `Button` in an `icon*` size | `@cubeui/button` |
 | A button that deletes, discards, revokes or resets and asks first — see [controls/buttons.md](controls/buttons.md#destructive-buttons) | `ConfirmButton` | `@cubeui/confirm-button` |
 | A button that copies a value and ticks when it has — see [controls/copy-and-download.md](controls/copy-and-download.md#copy-button) | `CopyButton` | `@cubeui/copy-button` |
@@ -144,6 +146,8 @@ its badges with the buttons in `actionSlot`.
 | A popover of on/off rows that stays open, or a one-of-N filter behind a button — see [controls/menus.md](controls/menus.md#menu) | `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem` | `@cubeui/menu` |
 | The list rows sit in: a `<ul>` with a rule between rows and the padding around each — see [layout/list-rows.md](layout/list-rows.md#list) | `List` | `@cubeui/list` |
 | A list row: an avatar or checkbox, a title over a line, a date and buttons at the far end, optionally pressable — see [layout/list-rows.md](layout/list-rows.md#listitem) | `ListItem` | `@cubeui/list-item` |
+| The row of filters over a list, with a count and Clear filters — see [layout/list-rows.md](layout/list-rows.md#filterbar) | `FilterBar` | `@cubeui/filter-bar` |
+| Load more under a paged list — see [controls/buttons.md](controls/buttons.md#load-more) | `LoadMoreButton` | `@cubeui/load-more-button` |
 | Files and folders nested from a flat list of paths, with folding folders, a selected file, row actions and a drag onto a folder — see [layout/trees-and-tables.md](layout/trees-and-tables.md#filetree) | `FileTree` (and `buildTree` from `@/lib/tree`) | `@cubeui/file-tree` |
 | A list row that opens onto detail: badges, a title, a line of facts, a body under it — see [layout/list-rows.md](layout/list-rows.md#collapsiblerow) | `CollapsibleRow` | `@cubeui/collapsible-row` |
 | A list screen's failed / loading / empty rungs, or a detail screen's failed / loading / not found (`record`, `notFoundLabel`) | `LoadState` | `@cubeui/load-state` |

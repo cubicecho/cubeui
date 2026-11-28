@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cubeui — components for React Native and the DOM</title>
-<meta name="description" content="A shadcn registry of 116 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
+<meta name="description" content="A shadcn registry of 120 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   /* cubeui's default palette, inlined from tokens/palette.mjs. Values, not an import: the page
@@ -85,7 +85,7 @@
 </header>
 
 <p class="tagline">
-  A shadcn registry of 116 items, authored in React Native and compiled to plain DOM
+  A shadcn registry of 120 items, authored in React Native and compiled to plain DOM
   components. One palette, one component vocabulary, two platforms — and no react-native-web in
   the web half.
 </p>
@@ -201,7 +201,7 @@
 <h2>Items</h2>
 
 <p class="counts">
-  102 on both platforms · 14 web-only · 0 native-only.
+  106 on both platforms · 14 web-only · 0 native-only.
   Anything not marked <span class="tag tag-both">both</span> has no half on the other platform.
 </p>
 
@@ -456,6 +456,11 @@
           <td>A nested list of files and folders from a flat list of paths. A folder is a button that folds what is under it; a file is a router link (`linkSlot`) or a button (`onSelect`), tinted when it is `selected`. `meta` puts a size or a badge after a name, `actionSlot` puts rename and delete beside the row rather than inside it, `pinned` keeps a file above the tree, and `onMove` lets a row be dragged onto a folder in a browser.</td>
         </tr>
         <tr>
+          <th scope="row"><code>@cubeui/filter-bar</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>The row of filters over a list: the app's controls in `contentSlot`, in a row that wraps; a Clear filters button while `isFiltered`, calling `onClear`; a muted `status` line such as "12 of 40 runs", announced politely; and `actionSlot` at the far end. It holds no filter state.</td>
+        </tr>
+        <tr>
           <th scope="row"><code>@cubeui/form</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>Fields bound to TanStack Form: label, control and error wired once, for both platforms. `useAppForm`, the text, number, password, select, checkbox and switch fields, `SubmitButton`, and `bindToForm` for the rest. Every bound field takes `descriptionPlacement="popover"`, which folds the description behind a button beside the label.</td>
@@ -536,6 +541,11 @@
           <td>One row of a list: `leadingSlot` (an avatar, a checkbox), a truncating `title` over a `description`, `meta` and `actionSlot` at the far end. With `onPress` the middle is one button and `leadingSlot` and `actionSlot` stay separate controls beside it, never nested in it. Built from `Item`'s parts at `size="sm"`.</td>
         </tr>
         <tr>
+          <th scope="row"><code>@cubeui/load-more-button</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>The centred Load more button under a paged list, drawn only while `hasMore`, disabled with a spinner while `loading`: TanStack Query's `hasNextPage`, `fetchNextPage` and `isFetchingNextPage` as they come.</td>
+        </tr>
+        <tr>
           <th scope="row"><code>@cubeui/load-state</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>The three rungs a list of rows climbs before it is a list of rows — failed, pending, empty — or a detail screen before its record — failed, pending, not found — with the error card and the row placeholders exported on their own.</td>
@@ -594,6 +604,11 @@
           <th scope="row"><code>@cubeui/password-input</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>A password box with a reveal button that is named, changes its name, and does not submit the form: Input with type=password (secureTextEntry on device) and a show/hide button in its trailing slot.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/period-stepper</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>Previous and next around the period shown, and Today while it is not the current one, above a day, week or month view. Each step is a press or a router link, and `canGoNext` refuses one into the future. No date maths: the caller's labels and answers.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/popover</code></th>
@@ -719,6 +734,11 @@
           <th scope="row"><code>@cubeui/stat-tile</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>One number on a card: a `label`, a large tabular `value`, an optional `hint` under it and an `iconSlot` before the label. Given `onPress` the tile is a button, and with `selected` a toggle (`aria-pressed`) for the filter tile over a list. `loading` holds the figure's place.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/status-badge</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>A status as a Badge, looked up in the app's typed map of statuses to a label, a variant and an optional icon. A status the map does not know is drawn as its own text in `outline`.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/surface-colors</code></th>
