@@ -3,6 +3,7 @@ import { expect, within } from "storybook/test";
 import { Progress as Compiled } from "../compiled/progress";
 import { Progress as Native } from "../registry/ui/progress.tsx";
 import { SideBySide } from "./side-by-side";
+import { tokenColor } from "./token-color";
 
 /**
  * The progress bar on both halves. The play test is what says the value is announced — clamped,
@@ -183,6 +184,55 @@ export const Indeterminate: Story = {
         // Only the compiled bars are watched moving: react-native-web swaps in `AnimatedMock`
         // under a test runner (`Platform.isTesting`), which never runs the native sweep's loop.
         await expect(after[index]).not.toBe(before[index]);
+      }
+    }
+  },
+};
+
+/** The three steps of a context window filling, below, at and past its two thresholds. */
+function Filling({ Progress }: { Progress: ProgressComponent }) {
+  return (
+    <div className="flex w-64 flex-col gap-3">
+      {[40, 80, 95].map((used) => (
+        <Progress
+          key={used}
+          value={used}
+          warningAt={80}
+          negativeAt={95}
+          label={`Context window at ${used}%`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * `warningAt` and `negativeAt` turn the fill `warning` and then `negative` as it fills (#554), from
+ * the value given, on both halves: what three apps drew by hand with a track, a fill and a
+ * function picking its colour.
+ */
+export const Thresholds: Story = {
+  render: () => (
+    <SideBySide
+      native={<Filling Progress={Native} />}
+      compiled={<Filling Progress={Compiled as ProgressComponent} />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cases: [number, string][] = [
+      [40, "neutral"],
+      [80, "warning"],
+      [95, "negative"],
+    ];
+    for (const [used, tone] of cases) {
+      const bars = canvas.getAllByRole("progressbar", { name: `Context window at ${used}%` });
+      await expect(bars).toHaveLength(2);
+      for (const bar of bars) {
+        await expect({ used, fill: getComputedStyle(indicatorOf(bar)).backgroundColor }).toEqual({
+          used,
+          fill: tokenColor(tone),
+        });
       }
     }
   },

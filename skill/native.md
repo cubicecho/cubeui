@@ -117,7 +117,9 @@ its badges with the buttons in `actionSlot`.
 | The same, bound to a form field | `RadioGroupField` | `@cubeui/radio-group-field` |
 | A date and a time as one `Date`, or an optional date only (`clearable mode="date"`) — see [controls/dates.md](controls/dates.md#date-and-date-range) | `DateTimeInput` | `@cubeui/date-time-input` |
 | A date, a date and time, or a date range, behind one trigger — see [controls/dates.md](controls/dates.md#date-and-date-range) | `DatePicker`, `DateRangePicker` | `@cubeui/date-picker` |
-| How much of something is done — an upload, a context window — see [controls/display.md](controls/display.md#progress) | `Progress` | `@cubeui/progress` |
+| How much of something is done — an upload, a context window that warns as it fills — see [controls/progress.md](controls/progress.md#progress) | `Progress`, `warningAt`, `negativeAt` | `@cubeui/progress` |
+| A whole split into its parts, with a legend — tokens by source, time by kind — see [controls/progress.md](controls/progress.md#breakdown-bar) | `BreakdownBar` | `@cubeui/breakdown-bar` |
+| A dot for something live, connected, stale or failing, pulsing or still — see [controls/display.md](controls/display.md#status-dot) | `Badge` with no children, `pulse` | `@cubeui/badge` |
 | A colour-coded thing — see [controls/display.md](controls/display.md#colour) | `ColorDot`, `Card accentColor`, `readableTextColor` | `@cubeui/color-dot`, `@cubeui/card`, `@cubeui/readable-text-color` |
 | A count, a file size, a duration, a date or "3 days ago" as text, and a row of them joined with ` · ` — see [controls/dates.md](controls/dates.md#numbers-sizes-and-dates-as-text) | `formatCount`, `formatBytes`, `formatDuration`, `formatDate`, `formatDateTime`, `formatAgo`, `joinStats` | `@cubeui/format` |
 | A text field with an icon inside it — see [controls/inputs.md](controls/inputs.md#an-icon-in-an-input) | `Input leadingSlot`, `Input trailingSlot` | `@cubeui/input` |

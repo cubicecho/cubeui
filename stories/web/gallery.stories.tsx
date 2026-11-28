@@ -57,6 +57,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { BreakdownBar } from "@/components/ui/breakdown-bar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -592,6 +593,13 @@ function Feedback() {
             }
           />
           <Progress value={40} label="Upload" valueLabel="40%" />
+          <Progress value={86} warningAt={80} negativeAt={95} label="Context window" />
+          <BreakdownBar
+            parts={[
+              { label: "Focus", value: 5400, color: "#0284c7", valueLabel: "1h 30m" },
+              { label: "Distracting", value: 1800, color: "#d97706", valueLabel: "30m" },
+            ]}
+          />
           <Separator />
           <div className="flex h-6 items-center gap-3 text-foreground text-sm">
             <span>Left</span>
@@ -1604,8 +1612,8 @@ const sections: GallerySection[] = [
   { title: "Code", items: ["code"], content: <CodeSamples /> },
   { title: "Colour bar and dot", items: ["color-bar", "color-dot"], content: <Colors /> },
   {
-    title: "Progress, skeleton, spinner, separator",
-    items: ["progress", "skeleton", "spinner", "separator"],
+    title: "Progress, breakdown, skeleton, spinner, separator",
+    items: ["progress", "breakdown-bar", "skeleton", "spinner", "separator"],
     content: <Feedback />,
   },
   { title: "Tabs", items: ["tabs"], content: <TabsSample /> },
