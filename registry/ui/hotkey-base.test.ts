@@ -13,11 +13,30 @@ const press = (key: string, held: Partial<KeyboardEvent> = {}) => ({
 });
 
 describe("matchesChord", () => {
-  it("reads mod as ⌘ on an Apple keyboard and Ctrl elsewhere", () => {
-    expect(matchesChord(press("k", { metaKey: true }), "mod+k", true)).toBe(true);
-    expect(matchesChord(press("k", { ctrlKey: true }), "mod+k", true)).toBe(false);
-    expect(matchesChord(press("k", { ctrlKey: true }), "mod+k", false)).toBe(true);
-    expect(matchesChord(press("k", { metaKey: true }), "mod+k", false)).toBe(false);
+  it("takes mod as ⌘ or Ctrl, one of them, on any keyboard", () => {
+    for (const apple of [true, false]) {
+      expect(matchesChord(press("k", { metaKey: true }), "mod+k", apple)).toBe(true);
+      expect(matchesChord(press("k", { ctrlKey: true }), "mod+k", apple)).toBe(true);
+      const both = press("k", { metaKey: true, ctrlKey: true });
+      expect(matchesChord(both, "mod+k", apple)).toBe(false);
+    }
+  });
+
+  it("holds mod to the platform's key when strict", () => {
+    expect(matchesChord(press("k", { metaKey: true }), "mod+k", true, true)).toBe(true);
+    expect(matchesChord(press("k", { ctrlKey: true }), "mod+k", true, true)).toBe(false);
+    expect(matchesChord(press("k", { ctrlKey: true }), "mod+k", false, true)).toBe(true);
+    expect(matchesChord(press("k", { metaKey: true }), "mod+k", false, true)).toBe(false);
+  });
+
+  it("keeps ctrl to Ctrl, and reads mod beside it as the platform's", () => {
+    expect(matchesChord(press("k", { ctrlKey: true }), "ctrl+k", true)).toBe(true);
+    expect(matchesChord(press("k", { metaKey: true }), "ctrl+k", true)).toBe(false);
+    expect(matchesChord(press("k", { metaKey: true, ctrlKey: true }), "mod+ctrl+k", true)).toBe(
+      true,
+    );
+    expect(matchesChord(press("k", { ctrlKey: true }), "mod+ctrl+k", false)).toBe(true);
+    expect(matchesChord(press("k", { ctrlKey: true }), "mod+ctrl+k", true)).toBe(false);
   });
 
   it("wants the modifiers exactly", () => {
@@ -46,6 +65,30 @@ describe("matchesChord", () => {
     expect(matchesChord(press("л", { ctrlKey: true, code: "KeyK" }), "mod+k", false)).toBe(true);
     expect(matchesChord(press("&", { ctrlKey: true, code: "Digit1" }), "mod+1", false)).toBe(true);
     expect(matchesChord(press("j", { ctrlKey: true, code: "KeyJ" }), "mod+k", false)).toBe(false);
+  });
+
+  it("matches punctuation by position when the layout types a character no chord is", () => {
+    // Russian types б where a US comma sits, Spanish º where a backquote does; a dead key is Dead.
+    expect(matchesChord(press("б", { ctrlKey: true, code: "Comma" }), "mod+,", false)).toBe(true);
+    expect(matchesChord(press("º", { ctrlKey: true, code: "Backquote" }), "mod+`", false)).toBe(
+      true,
+    );
+    expect(
+      matchesChord(press("Dead", { ctrlKey: true, code: "BracketLeft" }), "mod+[", false),
+    ).toBe(true);
+    expect(matchesChord(press("ж", { ctrlKey: true, code: "Semicolon" }), "mod+/", false)).toBe(
+      false,
+    );
+  });
+
+  it("leaves a punctuation key that types another chord's character to that chord", () => {
+    // A German keyboard's - sits where a US / does: Ctrl - is zoom out, not mod+/.
+    const minus = press("-", { ctrlKey: true, code: "Slash" });
+    expect(matchesChord(minus, "mod+/", false)).toBe(false);
+    expect(matchesChord(minus, "mod+-", false)).toBe(true);
+    // And its / is Shift 7, matched by the character.
+    const slash = press("/", { ctrlKey: true, shiftKey: true, code: "Digit7" });
+    expect(matchesChord(slash, "mod+/", false)).toBe(true);
   });
 
   it("reads named keys in any case, and the + key", () => {
