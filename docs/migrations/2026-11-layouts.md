@@ -29,10 +29,12 @@ move them out of the cubeui file first.
   cubeui's patch is for, and the install fails
   ([#429](https://github.com/cubicecho/cubeui/issues/429)).
   The native items name no version for a package the Expo SDK versions (`expo-clipboard`,
-  `expo-file-system`, `expo-sharing`, `react-native-svg`), so the CLI's `npx expo install` keeps
-  the app on its own SDK's. An earlier install wrote SDK 57's ranges
-  ([#566](https://github.com/cubicecho/cubeui/issues/566)): on an older SDK, run
-  `npx expo install --fix` to put the app's back.
+  `expo-file-system`, `expo-sharing`, `react-native-svg`), so the reinstall leaves the app's own
+  versions of them alone. An earlier install wrote SDK 57's ranges
+  ([#566](https://github.com/cubicecho/cubeui/issues/566)), and one the app did not have before
+  arrives at npm's latest: run `npx expo install --fix` after the reinstall to put them on the
+  app's SDK. npm still saves an exact pin it reinstalls with a caret (`"react-native-svg":
+  "15.15.4"` becomes `"^15.15.4"`, at the same installed version); put the exact pin back.
 - **shadcn's own files.** `@cubeui/table` (web), `@cubeui/separator` and `@cubeui/alert-dialog`
   install to the same `components/ui/` paths as shadcn's components of those names. In an app that
   had shadcn's, cubeui's replaces it, so check the call sites.

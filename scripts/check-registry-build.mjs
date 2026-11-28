@@ -37,11 +37,13 @@
 //
 // The exception is a package whose version the app's Expo SDK chooses — `expo-clipboard`,
 // `expo-sharing`, `react-native-svg`, anything in `expo/bundledNativeModules.json`. That one is
-// declared **bare**. The CLI installs an Expo app's dependencies with `npx expo install`, which
-// picks the SDK's version for a bare name and installs any version it is handed as given. A `^`
-// on one rewrote an app's `~57.0.7` to a caret past what the SDK supports (#409); the `~57.0.2`
-// that replaced it moved every SDK 56 app onto SDK 57's package (#566). No range is right for
-// every SDK, so the item names none. `scripts/dependency-spec.mjs` holds the list and the rule.
+// declared **bare**. The CLI installs an Expo app's dependencies with `npx expo install -- …`,
+// whose `--` passes them to npm untouched, and npm writes a version it is given over the app's.
+// A `^` on one rewrote an app's `~57.0.7` to a caret past what the SDK supports (#409); the
+// `~57.0.2` that replaced it moved every SDK 56 app onto SDK 57's package (#566). A bare name the
+// app already has stays at the app's version, and a new one is put on the app's SDK by
+// `npx expo install --fix`. No range is right for every SDK, so the item names none.
+// `scripts/dependency-spec.mjs` holds the list and the rule.
 //
 // A prerelease is pinned exactly. A range on one follows every later prerelease of that version,
 // and prereleases break each other freely: `nativewind@^5.0.0-rc.0` took 5.0.0-rc.1 the day it was
@@ -1069,7 +1071,8 @@ if (unpinned.length > 0) {
       "\ninstalls 4 into an app whose components are written against 5, and the app fails at" +
       "\nimport time in a file it did not write. Spell the range: `lucide-react-native@^1.41.0`." +
       "\nA package the Expo SDK versions (`expo-*`, `react-native-svg`) is the exception: it is" +
-      "\ndeclared bare, so `npx expo install` picks the app's own SDK's version for it." +
+      "\ndeclared bare, so an app that has it keeps its own SDK's version, and" +
+      "\n`npx expo install --fix` puts a new one on the app's SDK." +
       "\nA prerelease is an exact version, `nativewind@5.0.0-rc.0`: a range takes the next rc.",
   );
 }

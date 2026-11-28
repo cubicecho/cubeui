@@ -5,15 +5,14 @@
  *
  * - **A package the Expo SDK chooses the version of** is declared bare: `expo-clipboard`, not
  *   `expo-clipboard@~57.0.2`. The shadcn CLI installs an Expo app's dependencies with
- *   `npx expo install -- <specs>`, and `expo install` picks the version the app's own SDK bundles
- *   only for a name with no version on it. A version it is handed, it installs as given — so
- *   `~57.0.2` moved every SDK 56 app that added `copy-button` onto SDK 57's clipboard, and each
- *   had to put `~56.0.4` back by hand (#566). Spelling the SDK's minor with `~` (#409) only chose
- *   *which* SDK every app was moved to.
+ *   `npx expo install -- <specs>`, and that `--` hands the specs straight to npm, past Expo's
+ *   own version lookup (shadcn 4.21–4.23). npm writes a version it is given over the app's —
+ *   so `~57.0.2` moved every SDK 56 app that added `copy-button` onto SDK 57's clipboard, and
+ *   each had to put `~56.0.4` back by hand (#566); the `~` from #409 only chose *which* SDK every
+ *   app was moved to. A bare name the app already has, npm leaves where it is. One the app does
+ *   not have yet arrives at npm's latest, and `npx expo install --fix` after the add puts it on
+ *   the app's SDK — which no version written here could do for every SDK.
  * - **Everything else carries a range**, and a prerelease is pinned exactly. See rule 3's header.
- *
- * The native registry is installed only into Expo apps, which is what makes the bare name safe:
- * the CLI takes the `expo install` path whenever the app's `package.json` has `expo` in it.
  */
 
 import { packageName } from "./imports.mjs";
