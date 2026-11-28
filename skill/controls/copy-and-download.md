@@ -5,6 +5,7 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 **Contents**
 
 - [Copy button](#copy-button)
+- [A secret shown once](#a-secret-shown-once)
 - [Download button](#download-button)
 
 ## Copy button
@@ -13,12 +14,8 @@ A button that puts a string on the clipboard is `CopyButton`, on both halves. Do
 `useState(copied)` and the `setTimeout(…, 1500)` again:
 
 ```tsx
-<PropertyRow
-  label="Endpoint"
-  value={url}
-  valueClassName="font-mono"
-  actionSlot={<CopyButton value={url} label="Copy endpoint URL" />}
-/>
+// In a PropertyRow, `copyValue` draws it: no CopyButton at the call site.
+<PropertyRow label="Endpoint" value={url} code copyValue={url} copyLabel="Copy endpoint URL" />
 
 <CodeBlock
   content={snippet}
@@ -73,6 +70,55 @@ an `absolute` corner over it.
   `<CopyButton value={url} label="Copy the URL" disabled={!id} hint="Give the webhook an id first" />`.
   With the hint it stays focusable (`aria-disabled`), and a press copies nothing and calls neither
   callback. Do not draw a `Button` with the copy glyph in its place.
+
+## A secret shown once
+
+A new API key, a pairing secret, a sign-in link that works once: the warning that it will not be
+shown again, the value in a wrapped `CodeBlock`, and a `CopyButton` named for it, is
+`SecretReveal`, on both halves. Do not write the `Alert`, the `CodeBlock` and the `CopyButton`
+out again:
+
+```tsx
+<DialogLayout
+  open
+  onOpenChange={onOpenChange}
+  title="Your new API key"
+  description="An MCP client with it can reach the buckets you open to MCP, and nothing else."
+  contentSlot={
+    <SecretReveal
+      value={key}
+      label="API key"
+      title="Copy it now"
+      description="Only its hash is kept, so it will not be shown again. A lost key is revoked and replaced."
+    />
+  }
+  footerActionsSlot={(close) => <Button content="Done" onPress={close} />}
+/>
+```
+
+<!-- props:SecretReveal -->
+`SecretReveal`'s props, from the TSDoc in `registry/ui/secret-reveal.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `value` (required) | `string` |  | The secret itself, drawn in full and wrapped at any character, since it has no spaces. |
+| `label` | `string` |  | What it is: "API key", "Pairing secret". The code block's title, and so the copy button's name, "Copy API key". Left out, the block has no header and the button is "Copy". |
+| `title` | `ReactNode` |  | The warning's title, in a few words: "Copy it now". The warning is drawn when this or `description` is given; leave both out when the dialog's own title already says it. |
+| `description` | `ReactNode` |  | The warning's line: why it will not be shown again, and what to do if it is lost — "Only its hash is kept, so it will not be shown again. A lost key is revoked and replaced." |
+| `copyLabel` | `string` |  | The copy button's name, when "Copy {label}" is not the right one. |
+| `className` | `string` |  | On the root, the column the warning and the block stand in. |
+<!-- /props -->
+
+- It is the dialog's or card's body, not a dialog: it goes in `contentSlot`, and the Done that
+  closes it stays in the shell's `footerActionsSlot`. More under it — the Claude Code command, the
+  `.mcp.json` — is the app's own `CodeBlock`s, in a fragment with it.
+- `title` and `description` are the warning's, in the app's words: an `Alert variant="warning"`,
+  read as a status. With neither, there is no warning, for a dialog whose own title already says
+  "Copy it now".
+- `label` titles the block and names the copy button "Copy {label}"; `copyLabel` replaces that
+  name. The value always wraps: a key is one long word, and all of it should be on screen.
+- A secret shown again later behind a show button is not this: that is `PasswordInput`, or a
+  masked `PropertyRow` value with `copyValue` holding the whole secret.
 
 ## Download button
 

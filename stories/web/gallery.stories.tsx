@@ -152,6 +152,8 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item";
+import { KeyValueEditor } from "@/components/ui/key-value-editor";
+import { KeyValueField } from "@/components/ui/key-value-field";
 import { Label } from "@/components/ui/label";
 import { LoadMoreButton } from "@/components/ui/load-more-button";
 import {
@@ -176,6 +178,7 @@ import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { RadioGroupField } from "@/components/ui/radio-group-field";
 import { SearchInput } from "@/components/ui/search-input";
+import { SecretReveal } from "@/components/ui/secret-reveal";
 import { SegmentedButton, SegmentedGroup } from "@/components/ui/segmented";
 import { SegmentedField } from "@/components/ui/segmented-field";
 import {
@@ -208,6 +211,7 @@ import { ThemePicker } from "@/components/ui/theme-picker";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { ToggleChip } from "@/components/ui/toggle-chip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { KeyValueRow } from "@/lib/key-value";
 import { readableTextColor } from "@/lib/readable-text-color";
 import registry from "../../registry.web.json";
 import { Gallery, type GallerySection, unaccountedItems } from "../gallery/gallery";
@@ -257,6 +261,7 @@ const NOT_SHOWN: Record<string, string> = {
   "form-binding": "Types and one function; the form fields are bound to a form through them.",
   "number-draft": "Two functions; NumberField reads the text being typed with them.",
   "select-options": "Types and functions; the selects read their options list through them.",
+  "key-value": "Functions; they read `Name: value` lines, and turn editor rows into a record.",
   tree: "`buildTree`, a function; the file tree is drawn from what it returns.",
   "roving-focus":
     "A hook; the radio group, the swatches and the device tabs are one tab stop by it.",
@@ -1239,6 +1244,49 @@ const HOOK_TAGS = [
   { value: "work", label: "Work" },
 ];
 
+const { useAppForm: useHeadersForm } = createAppForm({ KeyValueField });
+
+function KeyValues() {
+  const [env, setEnv] = useState<KeyValueRow[]>([{ key: "LOG_LEVEL", value: "info" }]);
+  const form = useHeadersForm({
+    defaultValues: { headers: [{ key: "Authorization", value: "Bearer abc" }] as KeyValueRow[] },
+    onSubmit: noop,
+  });
+  return (
+    <Stack
+      content={
+        <>
+          <KeyValueEditor
+            aria-label="Environment"
+            value={env}
+            onValueChange={setEnv}
+            keyLabel="Variable"
+            valueLabel="Value"
+            addLabel="Add variable"
+          />
+          <form.AppForm>
+            <Form>
+              <form.AppField name="headers">
+                {(field) => (
+                  <field.KeyValueField
+                    label="Headers"
+                    description="Sent with every request."
+                    keyLabel="Name"
+                    valueLabel="Value"
+                    addLabel="Add header"
+                    emptyTitle="No headers"
+                    masked
+                  />
+                )}
+              </form.AppField>
+            </Form>
+          </form.AppForm>
+        </>
+      }
+    />
+  );
+}
+
 function HookFormSample() {
   const form = useHookForm({
     defaultValues: {
@@ -1422,7 +1470,9 @@ function Properties() {
             <PropertyRow
               label="API key"
               value="sk-live-…1234"
-              actionSlot={<CopyButton value="sk-live-1234" label="Copy the key" />}
+              code
+              copyValue="sk-live-1234"
+              copyLabel="Copy the key"
             />
           </>
         }
@@ -1738,6 +1788,25 @@ const sections: GallerySection[] = [
     items: ["color-picker", "file-picker", "theme-picker"],
     description: "The theme picker here is controlled, so choosing does not restyle the page.",
     content: <Pickers />,
+  },
+  {
+    title: "Secret reveal",
+    items: ["secret-reveal"],
+    content: (
+      <div className="max-w-xl">
+        <SecretReveal
+          value="mcp_live_7f3c9a1e5b2d4f60a8c1e9b7d3f5a2c4"
+          label="API key"
+          title="Copy it now"
+          description="Only its hash is kept, so it will not be shown again."
+        />
+      </div>
+    ),
+  },
+  {
+    title: "Key and value editor",
+    items: ["key-value-editor", "key-value-field"],
+    content: <KeyValues />,
   },
   {
     title: "Copy, download, icon and confirm buttons",

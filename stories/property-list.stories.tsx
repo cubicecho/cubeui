@@ -362,3 +362,72 @@ export const OldName: Story = {
     await expect(within(compiled).getByText("bge-small")).toBeVisible();
   },
 };
+
+const CLIENT_ID = "c9f1e2a4-7b3d-4e8f-9a6c-2d5b8e1f4a7c";
+
+/** heautou's client page: an id and a URL as code, each with the copy button its row drew by hand. */
+function copyRows(PropertyRow: typeof NativeRow) {
+  return [
+    <PropertyRow key="id" label="Client ID" value={CLIENT_ID} code copyValue={CLIENT_ID} />,
+    <PropertyRow
+      key="issuer"
+      label="Issuer"
+      value="https://id.example.com/realms/engineering"
+      code
+      copyValue="https://id.example.com/realms/engineering"
+      copyLabel="Copy issuer URL"
+      hint="For an app that asks for the issuer instead."
+    />,
+    <PropertyRow key="name" label="Name" value="Grafana" />,
+  ];
+}
+
+/**
+ * `copyValue` puts a `CopyButton` at the row's end, named "Copy {label}" unless `copyLabel` says
+ * otherwise, and `code` draws the value in `Code`'s type, breaking inside a word only where the
+ * line will not hold it — at a phone's width, a UUID breaks rather than widening the list.
+ */
+export const CopyableCode: Story = {
+  render: () => (
+    <SideBySide
+      native={
+        <div style={{ width: 300 }}>
+          <Native className="native-root" contentSlot={copyRows(NativeRow)} />
+        </div>
+      }
+      compiled={
+        <div style={{ width: 300 }}>
+          <Compiled
+            className="compiled-root"
+            contentSlot={copyRows(CompiledRow as typeof NativeRow)}
+          />
+        </div>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const sizes: string[] = [];
+    for (const root of [".native-root", ".compiled-root"]) {
+      const list = canvasElement.querySelector<HTMLElement>(root);
+      if (!list) {
+        throw new Error(`${root} should render`);
+      }
+      const rows = within(list);
+      await expect(rows.getByRole("button", { name: "Copy Client ID" })).toBeVisible();
+      await expect(rows.getByRole("button", { name: "Copy issuer URL" })).toBeVisible();
+      await expect(rows.getAllByRole("button")).toHaveLength(2);
+
+      const id = rows.getByText(CLIENT_ID);
+      await expect(isMonospace(id)).toBe(true);
+      await expect(isMonospace(rows.getByText("Grafana"))).toBe(false);
+      // The hint keeps the page's font: `code` is the value's, not the row's.
+      await expect(isMonospace(rows.getByText(/For an app that asks/))).toBe(false);
+      await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+      await expect(id.getBoundingClientRect().right).toBeLessThanOrEqual(
+        list.getBoundingClientRect().right + 0.5,
+      );
+      sizes.push(getComputedStyle(id).fontSize);
+    }
+    await expect(sizes[0]).toBe(sizes[1]);
+  },
+};

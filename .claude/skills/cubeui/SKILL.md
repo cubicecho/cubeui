@@ -26,7 +26,7 @@ drift.
   bound fields, and the native form
 - [skill/controls/](../../../skill/controls/index.md) — the controls, one file per group:
   icons, buttons, copy and download buttons, menus, combobox, dates, code and Markdown, inputs,
-  badges, display, progress, theme
+  names and values, badges, display, progress, theme
 
 Working *on* this registry rather than with it? [AGENTS.md](../../../AGENTS.md) is the one that
 governs that, and [docs/component-conventions.md](../../../docs/component-conventions.md) holds

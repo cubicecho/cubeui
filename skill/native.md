@@ -109,6 +109,7 @@ its badges with the buttons in `actionSlot`.
 | Several of a list, bound to a form field | `ComboboxField multiple` | `@cubeui/combobox-field` |
 | One of a long, fetched or annotated list, bound to a form field — searchable, and `clearable` for a choice that may be left unmade | `ComboboxField` | `@cubeui/combobox-field` |
 | One of a few short choices as pills, bound to a form field | `SegmentedField` | `@cubeui/segmented-field` |
+| Name and value rows, bound to a form field | `KeyValueField` | `@cubeui/key-value-field` |
 | A label, a control, a hint under it, and an error | `Field` and its parts | `@cubeui/field` |
 | A row of pills that switches a view or a period — see [controls/combobox.md](controls/combobox.md#segmented-control) | `SegmentedGroup`, `SegmentedButton` | `@cubeui/segmented` |
 | Three or four exclusive choices, all on screen (a visibility, a plan) | `RadioGroup`, `RadioGroupItem` | `@cubeui/radio-group` |
@@ -132,6 +133,8 @@ its badges with the buttons in `actionSlot`.
 | An icon-only button, its name as its tooltip, and a `hint` with a reason that survives `disabled` — see [controls/buttons.md](controls/buttons.md#icon-buttons) | `Button` in an `icon*` size | `@cubeui/button` |
 | A button that deletes, discards, revokes or resets and asks first — see [controls/buttons.md](controls/buttons.md#destructive-buttons) | `ConfirmButton` | `@cubeui/confirm-button` |
 | A button that copies a value and ticks when it has — see [controls/copy-and-download.md](controls/copy-and-download.md#copy-button) | `CopyButton` | `@cubeui/copy-button` |
+| A key or a secret shown once, with its warning and a copy button — see [controls/copy-and-download.md](controls/copy-and-download.md#a-secret-shown-once) | `SecretReveal` | `@cubeui/secret-reveal` |
+| Name and value pairs to edit — headers, environment variables — see [controls/key-value.md](controls/key-value.md#key-value-editor) | `KeyValueEditor` | `@cubeui/key-value-editor` |
 | A button that saves a file, `downloadBlob()` and `downloadUrl()` — see [controls/copy-and-download.md](controls/copy-and-download.md#download-button) | `DownloadButton` | `@cubeui/download-button` |
 | A block of preformatted text — a config file, a command, a payload, a log — or one value in a box with a copy button — see [controls/code-and-markdown.md](controls/code-and-markdown.md#code-block) | `CodeBlock` | `@cubeui/code` |
 | A callout — a warning, a note, the last error — see [controls/display.md](controls/display.md#alert) | `Alert` | `@cubeui/alert` |

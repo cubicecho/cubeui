@@ -26,6 +26,7 @@ import { SettingRow } from "../../registry/layout/setting-row";
 import { Sidebar, SidebarItem, SidebarSection } from "../../registry/layout/sidebar";
 import { SidebarLayout, SplitLayout } from "../../registry/layout/split-layout";
 import { StatTile } from "../../registry/layout/stat-tile";
+import type { KeyValueRow } from "../../registry/lib/key-value";
 import { Alert } from "../../registry/ui/alert";
 import {
   AlertDialog,
@@ -123,6 +124,8 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "../../registry/ui/item.tsx";
+import { KeyValueEditor } from "../../registry/ui/key-value-editor";
+import { KeyValueField } from "../../registry/ui/key-value-field";
 import { Label } from "../../registry/ui/label.tsx";
 import { LoadMoreButton } from "../../registry/ui/load-more-button";
 import {
@@ -147,6 +150,7 @@ import { Progress } from "../../registry/ui/progress.tsx";
 import { RadioGroup, RadioGroupItem } from "../../registry/ui/radio-group";
 import { RadioGroupField } from "../../registry/ui/radio-group-field";
 import { SearchInput } from "../../registry/ui/search-input.tsx";
+import { SecretReveal } from "../../registry/ui/secret-reveal";
 import { SegmentedButton, SegmentedGroup } from "../../registry/ui/segmented";
 import { SegmentedField } from "../../registry/ui/segmented-field";
 import {
@@ -229,6 +233,8 @@ const NOT_SHOWN: Record<string, string> = {
   "number-draft": "Two functions NumberField reads the text being typed with. Not a component.",
   "select-options":
     "The types a select's options list holds, and the walk into groups. Not a component.",
+  "key-value":
+    "Reads `Name: value` lines and turns rows into a record and back. Functions, not components.",
   tree: "`buildTree` nests a flat list of paths. A function; the file tree is drawn from it.",
   "roving-focus":
     "A hook: one tab stop for a radio group, the swatches and the tabs. Web only in effect: a device has no Tab key.",
@@ -578,6 +584,45 @@ const { useAppForm } = createAppForm({
   SegmentedField,
 });
 
+const { useAppForm: useHeadersForm } = createAppForm({ KeyValueField });
+
+function KeyValues() {
+  const [env, setEnv] = useState<KeyValueRow[]>([{ key: "LOG_LEVEL", value: "info" }]);
+  const form = useHeadersForm({
+    defaultValues: { headers: [{ key: "Authorization", value: "Bearer abc" }] as KeyValueRow[] },
+    onSubmit: noop,
+  });
+  return (
+    <Stack>
+      <KeyValueEditor
+        aria-label="Environment"
+        value={env}
+        onValueChange={setEnv}
+        keyLabel="Variable"
+        valueLabel="Value"
+        addLabel="Add variable"
+      />
+      <form.AppForm>
+        <Form>
+          <form.AppField name="headers">
+            {(field) => (
+              <field.KeyValueField
+                label="Headers"
+                description="Sent with every request."
+                keyLabel="Name"
+                valueLabel="Value"
+                addLabel="Add header"
+                emptyTitle="No headers"
+                masked
+              />
+            )}
+          </form.AppField>
+        </Form>
+      </form.AppForm>
+    </Stack>
+  );
+}
+
 const OWNER_OPTIONS = [
   { value: "ada", label: "Ada Lovelace", group: "Design" },
   { value: "grace", label: "Grace Hopper", group: "Engineering" },
@@ -709,6 +754,12 @@ function Rows() {
             <PropertyRow label="Owner" value="Dana Whitfield" />
             <PropertyRow label="Region" value="eu-west-1" hint="Set when created" />
             <PropertyRow label="Plan" value={<Badge variant="secondary">Team</Badge>} />
+            <PropertyRow
+              label="Workspace ID"
+              value="ws_8f2c41d07a"
+              code
+              copyValue="ws_8f2c41d07a"
+            />
           </>
         }
       />
@@ -881,6 +932,24 @@ const sections: GallerySection[] = [
         </View>
       </Stack>
     ),
+  },
+  {
+    title: "A secret shown once",
+    items: ["secret-reveal"],
+    content: (
+      <SecretReveal
+        value="mcp_live_7f3c9a1e5b2d4f60a8c1e9b7d3f5a2c4"
+        label="API key"
+        title="Copy it now"
+        description="Only its hash is kept, so it will not be shown again."
+      />
+    ),
+  },
+  {
+    title: "Names and values",
+    items: ["key-value-editor", "key-value-field"],
+    description: "Rows of two boxes; on a phone the name sits over the value.",
+    content: <KeyValues />,
   },
   {
     title: "Alerts",

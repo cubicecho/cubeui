@@ -890,8 +890,8 @@
       "name": "property-list",
       "type": "registry:component",
       "title": "Property List",
-      "description": "Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `<dl>` of `<dt>`/`<dd>` groups on the web, `role=\"list\"` on device; `layout=\"inline\"` puts labels beside values and wraps to stacked when narrow.",
-      "registryDependencies": ["@cubeui/utils"],
+      "description": "Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `<dl>` of `<dt>`/`<dd>` groups on the web, `role=\"list\"` on device; `layout=\"inline\"` puts labels beside values and wraps to stacked when narrow. `copyValue` draws a `CopyButton` at a row's end, and `code` draws a string value as code.",
+      "registryDependencies": ["@cubeui/utils", "@cubeui/copy-button"],
       "files": [
         {
           "path": "registry/layout/property-list.tsx",
@@ -1143,6 +1143,70 @@
         },
         {
           "path": "registry/ui/copy-button.web.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "secret-reveal",
+      "type": "registry:ui",
+      "title": "Secret Reveal",
+      "description": "A key or a secret shown the one time it can be: a warning `Alert` with the app's own `title` and `description`, then the `value` in a wrapped `CodeBlock` titled by `label`, with a `CopyButton` named \"Copy {label}\". The body of a dialog or card; its Done stays in that shell's footer.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/alert",
+        "@cubeui/code",
+        "@cubeui/copy-button"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/secret-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "key-value",
+      "type": "registry:lib",
+      "title": "Key and value",
+      "description": "Name and value pairs as text and as rows: `parseKeyValueLines`, which reads `Name: value` lines into a record and reports each line with no `:`, no name, or a name used again; `formatKeyValueLines`, which writes them back; and `recordToRows`, `rowsToRecord` and `duplicateKeys`, for a `KeyValueEditor`'s rows.",
+      "files": [
+        {
+          "path": "registry/lib/key-value.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "key-value-editor",
+      "type": "registry:ui",
+      "title": "Key Value Editor",
+      "description": "Name and value pairs — HTTP headers, environment variables — as rows of two boxes, each removable, with an add button under them. Every box and button is named by its row's place (\"Name 2\", \"Remove row 2\"); the two boxes stack on a narrow screen; `masked` hides the values behind a show button.",
+      "registryDependencies": [
+        "@cubeui/utils",
+        "@cubeui/key-value",
+        "@cubeui/button",
+        "@cubeui/icons",
+        "@cubeui/input",
+        "@cubeui/password-input",
+        "@cubeui/empty-state"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/key-value-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "key-value-field",
+      "type": "registry:ui",
+      "title": "Key Value Field",
+      "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.",
+      "registryDependencies": ["@cubeui/key-value", "@cubeui/key-value-editor", "@cubeui/form"],
+      "files": [
+        {
+          "path": "registry/ui/key-value-field.tsx",
           "type": "registry:ui"
         }
       ]

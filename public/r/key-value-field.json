@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "key-value-field",
+  "title": "Key Value Field",
+  "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.",
+  "registryDependencies": [
+    "@cubeui/key-value",
+    "@cubeui/key-value-editor",
+    "@cubeui/form"
+  ],
+  "files": [
+    {
+      "path": "compiled/key-value-field.tsx",
+      "content": "/**\n * Compiled from `registry/ui/key-value-field.tsx` by `scripts/rn2web`.\n * Do not edit — edit the source and re-run `npm run compile`.\n *\n * The prose below is the source's own, carried across untouched, which is the property that makes\n * a compiled registry worth having: this is the same component, not a second one to keep in step\n * by hand. Where a comment names a React Native component it is describing the source; the\n * element map in `scripts/rn2web/tables.mjs` says what that became here.\n */\n\nimport type { KeyValueRow } from \"@/lib/key-value\";\n/**\n * A `KeyValueEditor`, bound to a form field holding a list of `{ key, value }` rows.\n *\n * The field is `asGroup`: the rows are a `group`, which a `<label>` cannot name, so it points back\n * at the label by `aria-labelledby`, as `SegmentedField` does. The field's error is the list's —\n * a name used twice, a row with no name — and a validator over the whole list says it:\n *\n * ```tsx\n * <form.AppField\n *   name=\"headers\"\n *   validators={{\n *     onChange: ({ value }) =>\n *       duplicateKeys(value).length > 0 ? \"Each header may be sent once.\" : undefined,\n *   }}\n * >\n *   {() => <KeyValueField label=\"Headers\" keyLabel=\"Name\" valueLabel=\"Value\" addLabel=\"Add header\" masked />}\n * </form.AppField>\n * ```\n *\n * Or on `field.*`, with `createAppForm({ KeyValueField })`, or as one line with `bindToForm`.\n * `recordToRows` fills `defaultValues` from a record, and `rowsToRecord` turns the rows back on\n * submit.\n */\nimport { type FieldProps, FieldWrapper, splitProps, useFieldContext } from \"@/components/ui/form\";\nimport { KeyValueEditor, type KeyValueEditorProps } from \"@/components/ui/key-value-editor\";\n\ntype KeyValueFieldProps = FieldProps &\n  Omit<\n    KeyValueEditorProps,\n    | \"value\"\n    | \"onValueChange\"\n    | \"onBlur\"\n    | \"id\"\n    | \"aria-label\"\n    | \"aria-labelledby\"\n    | \"aria-describedby\"\n    | \"aria-invalid\"\n    | \"className\"\n    | \"disabled\"\n  >;\n\n/**\n * The editor, as one element for `FieldControl` to hand the `id`, the `aria-*` props and the\n * field's `disabled` to.\n */\nfunction KeyValueFieldControl(\n  props: Omit<KeyValueEditorProps, \"value\" | \"onValueChange\" | \"onBlur\">,\n) {\n  const field = useFieldContext<KeyValueRow[] | null>();\n  return (\n    <KeyValueEditor\n      {...props}\n      value={field.state.value ?? []}\n      onValueChange={(rows) => field.handleChange(rows)}\n      onBlur={field.handleBlur}\n    />\n  );\n}\n\n/** A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows. */\nexport function KeyValueField(props: KeyValueFieldProps) {\n  const [fieldProps, control] = splitProps(props);\n  return (\n    <FieldWrapper asGroup {...fieldProps} controlSlot={<KeyValueFieldControl {...control} />} />\n  );\n}\n\nexport type { KeyValueFieldProps };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
