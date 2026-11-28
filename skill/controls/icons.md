@@ -79,19 +79,26 @@ The trigger lays its children out in a row, puts only the text in a `<Text>`, an
 the tab's active or inactive colour on both halves — do not colour it yourself, and do not build a
 segmented control to get one.
 
-A dot or a count on a tab goes in `trailingSlot`, the far end of the tab, on both halves:
+A dot or a count on a tab goes in `trailingSlot`, the far end of the tab, on both halves: a panel
+with unsaved changes, a server in error, a count of alerts.
 
 ```tsx
 <TabsTrigger
   value="device"
-  trailingSlot={<Badge variant="destructive" label="Server error" />}
+  trailingSlot={unsaved.has("device") ? <Badge variant="warning" label="Unsaved changes" /> : null}
 >
   Device
+</TabsTrigger>
+<TabsTrigger value="alerts" trailingSlot={<Badge variant="destructive">{alerts.length}</Badge>}>
+  Alerts
 </TabsTrigger>
 ```
 
 A `Badge` with no children is a dot, and its `label` becomes part of the tab's name: "Device,
-Server error". Do not pass a bare coloured `View` or `<span>`, which a screen reader skips.
+Unsaved changes". Do not pass a bare coloured `View` or `<span>`, which a screen reader skips.
+The tab rings the mark in the list's background, so a dot on the chosen tab's tint is still 3:1;
+a dot or a one-line `Badge` keeps the tab its own height, 40px framed on the web and 44pt on
+device. Which panels are unsaved is the app's state; the tab only shows it.
 
 Name the tablist when no visible heading does: `<TabsList aria-label="Project view">`, or
 `aria-labelledby` pointed at the heading's id (`nativeID` on device). It is on the shared contract, so one call site names
