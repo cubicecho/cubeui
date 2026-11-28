@@ -765,3 +765,123 @@ export const FreeText: Story = {
     }
   },
 };
+
+/**
+ * What the server knows about each model and the label does not say: who made it. A search for
+ * "meta" finds the llamas, which is the case a second, client-side filter would hide.
+ */
+const MADE_BY: Record<string, string> = {
+  "gpt-4o-mini": "openai",
+  "llama3.1:8b": "meta",
+  "llama3.1:70b": "meta",
+  "mistral:7b": "mistral",
+};
+
+/** Long enough for a story to see the menu waiting on the answer. */
+const SERVER_DELAY_MS = 50;
+
+/**
+ * task-server's `CompletionField`, unbound: the rows are the server's answer for what has been
+ * typed so far. A real one settles the text with `useDebouncedValue` first; this one answers
+ * every keystroke and draws only the answer to the latest, which is what the debounce is for.
+ */
+function ServerSearch({ Picker, name }: { Picker: typeof Native; name: string }) {
+  const [value, setValue] = useState("");
+  const [asked, setAsked] = useState<string[]>([]);
+  const [answer, setAnswer] = useState<{ search: string; ids: string[] } | null>(null);
+  const [search, setSearch] = useState("");
+
+  const onSearchChange = (next: string) => {
+    setSearch(next);
+    setAsked((all) => [...all, next]);
+    setTimeout(() => {
+      const ids = Object.keys(MADE_BY).filter((id) =>
+        `${id} ${MADE_BY[id]}`.includes(next.toLowerCase()),
+      );
+      setAnswer({ search: next, ids });
+    }, SERVER_DELAY_MS);
+  };
+
+  const pending = answer === null || answer.search !== search;
+  const options: readonly SelectEntry[] = [
+    ...(answer?.ids ?? []).map((id) => ({ value: id, label: id, className: "font-mono" })),
+    ...(pending ? [{ note: "Asking the server…" }] : []),
+  ];
+
+  return (
+    <div className="flex w-80 flex-col gap-2">
+      <Picker
+        aria-label={`${name} model`}
+        placeholder="Choose a model"
+        shouldFilter={false}
+        onSearchChange={onSearchChange}
+        onOpenChange={(open) => {
+          // Nothing is asked for until the menu opens, as in `TheMenuFillsWhenItOpens`.
+          if (open && answer === null) {
+            onSearchChange("");
+          }
+        }}
+        emptyMessage="The server has no model by that name."
+        options={options}
+        value={value}
+        onValueChange={setValue}
+      />
+      <output aria-label={`${name} asked`}>{asked.map((typed) => `[${typed}]`).join("")}</output>
+      <output aria-label={`${name} chosen`}>{value}</output>
+    </div>
+  );
+}
+
+/**
+ * `onSearchChange` and `shouldFilter={false}` (#570) on both halves: options the server finds as
+ * the reader types. Passing `onSearchChange` draws the search box on its own; every change is
+ * handed over, and the rows are drawn as the server answered rather than matched again against
+ * their labels. While the answer is on its way the note says so, and "No matches." does not
+ * contradict it; once the server answers with nothing, the empty message is what the menu says.
+ */
+export const OptionsTheServerFinds: Story = {
+  args: {},
+  render: () => (
+    <SideBySide
+      native={<ServerSearch Picker={Native} name="Native" />}
+      compiled={<ServerSearch Picker={Combobox as typeof Native} name="Compiled" />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const names = (list: HTMLElement) =>
+      within(list)
+        .queryAllByRole("option")
+        .map((option) => option.getAttribute("aria-label"));
+    for (const name of ["Native", "Compiled"]) {
+      const asked = canvas.getByLabelText(`${name} asked`);
+      await userEvent.click(canvas.getByRole("combobox", { name: `${name} model` }));
+      const search = await screen.findByLabelText("Search");
+      const list = await screen.findByRole("listbox");
+
+      // Opened, and still waiting: the note, and no empty message beside it.
+      await expect(list).toHaveTextContent("Asking the server…");
+      await expect(list).not.toHaveTextContent("The server has no model by that name.");
+      await waitFor(() => expect(names(list)).toHaveLength(4));
+
+      // "meta" is in no label. Matched again here, the server's two rows would be hidden.
+      await userEvent.type(search, "meta");
+      await waitFor(() => expect(asked).toHaveTextContent("[][m][me][met][meta]"));
+      await waitFor(() => expect(list).not.toHaveTextContent("Asking the server…"));
+      await expect(names(list)).toEqual(["llama3.1:8b", "llama3.1:70b"]);
+
+      await userEvent.type(search, "x");
+      await waitFor(() => expect(list).toHaveTextContent("The server has no model by that name."));
+      await expect(names(list)).toHaveLength(0);
+
+      await userEvent.clear(search);
+      await userEvent.type(search, "70b");
+      await waitFor(() => expect(names(list)).toEqual(["llama3.1:70b"]));
+      await userEvent.click(within(list).getByRole("option", { name: "llama3.1:70b" }));
+      await waitFor(() => expect(screen.queryByLabelText("Search")).toBeNull());
+      await expect(canvas.getByLabelText(`${name} chosen`)).toHaveTextContent("llama3.1:70b");
+      // Closing empties the box, and the caller is told, so it can stop asking about "70b".
+      await expect(asked.textContent?.endsWith("[70b][]")).toBe(true);
+    }
+  },
+};

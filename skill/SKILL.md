@@ -156,6 +156,7 @@ In an Expo app the table is [native.md](native.md). The import line for every it
 | A fixed part of a field's value: a URL prefix, a domain, a unit | `Input prefixText`, `Input suffixText` | [controls/inputs.md](controls/inputs.md#fixed-text-in-an-input) |
 | A search or filter box — named, with a ✕ that clears it — alone or in a filter bar | `SearchInput` | [controls/inputs.md](controls/inputs.md#search) |
 | A value that should settle before it is sent — a lookup as the reader types, outside a `SearchInput` | `useDebouncedValue` | [controls/inputs.md](controls/inputs.md#search) |
+| A picker whose options the server finds for what is typed — a completion, a user search | `Combobox onSearchChange shouldFilter={false}` | [controls/combobox.md](controls/combobox.md#options-the-server-finds-as-the-reader-types) |
 | A tag or filter chip with an ✕ that takes it off | `Badge onRemove` | [controls/badges.md](controls/badges.md#removable-badge) |
 | A status as a badge — a run's, a host's — from the app's map of statuses to words and colours, with a fallback for one it does not know | `StatusBadge` | [controls/badges.md](controls/badges.md#status-badge) |
 | An upload of one file or several, dropped or picked — as text, as bytes (`read="bytes"`, for a `.zip` or an image), unread as a `Blob` with its `size` (`read="none"`, for a large upload), or a whole folder (`directory`) | `FilePicker` | [controls/inputs.md](controls/inputs.md#file-picker) |
