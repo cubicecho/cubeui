@@ -114,8 +114,8 @@ export type HeaderContentFooterProps = {
    */
   scroll?: boolean | undefined;
   /**
-   * - `full` — slots fill whatever box the chassis was given. Print sheets, dialogs, and
-   *   anything already inside its own column.
+   * - `full` — slots fill whatever box the chassis was given, with no inset: what is in them
+   *   pads itself. Print sheets, dialogs, and anything already inside its own column.
    * - `page` — slots share the capped, centred {@link PAGE_COLUMN}, inset to match the header.
    *   Every list page, every board.
    * - `prose` — the narrower {@link PROSE_COLUMN}. Settings, a detail page, a form.
@@ -217,12 +217,21 @@ const BODY = cn(
 );
 
 /**
- * A column with the body's inset, matching a page header's `px-4`, for the body and the footer.
- * Exported for a shell whose footer runs the full width while what is in it keeps the body's
- * column, as `PageLayout`'s does.
+ * A column with the body's inset, matching a page header's `px-4`, at every `width`: `full` is the
+ * whole width less the same 16px a side (#542). Exported for a shell whose footer runs the full
+ * width while what is in it keeps the body's column, as `PageLayout`'s does.
  */
 export function insetColumn(width: HeaderContentFooterWidth) {
-  return COLUMNS[width] && cn(COLUMNS[width], "px-4");
+  return cn(COLUMNS[width], "px-4");
+}
+
+/**
+ * The column the chassis itself holds its body and footer to. At `full` it is none: the chassis
+ * never pads its header either, and the shells built on it at `full` — `DialogLayout`, `Sidebar` —
+ * pad their own parts, so an inset here would double theirs.
+ */
+function chassisColumn(width: HeaderContentFooterWidth) {
+  return COLUMNS[width] && insetColumn(width);
 }
 
 /**
@@ -268,7 +277,7 @@ function Body({
   const scroller = useRef<unknown>(null);
   const [measured, overflows] = useOverflows();
   const reducedMotion = useReducedMotion();
-  const column = insetColumn(width);
+  const column = chassisColumn(width);
   useImperativeHandle<ScrollHandle, ScrollHandle>(scrollRef, () => ({
     scrollToEnd: ({ animated = true } = {}) => {
       if (scroll && scroller.current) {
@@ -428,7 +437,7 @@ export function HeaderContentFooter({
       {hasSlot(footerSlot) ? (
         <View
           testID="header-content-footer-footer"
-          className={cn("min-w-0 shrink-0", insetColumn(footerWidth ?? width), footerClassName)}
+          className={cn("min-w-0 shrink-0", chassisColumn(footerWidth ?? width), footerClassName)}
         >
           {footerSlot}
         </View>

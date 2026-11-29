@@ -663,6 +663,13 @@ to add them.
     stands in for. It was 36px, so the field jumped 4px when the value landed.
   - A disabled `ToggleChip` keeps no hover fill, and on the web its pointer is "not allowed".
   - `ColorPicker`'s tick is `Checkbox`'s `Check` icon, where it was a "✓" character.
+- **`PageLayout width="full"` insets its body and footer as it does its title**
+  ([#542](https://github.com/cubicecho/cubeui/issues/542)). They ran flush to the edges while the
+  title sat 16px in; now a row starts under the title at every width. Take out a
+  `contentClassName="px-4"` written to make up for it. A `full` page in a box that already pads
+  takes the inset off once with `className="-mx-4"`, not `px-0` on each part. `insetColumn("full")`
+  is `px-4` too, where it was nothing; `HeaderContentFooter`'s own body and footer at `full` are
+  still not inset, so `DialogLayout`, `Sidebar` and a chassis of your own draw as they did.
 
 ## Checking the result
 

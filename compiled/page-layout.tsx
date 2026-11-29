@@ -16,7 +16,6 @@
 import type { ReactNode } from "react";
 import { cn, hasSlot, PageLoadingContext, type SlotNode } from "@/lib/utils";
 import {
-  COLUMNS,
   HeaderContentFooter,
   type HeaderContentFooterProps,
   type HeaderContentFooterWidth,
@@ -38,7 +37,7 @@ const HEADER_RULE = "border-b border-foreground/10";
  * a box it did not draw without insetting the fill with it.
  */
 export function titleColumn(width: HeaderContentFooterWidth = "page"): string {
-  return cn(COLUMNS[width], "px-4");
+  return insetColumn(width);
 }
 
 export type PageLayoutProps = {
@@ -92,8 +91,11 @@ export type PageLayoutProps = {
   /** Pinned under the body: paging, totals, a save bar. Absent, no row is drawn. */
   footerSlot?: SlotNode | undefined;
   /**
-   * The column the header and body share. `page` for a list or a board, `prose` for settings, a
-   * detail page or a form, `full` for a pane that is already inside someone else's column.
+   * The column the header, body and footer share. `page` for a list or a board, `prose` for
+   * settings, a detail page or a form, `full` for a pane that is already inside someone else's
+   * column. Every width keeps the title's 16px inset, `full` included, so the body and the footer
+   * start under the title; a page in a box that pads already takes the inset off once, with
+   * `className="-mx-4"`.
    */
   width?: HeaderContentFooterProps["width"];
   /**
@@ -178,7 +180,9 @@ export function PageLayout({
       className={cn("h-full", className)}
       // Room under the header's rule and between the blocks a page stacks; a page that wants
       // its rows flush says so with `py-0` or `gap-0`, merged after.
-      contentClassName={cn("gap-4 py-4", contentClassName)}
+      // At `full` the chassis gives the body no column, so the title's inset is added here; at
+      // `page` and `prose` it comes with the column (#542).
+      contentClassName={cn(width === "full" && insetColumn(width), "gap-4 py-4", contentClassName)}
       // A pinned footer over a scrolling body gets the boundary the header has, and room in it:
       // bare, it read as one more row flush to the bottom edge. The rule runs the full width, as
       // the header's does, and what is in the footer keeps the body's column. The caller's

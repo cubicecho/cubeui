@@ -467,6 +467,109 @@ export const FooterRuleRunsFullWidth: Story = {
   },
 };
 
+/** The inset at `full`: alone in the frame with the body scrolling or not, and in a box that pads. */
+const FULL_CASES = [
+  { name: "scroll", scroll: true, padded: false },
+  { name: "still", scroll: false, padded: false },
+  { name: "padded", scroll: true, padded: true },
+] as const;
+
+/** A row with a fill, so its own box is what the test measures, as a `List`'s row would be. */
+function FullRow({ half, testID }: { half: "native" | "compiled"; testID: string }) {
+  if (half === "native") {
+    return (
+      <View testID={testID} className="bg-foreground/10 py-2">
+        <Text className="text-foreground text-sm">Ada Lovelace</Text>
+      </View>
+    );
+  }
+  return (
+    <div data-testid={testID} className="bg-foreground/10 py-2">
+      <p className="text-foreground text-sm">Ada Lovelace</p>
+    </div>
+  );
+}
+
+/**
+ * At `full` the body and the footer are inset as the title is, so a row starts under the title
+ * and stops 16px short of the edge (#542). They ran flush to the window's edges while the title
+ * sat 16px in. A page in a box that already pads takes the inset off once, with `-mx-4` on
+ * `className`, and then the title, the row and the footer all start at the box's own padding.
+ */
+export const FullWidthKeepsTheTitlesInset: Story = {
+  render: () => (
+    <div>
+      {FULL_CASES.flatMap(({ name: caseName, scroll, padded }) =>
+        (["native", "compiled"] as const).map((half) => {
+          const Page = half === "native" ? NativePageLayout : CompiledPageLayout;
+          const name = `${half} full ${caseName}`;
+          const page = (
+            <Page
+              title="People"
+              width="full"
+              scroll={scroll}
+              className={padded ? "-mx-4" : undefined}
+              contentSlot={<FullRow half={half} testID="full-row" />}
+              footerSlot={<FullRow half={half} testID="full-footer" />}
+            />
+          );
+          return (
+            <Frame key={name} name={name}>
+              {padded ? (
+                <div data-testid="padded-box" className="h-full p-4">
+                  {page}
+                </div>
+              ) : (
+                page
+              )}
+            </Frame>
+          );
+        }),
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const INSET = 16;
+    for (const { name: caseName, padded } of FULL_CASES) {
+      for (const half of ["native", "compiled"]) {
+        const name = `${half} full ${caseName}`;
+        const box = canvasElement.querySelector<HTMLElement>(`[data-frame="${name}"]`);
+        if (box === null) {
+          throw new Error(`the ${name} frame should render`);
+        }
+        const edge = box.getBoundingClientRect();
+        const title = part(box, "page-header-title").getBoundingClientRect();
+        const row = part(box, "full-row").getBoundingClientRect();
+        const footer = part(box, "full-footer").getBoundingClientRect();
+        // Inside the frame's 1px border, and inside the padded box's 16px when the page takes its
+        // own inset off with `-mx-4`: either way the content is 16px in from the frame.
+        const start = edge.left + 1 + INSET;
+        const end = edge.right - 1 - INSET;
+
+        await expect({ name, title: Math.round(title.left) }).toEqual({
+          name,
+          title: Math.round(start),
+        });
+        await expect({ name, row: [Math.round(row.left), Math.round(row.right)] }).toEqual({
+          name,
+          row: [Math.round(start), Math.round(end)],
+        });
+        await expect({ name, footer: [Math.round(footer.left), Math.round(footer.right)] }).toEqual(
+          { name, footer: [Math.round(start), Math.round(end)] },
+        );
+        if (padded) {
+          // Taken off once: the header's rule runs the padded box's full width, as it would alone.
+          const header = part(box, "header-content-footer-header").getBoundingClientRect();
+          await expect({ name, header: Math.round(header.width) }).toEqual({
+            name,
+            header: FRAME,
+          });
+        }
+      }
+    }
+  },
+};
+
 /**
  * A `headerContentSlot` of no elements — `filters.map(…)` over no filters — is no slot: the rule
  * under the title stays, as it does with nothing passed, rather than going with an empty row.

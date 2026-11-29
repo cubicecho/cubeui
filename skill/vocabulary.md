@@ -75,7 +75,8 @@ title). An app's own component that asks the same question uses `hasSlot` from `
 - **`firstWidth`**, **`secondWidth`** — which pane carries the width. One or the other, never both;
   the pane you do not size takes the rest.
 - **`width`** — on a page shell, its column: `page`, `prose` or `full`. A named column rather than
-  a number, so every page in an app is one of three widths instead of eleven.
+  a number, so every page in an app is one of three widths instead of eleven. On `PageLayout`
+  every width keeps the title's 16px inset, `full` included.
 - **`level`** — not a slot: `1 | 2 | 3`, which heading element the title is. The size follows the
   element unless `size` says otherwise.
 - **`size`** — on `PageHeader` and `PageLayout`, how large the title is drawn apart from its
