@@ -27,6 +27,13 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
   no file of its own.
 - **`tokens`** is the stylesheet, landing beside `components.json`: put
   `@import "../cubeui-tokens.css";` in the app's CSS entry (see SKILL.md, "Which half you are in").
+- **A helper lands where an app keeps its own.** The `registry:lib` items land under names an
+  app's own helpers often have already, `lib/format.ts` and `lib/key-value.ts` among them, and
+  `shadcn add` writes each file whole: it asks before replacing one, and under `--overwrite` it
+  does not. Before adding one, move whatever the app's file of that name holds and cubeui's does
+  not to a file of the app's own (`lib/app-format.ts`) and import it from there; then add the
+  item, and delete the app's copies of what it now provides. The files are
+  `lib/bottom-bar.ts`, `lib/color.ts`, `lib/cubeui-theme.ts`, `lib/day.ts`, `lib/error-message.ts`, `lib/form-binding.ts`, `lib/format.ts`, `lib/frame-focus-guard.ts`, `lib/key-value.ts`, `lib/number-draft.ts`, `lib/readable-text-color.ts`, `lib/roving-focus.ts`, `lib/select-options.ts`, `lib/tree.ts`, `lib/utils.ts`.
 - The import line names the value exports: components, hooks, functions and constants. The types
   are exported beside them: each `<Name>Props`, and `SlotNode` from `@/lib/utils`.
 - A name kept for one release under its old spelling is left out of its new item's line. Its old
