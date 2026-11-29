@@ -8,6 +8,7 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 - [Combobox](#combobox)
   - [A list too long to scroll](#a-list-too-long-to-scroll)
   - [A menu that fills when it opens](#a-menu-that-fills-when-it-opens)
+  - [Options the server finds as the reader types](#options-the-server-finds-as-the-reader-types)
   - [Several at once](#several-at-once)
 
 ## Segmented control
@@ -100,6 +101,8 @@ a `FormField`, pass `asGroup`, which does that for you (see [forms/form-field.md
 | `contentClassName` | `string` |  | The dropdown's class. `className` still goes to the trigger, which is the control. |
 | `searchable` | `boolean` |  | A box to type in above the list. It matches the label, the group heading and an option's `keywords`, every typed word in any order. |
 | `searchPlaceholder` | `string` |  | The search box's placeholder. Read only when `searchable`. |
+| `onSearchChange` | `((search: string) => void)` |  | Told what is in the search box on every change, and `""` when the menu closes and empties it. What a menu whose options the server finds for the text typed so far asks with: hold it, settle it with `useDebouncedValue`, and fetch `options` for it. Passing it draws the search menu, since there has to be a box to type in. |
+| `shouldFilter` | `boolean` |  | Whether the menu narrows `options` to what is typed. `false` draws them as given, for a list the server has already matched to the search: matched again here, a row the server found by something its label does not say would be hidden. Read only when the search box is drawn. |
 | `searchLabel` | `string` |  | The search box's accessible name. cmdk points its input at a hidden `<label>` it renders from `Command`'s `label`, and the native half makes it the input's `aria-label`: a placeholder is not a name. |
 | `popoverLabel` | `string` |  | What the search menu is called. On the web it is a `role="dialog"`, and a dialog needs a name. Rendered inside it rather than borrowed from the trigger: a label outside the dialog resolves to nothing the moment the thing it points at is hidden or re-keyed. |
 | `emptyMessage` | `string` |  | What the list says when the search matches nothing and there is nothing to add. |
@@ -157,8 +160,8 @@ only this one does not install theirs, and can have the linter refuse the import
 
 - **On both halves.** Same import, `@/components/combobox`, on both.
 - **Single and not `searchable`, the menu is the plain `Select` listbox**: radix's listbox under
-  the trigger on the web, the `Select` sheet on device. With `searchable`, `onCreateOption` or
-  `multiple` it is a `Popover` over a `Command`. Groups, separators, notes, `open` and
+  the trigger on the web, the `Select` sheet on device. With `searchable`, `onCreateOption`,
+  `onSearchChange` or `multiple` it is a `Popover` over a `Command`. Groups, separators, notes, `open` and
   `onOpenChange` behave the same in both, and the trigger is the same box: `Input`'s 40px, with
   `Select`'s `ChevronDown` at its end (a `multiple` trigger grows with its chips).
 - The trigger is what carries the wiring. The `Select` root renders nothing, so an `id` or an
@@ -259,6 +262,46 @@ const models = useQuery({ queryKey: ["models", endpoint], queryFn: fetchModels, 
   `ComboboxField`.
 - A single `Combobox` has no row for "nothing". In a form, `clearable` on the field adds one and
   writes `null`; outside a form, put the row in `options` and name its value yourself.
+
+### Options the server finds as the reader types
+
+When the server does the matching — a completion, a search over more rows than the client holds
+— `onSearchChange` hands over what is typed and `shouldFilter={false}` draws the answer as given.
+
+```tsx
+const [search, setSearch] = useState("");
+const typed = useDebouncedValue(search, 250);
+const found = useQuery({
+  queryKey: ["users", typed],
+  queryFn: () => searchUsers(typed),
+  placeholderData: keepPreviousData,
+});
+
+<Combobox
+  shouldFilter={false}
+  onSearchChange={setSearch}
+  value={owner}
+  onValueChange={setOwner}
+  emptyMessage="Nobody by that name."
+  options={[
+    ...(found.data ?? []).map((u) => ({ value: u.id, label: u.name })),
+    ...(found.isFetching ? [{ note: "Searching…" }] : []),
+  ]}
+/>
+```
+
+- `onSearchChange` is told on every change, and `""` when the menu closes and empties the box.
+  Passing it draws the search menu, as `onCreateOption` does. Settle it with
+  `useDebouncedValue` before it reaches the query.
+- `shouldFilter={false}` stops the menu matching the rows again. Leave it on and a row the server
+  found by something its label does not say is hidden. Leave it on when the server only narrows
+  a little and the client's match should still apply as the reader types on (task-server's
+  completions).
+- **A note silences `emptyMessage`.** While any `{ note }` is in `options` the menu does not also
+  say "No matches.", so "Searching…" is not contradicted under it; once the answer is empty and
+  the note gone, `emptyMessage` is what it says.
+- A held value the current answer does not list is not drawn on the trigger. Keep the chosen
+  option in `options`, or use `freeText`, which draws a held value as its own text.
 
 ### Several at once
 
