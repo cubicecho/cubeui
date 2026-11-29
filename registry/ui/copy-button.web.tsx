@@ -11,13 +11,22 @@
  * plain http it is `undefined` rather than a function that fails. The fallback is
  * the old hidden-textarea `execCommand("copy")`, which still works there and is
  * what kanban_server's settings page carried for exactly that case.
+ *
+ * A fetched `value` arrives here as a promise, still inside the press. Browsers
+ * allow a clipboard write only while the press's user activation lasts, and Safari
+ * ends it at the first `await`: `writeText(await fetchSpec())` is refused there
+ * with `NotAllowedError`. So the write starts at once, as a `ClipboardItem` whose
+ * `text/plain` is the promise — the form Safari documents for exactly this, and
+ * which Chrome and Firefox take too. Where `ClipboardItem` is missing or refuses a
+ * promise, the text is awaited and written the plain way, which Chrome and Firefox
+ * allow for the few seconds their activation lasts.
  */
 import type { CopyButtonProps } from "@/components/ui/copy-button-base";
 import { CopyButtonView } from "@/components/ui/copy-button-view";
 
 export type { CopyButtonProps };
 
-async function write(text: string) {
+async function writeText(text: string) {
   if (navigator.clipboard) {
     await navigator.clipboard.writeText(text);
     return;
@@ -36,7 +45,33 @@ async function write(text: string) {
   }
 }
 
-/** An icon button that copies `value` to the clipboard and shows a tick for a moment. */
+async function write(text: string | Promise<string>) {
+  if (typeof text === "string") {
+    await writeText(text);
+    return;
+  }
+  if (typeof navigator.clipboard?.write === "function" && typeof ClipboardItem === "function") {
+    const blob = text.then((resolved) => new Blob([resolved], { type: "text/plain" }));
+    // The item may never read it (a constructor that throws), and a rejection nobody reads is
+    // reported as unhandled; the fetch's own error is rethrown below.
+    blob.catch(() => undefined);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      return;
+    } catch {
+      // A fetch that failed is the error to report, not the clipboard's word for it: awaiting
+      // `text` rethrows it. One that succeeded means the browser refused the item itself — an
+      // older one that takes no promise — so the text is written the plain way.
+      await text;
+    }
+  }
+  await writeText(await text);
+}
+
+/**
+ * An icon button that copies `value` — or what a function `value` fetches on the press — to the
+ * clipboard and shows a tick for a moment.
+ */
 export function CopyButton(props: CopyButtonProps) {
   return <CopyButtonView write={write} {...props} />;
 }
