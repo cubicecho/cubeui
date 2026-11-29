@@ -62,7 +62,9 @@ an `absolute` corner over it.
   The toast is yours to raise, from either.
 - The web half writes with `navigator.clipboard`, and falls back to `execCommand("copy")` where
   that does not exist (plain http on a LAN address). The native half is `expo-clipboard`, which
-  the native item installs; a DOM app installs nothing extra.
+  the native item installs; a DOM app installs nothing extra. The item names no version for it,
+  so an app that has it keeps its own. Run `npx expo install --fix` after the add, which moves a
+  newly added one from npm's latest to the version the app's Expo SDK bundles.
 - It is `type="button"` on the web, so it never submits the form it sits in.
 - At an `icon*` size its name is its tooltip, as on `Button`: `label`, then `Copied` while the
   tick shows. A `hint` takes its place, and `tooltip={false}` turns it off.
@@ -193,4 +195,4 @@ A button that saves a file is `DownloadButton`, on both halves. Do not write the
   an export job. On a device it takes `"share"` (the default) or `"files"`.
   `downloadUrl(url, filename)` beside it is the same for a URL.
 - The native item installs `expo-file-system` and `expo-sharing`; a DOM app installs nothing
-  extra.
+  extra. Run `npx expo install --fix` after the add, as for `CopyButton`'s `expo-clipboard`.
