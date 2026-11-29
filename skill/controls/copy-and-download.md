@@ -127,7 +127,8 @@ out again:
 - `label` titles the block and names the copy button "Copy {label}"; `copyLabel` replaces that
   name. The value always wraps: a key is one long word, and all of it should be on screen.
 - A secret shown again later behind a show button is not this: that is `PasswordInput`, or a
-  masked `PropertyRow` value with `copyValue` holding the whole secret.
+  masked `PropertyRow` value with `copyValue` holding the whole secret — or, for a secret the page
+  does not hold, a function that fetches it on the press.
 
 ## Download button
 

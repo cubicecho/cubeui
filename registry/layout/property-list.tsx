@@ -58,6 +58,27 @@ const PLAIN_VALUE = "break-words text-foreground text-sm";
 
 const isText = (node: ReactNode) => typeof node === "string" || typeof node === "number";
 
+/**
+ * A label whose first word is a plain word in title case: a capital, then at least one more
+ * character and no capital among them, up to a space or the end. "Checksum" and "Client ID" match;
+ * "URL", "SHA-256", "API key", "iOS build" and a one-letter word ("A record") do not, since
+ * lower-casing those would change what they say.
+ */
+const TITLE_CASE_WORD = /^\p{Lu}[^\s\p{Lu}]+(?=\s|$)/u;
+
+/**
+ * The default copy name, "Copy checksum" rather than "Copy Checksum": the label is a heading on its
+ * own, but mid-sentence its first word is an ordinary word again (#571). Only a first word that
+ * `TITLE_CASE_WORD` matches is lowered, so an acronym keeps its capitals; a proper noun cannot be
+ * told from an ordinary word, and is what `copyLabel` is for.
+ */
+function copyName(label: string) {
+  const name = TITLE_CASE_WORD.test(label)
+    ? label.replace(/^\p{Lu}/u, (letter) => letter.toLowerCase())
+    : label;
+  return `Copy ${name}`;
+}
+
 /** A string on its own is a crash on device, so a string value gets a `Text` around it. */
 function asText(node: ReactNode, className: string) {
   return isText(node) ? (
@@ -134,15 +155,17 @@ type PropertyRowProps = {
    */
   actionSlot?: SlotNode | undefined;
   /**
-   * A string to put on the clipboard: draws a `CopyButton` at the row's far end, after anything in
-   * `actionSlot`, so the copy buttons down a list line up whatever else a row holds. Usually the
-   * value itself — `value={id} copyValue={id}` — but it may be what the value stands for, such as
-   * the whole key behind a masked one.
+   * The text to put on the clipboard, or a function that fetches it: draws a `CopyButton` at the
+   * row's far end, after anything in `actionSlot`, so the copy buttons down a list line up whatever
+   * else a row holds. Usually the value itself — `value={id} copyValue={id}` — but it may be what
+   * the value stands for: the whole key behind a masked one, or a function that fetches it on the
+   * press, as `CopyButton`'s `value` does.
    */
-  copyValue?: string | undefined;
+  copyValue?: string | (() => Promise<string>) | undefined;
   /**
    * The copy button's name: "Copy client ID". Left out, it is "Copy {label}" when the label is a
-   * string, and "Copy" when it is not. Only with `copyValue`.
+   * string — its first letter lowered, unless the first word is one letter or has another capital
+   * in it ("Copy checksum", "Copy API key") — and "Copy" when it is not. Only with `copyValue`.
    */
   copyLabel?: string | undefined;
   /**
@@ -194,7 +217,7 @@ export function PropertyRow({
     copyValue === undefined ? null : (
       <CopyButton
         value={copyValue}
-        label={copyLabel ?? (typeof label === "string" ? `Copy ${label}` : undefined)}
+        label={copyLabel ?? (typeof label === "string" ? copyName(label) : undefined)}
       />
     );
   const actions =
