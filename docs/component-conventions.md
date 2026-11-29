@@ -141,6 +141,7 @@ field — because data that has not arrived is not data that came back empty or 
 | `view`, `onViewChange` | Which of a control's named views is showing, and being told when its own toggle moves it. On `MarkdownEditor` — `edit`, `split`, `preview`. `open`/`onOpenChange` with more than two answers: a display state the caller may hold, in a URL or a preference, or leave to the control. |
 | `defaultView` | The view a control starts in when it holds its own, as `defaultOpen` is for a thing that opens. |
 | `labelHideBelow` | Under this width, or `always`, a control with an `iconSlot` draws the icon alone and its label is only its name. On `SegmentedGroup`, said once for the row. |
+| `chartSlot` | A small chart of a figure, drawn and named by the caller: a sparkline. On `StatTile`, at the far end of the figure and its hint. Not `trailingSlot`, which holds an icon-sized control. |
 
 **List rows and load states add:**
 
@@ -249,6 +250,10 @@ Notes on why the layering is where it is:
   three parts on a card: what the figure is called, the figure, the line read after it. Its one
   word of its own is `selected`, which `ToggleChip` already took and the vocabulary had not yet
   written down — `pressed` is the ARIA spelling of one platform, and a prop is read on both.
+  `chartSlot` (#571) is the second, and is named for what goes there rather than where: a
+  `trailingSlot` is an icon-sized control at a far end, and a sparkline is neither. The tile ships
+  no chart of its own — one app drew a sparkline, and the other dashboard tiles said in a comment
+  that they had nothing to plot — so the slot places the caller's.
 - **`SidebarItem` takes `status`, not `badgesSlot` and not a node.** `SidebarSection` already said
   `status` for the section's own state, so the row's state is the same word one level down.
   `badgesSlot` is drawn before the title and is a node, and a row's marker sits after its label,

@@ -1,5 +1,6 @@
 /**
- * Swatches plus a hex field, replacing `<input type="color">`.
+ * Swatches plus a hex field, replacing `<input type="color">` — or, as `ColorSwatches`, the
+ * swatches alone, for a colour that has to come from the palette.
  *
  * The DOM colour input has no native counterpart — react-native-web renders it
  * as a plain text box and a `TextInput` cannot open a picker — so an app with
@@ -225,6 +226,75 @@ type ColorPickerProps = {
   "aria-required"?: boolean | "true" | "false" | undefined;
 };
 
+/** The swatch row's own props: what `ColorPicker` and `ColorSwatches` both hand it. */
+type SwatchRowProps = {
+  palette: readonly string[];
+  current: string;
+  emit: (color: string) => void;
+  disabled: boolean;
+  id?: string | undefined;
+  "aria-label"?: string | undefined;
+  "aria-labelledby"?: string | undefined;
+  "aria-describedby"?: string | undefined;
+  "aria-invalid"?: boolean | "true" | "false" | undefined;
+  "aria-required"?: boolean | "true" | "false" | undefined;
+  className?: string | undefined;
+};
+
+/**
+ * The swatches as one radio group, with one tab stop and the arrows between them. The one drawing
+ * of the row: `ColorPicker` puts a hex field under it, and `ColorSwatches` is it alone.
+ */
+function SwatchRow({
+  palette,
+  current,
+  emit,
+  disabled,
+  id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
+  className,
+}: SwatchRowProps) {
+  // The swatch the value is, in the palette's own spelling: `#F80` picks the `#ff8800` swatch.
+  const chosenSwatch = palette.find((color) => sameColor(current, color));
+  const roving = useRovingFocus({ current: chosenSwatch, onMove: emit, disabled });
+  // The group the swatches are radios *of*. A `radio` with no `radiogroup` around it is an
+  // incomplete control to an assistive technology and an axe violation on web, and the role is
+  // the same word on both platforms.
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      nativeID={id}
+      accessibilityLabel={ariaLabel}
+      accessibilityLabelledBy={ariaLabelledBy}
+      // What react-native has no prop for, in the spelling the web reads.
+      {...(Platform.OS === "web"
+        ? {
+            ...(ariaDescribedBy === undefined ? {} : { "aria-describedby": ariaDescribedBy }),
+            ...(ariaInvalid === undefined ? {} : { "aria-invalid": ariaInvalid }),
+            ...(ariaRequired === undefined ? {} : { "aria-required": ariaRequired }),
+            ...(disabled ? { "aria-disabled": true } : {}),
+          }
+        : {})}
+      className={cn("flex-row flex-wrap gap-1", disabled && "opacity-50", className)}
+    >
+      {palette.map((color) => (
+        <Swatch
+          key={color}
+          color={color}
+          selected={sameColor(current, color)}
+          disabled={disabled}
+          roving={roving}
+          onPress={() => emit(color)}
+        />
+      ))}
+    </View>
+  );
+}
+
 /** A row of swatches and a hex field for choosing a colour. */
 export function ColorPicker({
   value,
@@ -252,7 +322,6 @@ export function ColorPicker({
   const inputId = id ?? fallbackId;
   const current = value ?? "";
   const palette = colors ?? swatches ?? COLOR_SWATCHES;
-  const groupLabel = ariaLabel ?? swatchesLabel;
   const emit = (color: string) => {
     onChange?.(color);
     onValueChange?.(color);
@@ -273,10 +342,6 @@ export function ColorPicker({
     }
   }
 
-  // The swatch the value is, in the palette's own spelling: `#F80` picks the `#ff8800` swatch.
-  const chosenSwatch = palette.find((color) => sameColor(current, color));
-  const roving = useRovingFocus({ current: chosenSwatch, onMove: emit, disabled });
-
   const onChangeText = (text: string) => {
     setDraft(text);
     const typed = normalizeHex(text);
@@ -289,37 +354,18 @@ export function ColorPicker({
 
   return (
     <View className={cn("gap-3", className)}>
-      {/*
-        The group the swatches are radios *of*. A `radio` with no `radiogroup` around it is an
-        incomplete control to an assistive technology and an axe violation on web, and the role
-        is the same word on both platforms.
-      */}
-      <View
-        accessibilityRole="radiogroup"
-        accessibilityLabel={groupLabel}
-        accessibilityLabelledBy={ariaLabelledBy}
-        // What react-native has no prop for, in the spelling the web reads.
-        {...(Platform.OS === "web"
-          ? {
-              ...(ariaDescribedBy === undefined ? {} : { "aria-describedby": ariaDescribedBy }),
-              ...(ariaInvalid === undefined ? {} : { "aria-invalid": ariaInvalid }),
-              ...(ariaRequired === undefined ? {} : { "aria-required": ariaRequired }),
-              ...(disabled ? { "aria-disabled": true } : {}),
-            }
-          : {})}
-        className={cn("flex-row flex-wrap gap-1", disabled && "opacity-50", contentClassName)}
-      >
-        {palette.map((color) => (
-          <Swatch
-            key={color}
-            color={color}
-            selected={sameColor(current, color)}
-            disabled={disabled}
-            roving={roving}
-            onPress={() => emit(color)}
-          />
-        ))}
-      </View>
+      <SwatchRow
+        palette={palette}
+        current={current}
+        emit={emit}
+        disabled={disabled}
+        aria-label={ariaLabel ?? swatchesLabel}
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
+        aria-required={ariaRequired}
+        className={contentClassName}
+      />
       <View className="flex-row items-center gap-2">
         <Input
           id={inputId}
@@ -352,5 +398,76 @@ export function ColorPicker({
         ) : null}
       </View>
     </View>
+  );
+}
+
+type ColorSwatchesProps = {
+  /** The colour, as `#rgb`/`#rrggbb`. `null` and `""` are both "no colour": no swatch is chosen. */
+  value?: string | null | undefined;
+  /** Called with the swatch pressed, or the one an arrow key moved to. */
+  onValueChange?: ((color: string) => void) | undefined;
+  /**
+   * The colours to offer. Defaults to `COLOR_SWATCHES`. A `value` that is a colour but is not one
+   * of them is offered after them, so a colour set some other way still shows as chosen.
+   */
+  colors?: readonly string[] | undefined;
+  /** `colors`, under `ColorPicker`'s other name for it. `colors` wins when both are given. */
+  swatches?: readonly string[] | undefined;
+  /** Blocks every swatch. */
+  disabled?: boolean | undefined;
+  /** On the row of swatches, which is the whole control. */
+  className?: string | undefined;
+  /** The row's id, for a field that points at the control by id. */
+  id?: string | undefined;
+  /** The row's name. */
+  "aria-label"?: string | undefined;
+  /** The row's name, by reference: a field's title under `asGroup`. */
+  "aria-labelledby"?: string | undefined;
+  /** Web only: native has no description relation. */
+  "aria-describedby"?: string | undefined;
+  /** Web only. */
+  "aria-invalid"?: boolean | "true" | "false" | undefined;
+  /** Web only. */
+  "aria-required"?: boolean | "true" | "false" | undefined;
+};
+
+/**
+ * The swatch row alone: a colour chosen from a fixed palette, with no hex field under it.
+ *
+ * For a colour that has to be one of the app's own — the chart palette a category is drawn in —
+ * where a typed hex is a colour the charts cannot tell from their neighbours. It is not
+ * `ColorPicker` with the field turned off: without the field there is no box for a `<label>` to
+ * name, so the row is the whole control and a field names it as a group (`asGroup`).
+ *
+ * ```tsx
+ * <ColorSwatches value={color} onValueChange={setColor} colors={CHART_COLORS} aria-label="Colour" />
+ * ```
+ */
+export function ColorSwatches({
+  value,
+  onValueChange,
+  colors,
+  swatches,
+  disabled = false,
+  className,
+  ...aria
+}: ColorSwatchesProps) {
+  const current = value ?? "";
+  const listed = colors ?? swatches ?? COLOR_SWATCHES;
+  // A value set elsewhere — an import, an API that takes any string — is offered beside the
+  // palette rather than dropped: with no hex field to show it, it would be invisible, and the
+  // first swatch pressed would recolour the thing without anyone seeing what it was.
+  const offPalette =
+    isHexColor(current) && listed.some((color) => sameColor(current, color)) === false;
+  const palette = offPalette ? [...listed, current] : listed;
+  return (
+    <SwatchRow
+      {...aria}
+      palette={palette}
+      current={current}
+      emit={(color) => onValueChange?.(color)}
+      disabled={disabled}
+      className={className}
+    />
   );
 }

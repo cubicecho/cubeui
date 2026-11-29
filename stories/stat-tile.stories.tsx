@@ -26,6 +26,7 @@ type Tile = (props: {
   value: ReactNode;
   hint?: ReactNode;
   iconSlot?: ReactElement;
+  chartSlot?: ReactElement;
   loading?: boolean;
   press?: (() => void) | undefined;
   selected?: boolean;
@@ -222,5 +223,80 @@ export const Filter: Story = {
       const box = needsYou.getBoundingClientRect();
       await expect(ink.left - box.left).toBeLessThan(box.right - ink.right);
     }
+  },
+};
+
+/** A stand-in for the caller's sparkline: the tile places it and knows nothing else about it. */
+function Spark({ label }: { label: string }) {
+  return (
+    <svg role="img" aria-label={label} width={96} height={28} className="block text-info">
+      <path d="M0,24L24,18L48,20L72,8L96,4" fill="none" stroke="currentColor" strokeWidth={2} />
+    </svg>
+  );
+}
+
+function Charts({ Tile }: { Tile: Tile }) {
+  return (
+    <div className="grid grid-cols-1 gap-4">
+      <Tile
+        label="Recall p95"
+        value="42 ms"
+        hint="1,204 recalls"
+        chartSlot={<Spark label="p95 per minute" />}
+      />
+      <Tile label="Errors" value="" loading chartSlot={<Spark label="errors per minute" />} />
+    </div>
+  );
+}
+
+/**
+ * `chartSlot` (#571): a caller's sparkline at the far end of the figure and its hint, with its
+ * bottom on the hint's — the layout mcp-zeromem's health page kept its own `Stat` for. The tile
+ * draws no chart of its own, and none while the figure is loading.
+ */
+export const WithChart: Story = {
+  render: () => (
+    <SideBySide native={<Charts Tile={NativeTile} />} compiled={<Charts Tile={CompiledTile} />} />
+  ),
+  play: async ({ canvasElement }) => {
+    const halves = Array.from(canvasElement.querySelectorAll("section"));
+    await expect(halves).toHaveLength(2);
+
+    // The tile's padding: how far its content stands in from its edge.
+    const PAD = 17;
+    const heights: number[] = [];
+    for (const half of halves) {
+      const scope = within(half as HTMLElement);
+
+      // The caller's chart, under the caller's name.
+      const chart = scope.getByRole("img", { name: "p95 per minute" }).getBoundingClientRect();
+      const figure = scope.getByText("42 ms").getBoundingClientRect();
+      const hint = scope.getByText("1,204 recalls").getBoundingClientRect();
+      const tile = scope.getByText("Recall p95").closest(TILE)?.getBoundingClientRect();
+      if (!tile) {
+        throw new Error("the Recall tile should be drawn");
+      }
+
+      // Beside the reading, not under it: past the figure's end, at the tile's far end.
+      await expect(chart.top).toBeLessThan(hint.bottom);
+      await expect(chart.left).toBeGreaterThan(tile.left + tile.width / 2);
+      await expect(tile.right - chart.right).toBeLessThanOrEqual(PAD);
+      // Level with the bottom of the hint, the last line of the reading.
+      await expect(Math.abs(chart.bottom - hint.bottom)).toBeLessThanOrEqual(1);
+      // The figure and the hint still stack at the start.
+      await expect(hint.top).toBeGreaterThanOrEqual(figure.bottom - 1);
+      await expect(figure.left - tile.left).toBeLessThanOrEqual(PAD);
+
+      // Loading, the chart waits with the figure: it is drawn from the same data.
+      await expect(scope.queryByRole("img", { name: "errors per minute" })).toBeNull();
+
+      heights.push(tile.height);
+    }
+
+    const [native, compiled] = heights;
+    if (native === undefined || compiled === undefined) {
+      throw new Error("both halves should draw the Recall tile");
+    }
+    await expect(Math.abs(native - compiled)).toBeLessThanOrEqual(1);
   },
 };
