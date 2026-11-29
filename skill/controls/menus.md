@@ -240,13 +240,17 @@ useHotkey("mod+k", () => setPaletteOpen((open) => !open), { whileTyping: true, w
   platform's key alone**, because Ctrl in a Mac text field edits the line (Ctrl K deletes to its
   end). So do not bind `ctrl+k` beside `mod+k`: Ctrl K is both. A chord naming `ctrl` and `mod`
   together is ⌃⌘ on a Mac and Ctrl elsewhere.
-- **A letter or a digit also matches by where it sits**, so `mod+k` fires on a layout whose K
-  types another letter. **Punctuation matches by its character, then by where it sits on a US
-  keyboard** (`KeyboardEvent.code`) when the key typed something no chord is written as — a
-  Cyrillic letter, an accent, a dead key — so `mod+/` fires on a Russian or Spanish keyboard's
-  `/` key. A key that types another ASCII character keeps it: a German keyboard's `-`, where a US
-  `/` sits, is `mod+-` (zoom out), not `mod+/`. A shifted character such as `?` matches only by
-  character.
+- **A key matches by the character it types**, in either case, so on Dvorak `mod+k` is the key
+  that types K, and on AZERTY the key where a US Q sits types `a` and is `mod+a`, not `mod+q`.
+  **A letter or punctuation falls back to where it sits on a US keyboard** (`KeyboardEvent.code`)
+  only when the key typed something no chord is written as — a Cyrillic or Greek letter, an
+  accent, a dead key, what Option makes of it on a Mac — so `mod+k` fires on a Russian keyboard's
+  К, Option-K is `alt+k`, and `mod+/` fires on a Russian or Spanish keyboard's `/` key. A key that
+  types another ASCII character keeps it: a German keyboard's `-`, where a US `/` sits, is
+  `mod+-` (zoom out), not `mod+/`. A shifted character such as `?` matches only by character.
+- **A digit is the key on the digit row**, whatever it types there: AZERTY's `&é"'(` and a US
+  Shift's `!@#` are `1` to `5`, as the browser's own Ctrl 1 to Ctrl 9 for tabs are. A key that
+  types a digit is that digit, the number pad's included.
 - **Modifiers match exactly.** `mod+e` and `mod+shift+e` are two shortcuts. Shift is not checked
   for a character Shift is how you type, so `?` is just `?`.
 - **It stays quiet** while focus is in a field (`isTyping`: a text input, a text area, a select,

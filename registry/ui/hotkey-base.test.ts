@@ -59,12 +59,64 @@ describe("matchesChord", () => {
     expect(matchesChord(press("/", { ctrlKey: true }), "mod+/", false)).toBe(true);
   });
 
-  it("matches a letter or a digit by where it sits when the layout types another", () => {
-    // Option-K on a Mac types ˚, and a Cyrillic layout's K types л.
-    expect(matchesChord(press("˚", { altKey: true, code: "KeyK" }), "alt+k", true)).toBe(true);
-    expect(matchesChord(press("л", { ctrlKey: true, code: "KeyK" }), "mod+k", false)).toBe(true);
-    expect(matchesChord(press("&", { ctrlKey: true, code: "Digit1" }), "mod+1", false)).toBe(true);
+  it("matches a letter by the character it typed, not where it sits", () => {
+    // AZERTY types a where a US Q sits, and q where a US A does.
+    const azertyA = press("a", { ctrlKey: true, code: "KeyQ" });
+    expect(matchesChord(azertyA, "mod+a", false)).toBe(true);
+    expect(matchesChord(azertyA, "mod+q", false)).toBe(false);
+    expect(matchesChord(press("z", { ctrlKey: true, code: "KeyW" }), "mod+w", false)).toBe(false);
+    // Dvorak types k where a US V sits, and . where a US E does.
+    const dvorakK = press("k", { metaKey: true, code: "KeyV" });
+    expect(matchesChord(dvorakK, "mod+k", true)).toBe(true);
+    expect(matchesChord(dvorakK, "mod+v", true)).toBe(false);
+    expect(matchesChord(press(".", { metaKey: true, code: "KeyE" }), "mod+e", true)).toBe(false);
     expect(matchesChord(press("j", { ctrlKey: true, code: "KeyJ" }), "mod+k", false)).toBe(false);
+  });
+
+  it("matches a shifted letter in either case", () => {
+    const shifted = press("K", { metaKey: true, shiftKey: true, code: "KeyV" });
+    expect(matchesChord(shifted, "mod+shift+k", true)).toBe(true);
+    expect(matchesChord(shifted, "mod+shift+K", true)).toBe(true);
+    expect(matchesChord(shifted, "mod+shift+v", true)).toBe(false);
+    expect(matchesChord(press("Q", { shiftKey: true, code: "KeyA" }), "shift+q", false)).toBe(true);
+  });
+
+  it("matches a letter by where it sits when the layout typed no ASCII character", () => {
+    // A Russian keyboard's K types л, and Shift makes it Л; a Greek one's types κ.
+    expect(matchesChord(press("л", { ctrlKey: true, code: "KeyK" }), "mod+k", false)).toBe(true);
+    const shifted = press("Л", { ctrlKey: true, shiftKey: true, code: "KeyK" });
+    expect(matchesChord(shifted, "mod+shift+k", false)).toBe(true);
+    expect(matchesChord(press("κ", { metaKey: true, code: "KeyK" }), "mod+k", true)).toBe(true);
+    expect(matchesChord(press("л", { ctrlKey: true, code: "KeyK" }), "mod+l", false)).toBe(false);
+    // A Ctrl that types a control character instead of the letter.
+    expect(matchesChord(press("\x0b", { ctrlKey: true, code: "KeyK" }), "mod+k", false)).toBe(true);
+  });
+
+  it("matches a Mac's Option letter by where it sits", () => {
+    // Option-K types ˚, Option-E is a dead key, and Option-Shift-K types .
+    expect(matchesChord(press("˚", { altKey: true, code: "KeyK" }), "alt+k", true)).toBe(true);
+    expect(matchesChord(press("Dead", { altKey: true, code: "KeyE" }), "alt+e", true)).toBe(true);
+    const optionShift = press("\uf8ff", { altKey: true, shiftKey: true, code: "KeyK" });
+    expect(matchesChord(optionShift, "alt+shift+k", true)).toBe(true);
+    const commandOption = press("˚", { altKey: true, metaKey: true, code: "KeyK" });
+    expect(matchesChord(commandOption, "mod+alt+k", true)).toBe(true);
+    expect(matchesChord(commandOption, "mod+k", true)).toBe(false);
+  });
+
+  it("matches a digit-row key as its digit unless it typed another digit", () => {
+    // AZERTY types & on the first key of the row, and 1 under Shift; US types ! under Shift.
+    expect(matchesChord(press("&", { ctrlKey: true, code: "Digit1" }), "mod+1", false)).toBe(true);
+    expect(matchesChord(press("é", { ctrlKey: true, code: "Digit2" }), "mod+2", false)).toBe(true);
+    const azertyOne = press("1", { ctrlKey: true, shiftKey: true, code: "Digit1" });
+    expect(matchesChord(azertyOne, "mod+1", false)).toBe(true);
+    expect(
+      matchesChord(press("!", { ctrlKey: true, shiftKey: true, code: "Digit1" }), "mod+1", false),
+    ).toBe(true);
+    expect(matchesChord(press("&", { ctrlKey: true, code: "Digit1" }), "mod+2", false)).toBe(false);
+    // A key that typed a digit is that digit, wherever it sits; the number pad's included.
+    expect(matchesChord(press("7", { ctrlKey: true, code: "Digit1" }), "mod+1", false)).toBe(false);
+    expect(matchesChord(press("7", { ctrlKey: true, code: "Digit1" }), "mod+7", false)).toBe(true);
+    expect(matchesChord(press("3", { ctrlKey: true, code: "Numpad3" }), "mod+3", false)).toBe(true);
   });
 
   it("matches punctuation by position when the layout types a character no chord is", () => {

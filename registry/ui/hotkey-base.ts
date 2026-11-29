@@ -34,7 +34,7 @@ type ParsedChord = {
 
 /** User agents and platforms of Apple keyboards, whose command key is ⌘. */
 const APPLE = /Mac|iPhone|iPad|iPod/;
-/** A key that is one letter, which a layout or Alt can turn into another character. */
+/** A key that is one Latin letter, which a layout or Alt can turn into another character. */
 const LETTER = /^[a-z]$/i;
 /** A key that is one digit. */
 const DIGIT = /^[0-9]$/;
@@ -130,26 +130,46 @@ function isCommandHeld(press: KeyPress, wanted: ParsedChord, apple: boolean, str
   return press.metaKey !== press.ctrlKey;
 }
 
+/** Where a chord's key sits, as `KeyboardEvent.code` names it on a US keyboard, if it has one. */
+function codeOf(key: string): string | undefined {
+  if (LETTER.test(key)) {
+    return `Key${key.toUpperCase()}`;
+  }
+  if (DIGIT.test(key)) {
+    return `Digit${key}`;
+  }
+  return PUNCTUATION_CODES[key];
+}
+
 /**
- * Whether the key pressed is the chord's key. By the character it typed first; then, for a key
- * a layout or Alt turns into something else, by where it sits. A letter or a digit always matches
- * by position, so `mod+k` fires on a layout whose K types another letter. A punctuation key
- * matches by position only when it typed something no chord here is written as — a letter of
- * another alphabet, an accent, a dead key — so `mod+/` fires on a Russian or Spanish keyboard's
- * `/` key, while a German keyboard's `-`, which sits where a US `/` does, stays `-`.
+ * Whether the key pressed is the chord's key: by the character it typed, in either case, and by
+ * where it sits on a US keyboard only when that character cannot be the chord's.
+ *
+ * A letter or a punctuation key matches by position only when it typed something no chord is
+ * written as — a letter of another alphabet, an accent, a dead key, or what Option makes of it on a
+ * Mac — so `mod+k` fires on a Russian keyboard's К and Option-K is `alt+k`. A key that typed another
+ * ASCII character is that character: on AZERTY the key where a US Q sits types `a`, and is
+ * `mod+a`, not `mod+q`; on Dvorak the key that types `k` is `mod+k`, wherever it is. A German
+ * keyboard's `-`, which sits where a US `/` does, stays `-`.
+ *
+ * A digit is the exception: a key on the digit row is its digit whenever it typed something other
+ * than a digit. AZERTY types `&é"'(` there and its digits under Shift, Shift types `!@#` on a US
+ * keyboard, and `mod+1` is still the first key of the row — as a browser's own Ctrl 1 to Ctrl 9
+ * for tabs is. A key that typed a digit is only that digit, so a layout that puts its digits in
+ * another order is matched by what it types.
  */
 function isKeyPressed(press: KeyPress, key: string): boolean {
   if (press.key.toLowerCase() === key.toLowerCase()) {
     return true;
   }
-  if (LETTER.test(key)) {
-    return press.code === `Key${key.toUpperCase()}`;
+  const code = codeOf(key);
+  if (code === undefined || press.code !== code) {
+    return false;
   }
   if (DIGIT.test(key)) {
-    return press.code === `Digit${key}`;
+    return DIGIT.test(press.key) === false;
   }
-  const code = PUNCTUATION_CODES[key];
-  return code !== undefined && press.code === code && ASCII_CHARACTER.test(press.key) === false;
+  return ASCII_CHARACTER.test(press.key) === false;
 }
 
 /**
@@ -163,8 +183,9 @@ function isKeyPressed(press: KeyPress, key: string): boolean {
  * focus is in a field: Ctrl in a Mac text field is a line-editing key (Ctrl K deletes to the end
  * of the line).
  *
- * A letter or a digit also matches by where it sits on the keyboard, and a punctuation key does
- * when the layout types a character no chord is written as there — see `isKeyPressed`.
+ * A letter or a punctuation key matches by its character, and by where it sits on a US keyboard
+ * only when the layout typed a character no chord is written as; a digit-row key is its digit
+ * unless it typed another digit — see `isKeyPressed`.
  *
  * @param apple - Whether `mod` is labelled ⌘, and is ⌘ under `strict`. The browser's keyboard
  *   when left out.
