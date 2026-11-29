@@ -50,6 +50,50 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 - `id` goes to the hex field and the `aria-*` props to the swatch row, so a field's function-form
   `controlSlot` can spread onto it.
 
+### Swatches alone
+
+When the colour has to be one of the app's own — a category drawn in the chart palette, where a
+typed hex could land on two colours nobody can tell apart — use `ColorSwatches`, from the same
+`@cubeui/color-picker`: the swatch row with no hex field, on both halves.
+
+```tsx
+<FormField
+  label="Colour"
+  asGroup
+  controlSlot={(wired) => (
+    <ColorSwatches {...wired} value={color} onValueChange={setColor} colors={CHART_COLORS} />
+  )}
+/>
+```
+
+<!-- props:ColorSwatches -->
+`ColorSwatches`'s props, from the TSDoc in `registry/ui/color-picker.tsx`:
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `value` | `string \| null` |  | The colour, as `#rgb`/`#rrggbb`. `null` and `""` are both "no colour": no swatch is chosen. |
+| `onValueChange` | `((color: string) => void)` |  | Called with the swatch pressed, or the one an arrow key moved to. |
+| `colors` | `readonly string[]` |  | The colours to offer. Defaults to `COLOR_SWATCHES`. A `value` that is a colour but is not one of them is offered after them, so a colour set some other way still shows as chosen. |
+| `swatches` | `readonly string[]` |  | `colors`, under `ColorPicker`'s other name for it. `colors` wins when both are given. |
+| `disabled` | `boolean` | `false` | Blocks every swatch. |
+| `className` | `string` |  | On the row of swatches, which is the whole control. |
+| `id` | `string` |  | The row's id, for a field that points at the control by id. |
+| `aria-label` | `string` |  | The row's name. |
+| `aria-labelledby` | `string` |  | The row's name, by reference: a field's title under `asGroup`. |
+| `aria-describedby` | `string` |  | Web only: native has no description relation. |
+| `aria-invalid` | `boolean \| "true" \| "false"` |  | Web only. |
+| `aria-required` | `boolean \| "true" \| "false"` |  | Web only. |
+<!-- /props -->
+
+- It is not a `ColorPicker` prop. Without the hex box there is nothing for a `<label>` to name, so
+  the row is the whole control: give it `aria-label`, or put it in a `FormField` with `asGroup`,
+  as above.
+- The keyboard is the picker's: one tab stop, and the arrows, Home and End move and choose.
+- A `value` that is a colour but not one of `colors` is offered after them, chosen, rather than
+  dropped — a colour set some other way still shows, and is not lost until another is pressed.
+- No Clear button and no `onChange` alias. For "no colour" as a choice, or a colour off the
+  palette, use `ColorPicker`.
+
 Showing a colour the user picked is three small items, all on both halves:
 
 ```tsx

@@ -209,6 +209,7 @@ import { formatCount, formatDuration } from "@/lib/format";
 | `value` (required) | `ReactNode` |  | The figure: a string or a number, drawn large in tabular numerals so a row of tiles lines up as it ticks. A node works too — a `ColorDot` beside a category's name — and is placed as is. |
 | `hint` | `ReactNode` |  | One muted line under the figure: what it is out of, or where it comes from — "over 7 days", "schema v4". Read after the value, as part of the tile. |
 | `iconSlot` | `SlotNode` |  | Before the label. A bare `<Clock />`; the tile sizes it and mutes it. |
+| `chartSlot` | `SlotNode` |  | A small chart of the figure over time — a sparkline of the last hour — at the far end of the figure and its hint, level with their bottom. The caller draws it and names it (an `<svg role="img" aria-label="p95 per minute">`); the tile only places it. Not drawn while `loading`, since it is drawn from the same data the figure is waiting for. |
 | `loading` | `boolean` | `false` | Whether the figure is still being fetched. On, a bar stands in for the value and the label stays — the tile is as tall as it will be, so a row of them does not jump when the data lands. |
 | `onPress` | `(() => void)` |  | Makes the whole tile a button: a filter to toggle, a page to open. The tile's text is its accessible name, so a count and its label are read together. |
 | `selected` | `boolean` |  | With `onPress`, the tile is a toggle and this is whether it is on — the filter tile over a list. Left out, the tile is a plain button. Without `onPress` it is ignored. |
@@ -234,6 +235,20 @@ import { formatCount, formatDuration } from "@/lib/format";
   status colour on the chosen tint is under 3:1. So the colour is never the only thing that says a
   count matters: give that tile an `iconSlot` (`<TriangleAlert />`) or a `hint` that says it too.
   There is no `tone` or `size` prop.
+- `chartSlot` takes a small chart of the figure — a sparkline of the last hour — and puts it at
+  the far end of the figure and its hint, its bottom level with theirs. Draw it and name it
+  yourself (`<svg role="img" aria-label="p95 per minute">`); cubeui ships no sparkline. It is not
+  drawn while `loading`. Drop the `CardLayout` with `items-end justify-between` that held a figure
+  and a chart side by side:
+
+  ```tsx
+  <StatTile
+    label="Recall p95"
+    value={ms(p95)}
+    hint={`${formatCount(recalls)} recalls`}
+    chartSlot={<Sparkline values={series.map((m) => m.p95_ms)} label="p95 per minute" />}
+  />
+  ```
 - It lays out one tile, not the row: the grid is the caller's, since the column count is the
   page's decision. A label-over-number pair with no card around it is a `PropertyList` with
   `layout="stacked"`, not this.

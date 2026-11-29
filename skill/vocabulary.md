@@ -138,6 +138,9 @@ title). An app's own component that asks the same question uses `hasSlot` from `
 - **`labelHideBelow`** — under this width (`sm` / `md` / `lg` / `xl`), or `always`, a control with
   an `iconSlot` draws the icon alone. Its label is still its name. On `SegmentedGroup`, for every pill
   in the row.
+- **`chartSlot`** — a small chart of a figure, which you draw and name (`<svg role="img"
+  aria-label="p95 per minute">`): a sparkline. On `StatTile`, at the far end of the figure and its
+  hint, level with their bottom. The tile draws no chart of its own.
 
 **List rows and load states add:**
 

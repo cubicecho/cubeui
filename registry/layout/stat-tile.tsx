@@ -1,6 +1,7 @@
 /**
  * One number on a card: a label, the figure under it, and a line under that. The parts are
- * `PropertyRow`'s words: `label`, `value`, `hint`, with `iconSlot` before the label.
+ * `PropertyRow`'s words: `label`, `value`, `hint`, with `iconSlot` before the label and
+ * `chartSlot` — a caller's sparkline — beside the figure.
  *
  * Given `onPress` the card is a button, and with `selected` beside it a toggle carrying
  * `aria-pressed`: a filter tile. `selected` without `onPress` is ignored, because `aria-pressed`
@@ -28,6 +29,13 @@ type StatTileProps = {
   hint?: ReactNode | undefined;
   /** Before the label. A bare `<Clock />`; the tile sizes it and mutes it. */
   iconSlot?: SlotNode | undefined;
+  /**
+   * A small chart of the figure over time — a sparkline of the last hour — at the far end of the
+   * figure and its hint, level with their bottom. The caller draws it and names it (an `<svg
+   * role="img" aria-label="p95 per minute">`); the tile only places it. Not drawn while `loading`,
+   * since it is drawn from the same data the figure is waiting for.
+   */
+  chartSlot?: SlotNode | undefined;
   /**
    * Whether the figure is still being fetched. On, a bar stands in for the value and the label
    * stays — the tile is as tall as it will be, so a row of them does not jump when the data lands.
@@ -74,6 +82,7 @@ export function StatTile({
   value,
   hint,
   iconSlot,
+  chartSlot,
   loading = false,
   onPress,
   selected,
@@ -121,6 +130,27 @@ export function StatTile({
       </View>
     );
 
+  // The figure, or the bar standing in for it, and the line under it.
+  const reading = (
+    <>
+      {loading ? (
+        // One line of the figure. The tile's name for it goes on a box round the bar: a `testID`
+        // on `Skeleton` would replace the primitive's own.
+        <View testID="stat-tile-skeleton" aria-hidden>
+          <Skeleton className="h-8 w-20" />
+        </View>
+      ) : (
+        figure
+      )}
+      {hint ? (
+        <Text testID="stat-tile-hint" className={cn("text-xs", ink)}>
+          {hint}
+        </Text>
+      ) : null}
+    </>
+  );
+  const chart = loading === false && hasSlot(chartSlot);
+
   const body = (
     <>
       <View testID="stat-tile-label-row" className="min-w-0 flex-row items-center gap-2">
@@ -140,20 +170,18 @@ export function StatTile({
           {label}
         </Text>
       </View>
-      {loading ? (
-        // One line of the figure. The tile's name for it goes on a box round the bar: a `testID`
-        // on `Skeleton` would replace the primitive's own.
-        <View testID="stat-tile-skeleton" aria-hidden>
-          <Skeleton className="h-8 w-20" />
+      {chart ? (
+        // The figure and its hint keep their own column, so the chart sits beside both and its
+        // bottom lines up with the hint's — the shape mcp-zeromem's health tiles drew by hand.
+        <View className="min-w-0 flex-row items-end gap-4">
+          <View className="min-w-0 flex-1 gap-1">{reading}</View>
+          <View testID="stat-tile-chart" className={cn(SLOT, "shrink-0")}>
+            {chartSlot}
+          </View>
         </View>
       ) : (
-        figure
+        reading
       )}
-      {hint ? (
-        <Text testID="stat-tile-hint" className={cn("text-xs", ink)}>
-          {hint}
-        </Text>
-      ) : null}
     </>
   );
 

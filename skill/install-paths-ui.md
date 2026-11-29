@@ -27,7 +27,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `code` | both | `components/ui/code.tsx` | `import { Code, CodeBlockTitleContext, CodeBlock } from "@/components/ui/code"` |
 | `color-bar` | both | `components/ui/color-bar.tsx` | `import { ColorBar } from "@/components/ui/color-bar"` |
 | `color-dot` | both | `components/ui/color-dot.tsx` | `import { ColorDot } from "@/components/ui/color-dot"` |
-| `color-picker` | both | `components/ui/color-picker.tsx` | `import { COLOR_SWATCHES, normalizeHex, isHexColor, ColorPicker } from "@/components/ui/color-picker"` |
+| `color-picker` | both | `components/ui/color-picker.tsx` | `import { COLOR_SWATCHES, normalizeHex, isHexColor, ColorPicker, ColorSwatches } from "@/components/ui/color-picker"` |
 | `color-picker-field` | both | `components/ui/color-picker-field.tsx` | `import { ColorField } from "@/components/ui/color-picker-field"` |
 | `combobox-field` | both | `components/ui/combobox-field.tsx` | `import { ComboboxField } from "@/components/ui/combobox-field"` |
 | `command` | web | `components/ui/command.tsx`; also `command-base.ts` | `import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, … 3 more } from "@/components/ui/command"` |

@@ -1,8 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { ColorPicker as CompiledColorPicker } from "../compiled/color-picker";
-import { ColorPicker as NativeColorPicker } from "../registry/ui/color-picker";
+import {
+  ColorPicker as CompiledColorPicker,
+  ColorSwatches as CompiledColorSwatches,
+} from "../compiled/color-picker";
+import {
+  ColorPicker as NativeColorPicker,
+  ColorSwatches as NativeColorSwatches,
+} from "../registry/ui/color-picker";
 import { SideBySide } from "./side-by-side";
 
 /**
@@ -104,6 +110,70 @@ export const TheTickIsTheCheckIcon: Story = {
         await expect(
           within(canvas.getByTestId(half)).getByRole("textbox", { name: `${half} hex` }),
         ).toBeInTheDocument();
+      });
+    }
+  },
+};
+
+function SwatchesHarness({ half, initial }: { half: "native" | "compiled"; initial: string }) {
+  const [value, setValue] = useState(initial);
+  const Swatches = half === "native" ? NativeColorSwatches : CompiledColorSwatches;
+  return (
+    <div data-testid={half} className="flex flex-col gap-2">
+      <Swatches
+        aria-label={`${half} category colour`}
+        colors={SWATCHES}
+        value={value}
+        onValueChange={setValue}
+      />
+      <output data-testid={`${half}-value`}>{value || "No colour"}</output>
+    </div>
+  );
+}
+
+/**
+ * `ColorSwatches` (#571): the swatch row with no hex field, for a colour that has to come from the
+ * app's palette — eunomia's category colours, drawn from the chart palette. The row keeps the
+ * picker's keyboard, and a colour set some other way is offered after the palette rather than
+ * dropped, since there is no hex box left to show it.
+ */
+export const PaletteOnly: Story = {
+  render: () => (
+    <SideBySide
+      native={<SwatchesHarness half="native" initial="#123456" />}
+      compiled={<SwatchesHarness half="compiled" initial="#123456" />}
+    />
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    for (const half of ["native", "compiled"] as const) {
+      await step(half, async () => {
+        const scope = within(canvas.getByTestId(half));
+        const row = within(scope.getByRole("radiogroup", { name: `${half} category colour` }));
+        const value = canvas.getByTestId(`${half}-value`);
+
+        // No hex field: the row is the whole control.
+        await expect(scope.queryByRole("textbox")).toBeNull();
+
+        // The colour from elsewhere is offered after the palette, and is the one chosen.
+        const radios = row.getAllByRole("radio");
+        await expect(radios).toHaveLength(SWATCHES.length + 1);
+        await expect(radios.at(-1)).toHaveAccessibleName("#123456");
+        await expect(radios.at(-1)).toHaveAttribute("aria-checked", "true");
+        await waitFor(() => expect(radios.at(-1)?.tabIndex).toBe(0));
+
+        // Once a palette colour is chosen, the one from elsewhere is no longer offered: it was
+        // there to show the value, and the value is on the palette now.
+        await userEvent.click(row.getByRole("radio", { name: "#ec4899" }));
+        await waitFor(() => expect(value).toHaveTextContent("#ec4899"));
+        await expect(row.getAllByRole("radio")).toHaveLength(SWATCHES.length);
+
+        // The keyboard is the picker's: one stop, arrows move and choose.
+        row.getByRole("radio", { name: "#ec4899" }).focus();
+        await userEvent.keyboard("{ArrowRight}");
+        await waitFor(() => expect(value).toHaveTextContent("#f59e0b"));
+        await expect(row.getByRole("radio", { name: "#f59e0b" })).toHaveFocus();
+        await expect(row.getByRole("radio", { name: "#ec4899" }).tabIndex).toBe(-1);
       });
     }
   },

@@ -10,7 +10,8 @@
 
 /**
  * One number on a card: a label, the figure under it, and a line under that. The parts are
- * `PropertyRow`'s words: `label`, `value`, `hint`, with `iconSlot` before the label.
+ * `PropertyRow`'s words: `label`, `value`, `hint`, with `iconSlot` before the label and
+ * `chartSlot` — a caller's sparkline — beside the figure.
  *
  * Given `onPress` the card is a button, and with `selected` beside it a toggle carrying
  * `aria-pressed`: a filter tile. `selected` without `onPress` is ignored, because `aria-pressed`
@@ -37,6 +38,13 @@ type StatTileProps = {
   hint?: ReactNode | undefined;
   /** Before the label. A bare `<Clock />`; the tile sizes it and mutes it. */
   iconSlot?: SlotNode | undefined;
+  /**
+   * A small chart of the figure over time — a sparkline of the last hour — at the far end of the
+   * figure and its hint, level with their bottom. The caller draws it and names it (an `<svg
+   * role="img" aria-label="p95 per minute">`); the tile only places it. Not drawn while `loading`,
+   * since it is drawn from the same data the figure is waiting for.
+   */
+  chartSlot?: SlotNode | undefined;
   /**
    * Whether the figure is still being fetched. On, a bar stands in for the value and the label
    * stays — the tile is as tall as it will be, so a row of them does not jump when the data lands.
@@ -80,6 +88,7 @@ export function StatTile({
   value,
   hint,
   iconSlot,
+  chartSlot,
   loading = false,
   onClick: onPress,
   selected,
@@ -127,6 +136,27 @@ export function StatTile({
       </div>
     );
 
+  // The figure, or the bar standing in for it, and the line under it.
+  const reading = (
+    <>
+      {loading ? (
+        // One line of the figure. The tile's name for it goes on a box round the bar: a `testID`
+        // on `Skeleton` would replace the primitive's own.
+        <div data-slot="stat-tile-skeleton" aria-hidden className="cube-rn-view">
+          <Skeleton className="h-8 w-20" />
+        </div>
+      ) : (
+        figure
+      )}
+      {hint ? (
+        <span data-slot="stat-tile-hint" className={cn("cube-rn-text", "text-xs", ink)}>
+          {hint}
+        </span>
+      ) : null}
+    </>
+  );
+  const chart = loading === false && hasSlot(chartSlot);
+
   const body = (
     <>
       <div
@@ -149,20 +179,18 @@ export function StatTile({
           {label}
         </span>
       </div>
-      {loading ? (
-        // One line of the figure. The tile's name for it goes on a box round the bar: a `testID`
-        // on `Skeleton` would replace the primitive's own.
-        <div data-slot="stat-tile-skeleton" aria-hidden className="cube-rn-view">
-          <Skeleton className="h-8 w-20" />
+      {chart ? (
+        // The figure and its hint keep their own column, so the chart sits beside both and its
+        // bottom lines up with the hint's — the shape mcp-zeromem's health tiles drew by hand.
+        <div className="cube-rn-view min-w-0 flex-row items-end gap-4">
+          <div className="cube-rn-view min-w-0 flex-1 gap-1">{reading}</div>
+          <div data-slot="stat-tile-chart" className={cn("cube-rn-view", SLOT, "shrink-0")}>
+            {chartSlot}
+          </div>
         </div>
       ) : (
-        figure
+        reading
       )}
-      {hint ? (
-        <span data-slot="stat-tile-hint" className={cn("cube-rn-text", "text-xs", ink)}>
-          {hint}
-        </span>
-      ) : null}
     </>
   );
 
