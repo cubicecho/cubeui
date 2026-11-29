@@ -564,6 +564,13 @@ each one is a failure that otherwise ships silently. The first six:
    came out; the check is what stops it coming back. A prerelease is pinned exactly, because a
    range on one takes the next: `nativewind@^5.0.0-rc.0` took rc.1 when it was published, which
    wants a `react-native-css` the item does not pin, and every fresh native install failed (#429).
+   The one exception is a package the app's Expo SDK chooses the version of — `expo-clipboard`,
+   `expo-sharing`, `react-native-svg` — which is declared bare. The CLI installs an Expo app's
+   dependencies with `npx expo install -- <specs>`, and the `--` hands them to npm untouched, past
+   Expo's version lookup. npm writes a version it is given over the app's, so
+   `expo-clipboard@~57.0.2` moved SDK 56 apps onto SDK 57 (#566). A bare name the app already has
+   stays where it is; one it does not have arrives at npm's latest, and `npx expo install --fix`
+   after the add puts it on the app's SDK.
 4. **Every built file carries content.** `shadcn build` writes `content: ""` for an empty file and
    reports success.
 5. **Every cross-item dependency names `@cubeui`, and an item its own registry holds.** A

@@ -120,6 +120,21 @@ type ComboboxSharedProps = Omit<
   /** The search box's placeholder. Read only when `searchable`. */
   searchPlaceholder?: string | undefined;
   /**
+   * Told what is in the search box on every change, and `""` when the menu closes and empties it.
+   * What a menu whose options the server finds for the text typed so far asks with: hold it,
+   * settle it with `useDebouncedValue`, and fetch `options` for it. Passing it draws the search
+   * menu, since there has to be a box to type in.
+   */
+  onSearchChange?: ((search: string) => void) | undefined;
+  /**
+   * Whether the menu narrows `options` to what is typed. `false` draws them as given, for a list
+   * the server has already matched to the search: matched again here, a row the server found by
+   * something its label does not say would be hidden. Read only when the search box is drawn.
+   *
+   * @defaultValue `true`
+   */
+  shouldFilter?: boolean | undefined;
+  /**
    * The search box's accessible name. cmdk points its input at a hidden `<label>` it renders from
    * `Command`'s `label`, and the native half makes it the input's `aria-label`: a placeholder is
    * not a name.
@@ -388,6 +403,8 @@ type SearchMenuProps = Pick<
   | "contentClassName"
   | "disabled"
   | "searchPlaceholder"
+  | "onSearchChange"
+  | "shouldFilter"
   | "searchLabel"
   | "popoverLabel"
   | "emptyMessage"
@@ -433,6 +450,8 @@ function SearchMenu({
   disabled,
   searchable,
   searchPlaceholder = "Search…",
+  onSearchChange,
+  shouldFilter = true,
   searchLabel = "Search",
   popoverLabel = "Options",
   emptyMessage = "No matches.",
@@ -445,11 +464,18 @@ function SearchMenu({
   "aria-invalid": ariaInvalid,
 }: SearchMenuProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search, setSearchState] = useState("");
+  const setSearch = (next: string) => {
+    setSearchState(next);
+    onSearchChange?.(next);
+  };
   const titleId = useId();
   const rowId = useId();
   const isOpen = open ?? uncontrolledOpen;
   const blocks = useMemo(() => blocksOf(options), [options]);
+  // A note is the caller saying what the list is doing: "Searching…", or why it failed. Under it
+  // "No matches." would contradict it while the answer is still on its way.
+  const hasNote = useMemo(() => options.some(isNote), [options]);
   const typed = search.trim();
   // A held value's own text, typed again. Its row is in the list (ticked), so the create row is
   // gone already; what is missing without this is being told why.
@@ -476,7 +502,7 @@ function SearchMenu({
     setUncontrolledOpen(next);
     onOpenChange?.(next);
     // A menu reopened on the last search hides the row the reader came back for.
-    if (next === false) {
+    if (next === false && search !== "") {
       setSearch("");
     }
   };
@@ -533,7 +559,11 @@ function SearchMenu({
         <Text nativeID={titleId} className={cn(SR_ONLY, NOTE_INK)}>
           {popoverLabel}
         </Text>
-        <Command label={searchLabel} filter={matchesEveryWord} shouldFilter={searchable}>
+        <Command
+          label={searchLabel}
+          filter={matchesEveryWord}
+          shouldFilter={searchable && shouldFilter}
+        >
           {searchable ? (
             <CommandInput
               value={search}
@@ -542,7 +572,7 @@ function SearchMenu({
             />
           ) : null}
           <CommandList>
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            {hasNote ? null : <CommandEmpty>{emptyMessage}</CommandEmpty>}
             {/*
               Keyed by position, and it has to be: a rule has no identity of its own, and a heading
               that appears twice is a caller who meant it, so neither is unique. The list is the
@@ -635,6 +665,8 @@ function SingleCombobox({
   disabled,
   searchable = false,
   searchPlaceholder,
+  onSearchChange,
+  shouldFilter,
   searchLabel,
   popoverLabel,
   emptyMessage,
@@ -661,7 +693,8 @@ function SingleCombobox({
   );
   const selected = useMemo(() => (chosen === undefined ? [] : [chosen.value]), [chosen]);
 
-  if (searchable || freeText || onCreateOption !== undefined) {
+  // `onSearchChange` and `onCreateOption` both need something typed, so either draws the box.
+  if (searchable || freeText || onCreateOption !== undefined || onSearchChange !== undefined) {
     return (
       <>
         <SearchMenu
@@ -676,6 +709,8 @@ function SingleCombobox({
           contentClassName={contentClassName}
           disabled={disabled}
           searchPlaceholder={searchPlaceholder}
+          onSearchChange={onSearchChange}
+          shouldFilter={shouldFilter}
           searchLabel={searchLabel}
           popoverLabel={popoverLabel}
           emptyMessage={emptyMessage}
@@ -768,6 +803,8 @@ function MultipleCombobox({
   disabled,
   searchable = true,
   searchPlaceholder,
+  onSearchChange,
+  shouldFilter,
   searchLabel,
   popoverLabel,
   emptyMessage,
@@ -815,6 +852,8 @@ function MultipleCombobox({
         contentClassName={contentClassName}
         disabled={disabled}
         searchPlaceholder={searchPlaceholder}
+        onSearchChange={onSearchChange}
+        shouldFilter={shouldFilter}
         searchLabel={searchLabel}
         popoverLabel={popoverLabel}
         emptyMessage={emptyMessage}

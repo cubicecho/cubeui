@@ -84,7 +84,6 @@
       "type": "registry:lib",
       "title": "Day",
       "description": "The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay — of a day or a moment — in the words formatDate writes, with or without the year or the weekday. Arithmetic on UTC midnights, so a clock change never moves a day.",
-      "registryDependencies": ["@cubeui/format"],
       "files": [
         {
           "path": "registry/lib/day.ts",
@@ -187,7 +186,7 @@
         "lucide-react@^1.41.0",
         "nativewind@5.0.0-rc.0",
         "react-native-css@3.1.0-rc.0",
-        "react-native-svg@~15.15.4",
+        "react-native-svg",
         "tailwindcss@^4.3.3"
       ],
       "registryDependencies": ["@cubeui/utils"],
@@ -1161,7 +1160,7 @@
       "title": "Copy button",
       "description": "An icon button that copies `value` to the clipboard and turns into a tick for a moment, named `Copy` (or `label`, or `Copy {title}` inside a titled CodeBlock) and then `Copied`.",
       "registryDependencies": ["@cubeui/button", "@cubeui/code", "@cubeui/icons"],
-      "dependencies": ["expo-clipboard@~57.0.2"],
+      "dependencies": ["expo-clipboard"],
       "files": [
         {
           "path": "registry/ui/copy-button-base.ts",
@@ -1236,7 +1235,7 @@
       "name": "key-value-field",
       "type": "registry:ui",
       "title": "Key Value Field",
-      "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.",
+      "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `@cubeui/form`'s `createAppForm` or inside `form.AppField`; a web app on `@cubeui/app-form` has its own `KeyValueField` and needs none of this.",
       "registryDependencies": ["@cubeui/key-value", "@cubeui/key-value-editor", "@cubeui/form"],
       "files": [
         {
@@ -1256,7 +1255,7 @@
         "@cubeui/menu",
         "@cubeui/spinner"
       ],
-      "dependencies": ["expo-file-system@~57.0.7", "expo-sharing@~57.0.22"],
+      "dependencies": ["expo-file-system", "expo-sharing"],
       "files": [
         {
           "path": "registry/ui/download-button-base.ts",

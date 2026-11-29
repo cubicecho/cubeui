@@ -231,7 +231,9 @@ app's own helpers), and this draws the answer.
 ## Numbers, sizes and dates as text
 
 `@cubeui/format` installs `@/lib/format`: plain functions, the same on both halves. Use them
-where an app would otherwise write its own `lib/format.ts`.
+where an app would otherwise write its own `lib/format.ts`. It installs to that path, over the
+app's own file: move what the app keeps there that is not below to a name of its own first
+([install-paths.md](../install-paths.md#install-paths-and-imports)).
 
 | Call | Gives |
 |---|---|

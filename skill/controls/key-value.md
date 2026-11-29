@@ -75,6 +75,36 @@ binds a `SegmentedGroup`: the field's label names the rows' group, its descripti
 and its error is the whole list's. It takes the editor's props, less `value` and `onValueChange`,
 beside the field's own.
 
+In a web app it comes with `@cubeui/app-form`, as one line or on `field.*`, like the other bound
+fields:
+
+```tsx
+import { KeyValueField, useAppForm } from "@/components/app-form";
+
+const form = useAppForm({
+  defaultValues: { headers: recordToRows(provider.headers) },
+  onSubmit: ({ value }) => save({ headers: rowsToRecord(value.headers) }),
+});
+
+<KeyValueField
+  form={form}
+  name="headers"
+  label="Headers"
+  description="Sent with every request. Kept as secrets."
+  keyLabel="Name"
+  valueLabel="Value"
+  addLabel="Add header"
+  masked
+  validators={{
+    onChange: ({ value }) =>
+      duplicateKeys(value).length > 0 ? "Each header may be sent once." : undefined,
+  }}
+/>
+```
+
+On `@cubeui/form` — an Expo app, or a web app on that binding — it is `@cubeui/key-value-field`,
+added to `field.*` with `createAppForm`:
+
 ```tsx
 const { useAppForm } = createAppForm({ KeyValueField });
 
@@ -114,9 +144,9 @@ It also takes the props declared in `registry/ui/form.tsx`: `asGroup`, `classNam
 It also takes the props declared in `registry/ui/key-value-editor.tsx`: `addLabel`, `emptyTitle`, `keyLabel`, `masked`, `removeLabel`, `valueLabel`.
 <!-- /props -->
 
-- It comes from `@cubeui/key-value-field`, on both halves, and binds through `@cubeui/form`. A
-  web app on `@cubeui/app-form` binds it with `bindToForm` from `@cubeui/form`, which takes any
-  TanStack form.
+- Install one, not both. A web app on `@cubeui/app-form` already has `KeyValueField`, and
+  `@cubeui/key-value-field` would pull in `@cubeui/form`, a second binding, for nothing. The two
+  take the same props.
 - Validate the list, not a row: one validator over `value` — a name used twice
   (`duplicateKeys`), a name a header cannot have. The rows' boxes are not fields of their own.
 
@@ -149,3 +179,6 @@ extra headers. `@cubeui/key-value` reads and writes it, so an app keeps no parse
 - `formatKeyValueLines(record)` writes it back, one `Name: value` per line, in the record's order.
 - `recordToRows`, `rowsToRecord(rows, { skipEmptyValues })` and `duplicateKeys(rows)` are the
   editor's side: a record to rows, rows to a record, and the names more than one row uses.
+- `@cubeui/key-value` installs to `lib/key-value.ts`, over an app's own file of that name: move
+  what the app keeps there to a name of its own before adding it
+  ([install-paths.md](../install-paths.md#install-paths-and-imports)).

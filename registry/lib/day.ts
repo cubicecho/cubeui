@@ -11,7 +11,14 @@
  *
  * `useToday` (`@cubeui/today`) is `today()` kept current across midnight.
  */
-import type { Moment } from "@/lib/format";
+
+/**
+ * An instant as an app holds one: an ISO string, epoch milliseconds or a `Date`. The same type as
+ * `Moment` in `@/lib/format`, written out here rather than imported: one type was all `day` took
+ * from `format`, and the import made every install of `day` pull `format` in after it, and a
+ * server typecheck that reached `day.ts` through shared code read all of `format` too (#565).
+ */
+type Moment = string | number | Date;
 
 /** A calendar day, `2026-10-03`: a day and no instant, in no time zone. */
 export type Day = string;

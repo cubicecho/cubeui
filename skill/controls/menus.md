@@ -223,6 +223,8 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
 useHotkey("mod+k", () => setPaletteOpen(true));
 useHotkey("mod+s", save, { whileTyping: true, enabled: isDirty });
+// The chord that opened a launcher closes it; its search box is a field, so both options.
+useHotkey("mod+k", () => setPaletteOpen((open) => !open), { whileTyping: true, whileInDialog: true });
 
 <Button variant="outline" iconSlot={<Search />} content="Search" onPress={() => setPaletteOpen(true)}
   trailingSlot={<KbdGroup>{chordKeys("mod+k").map((key) => <Kbd key={key}>{key}</Kbd>)}</KbdGroup>} />
@@ -230,15 +232,33 @@ useHotkey("mod+s", save, { whileTyping: true, enabled: isDirty });
 ```
 
 - **A chord is a string**: modifiers, then the key, joined by `+` — `mod+k`, `mod+shift+e`, `?`,
-  `Escape`. `mod` is ⌘ on an Apple keyboard and Ctrl elsewhere; `ctrl`, `alt` and `shift` are
-  those keys everywhere. The key is `KeyboardEvent.key` in any case, and a letter or digit also
-  matches by where it sits, so `mod+k` fires on a layout whose K types another letter.
+  `Escape`. `ctrl`, `alt` and `shift` are those keys everywhere. The key is `KeyboardEvent.key`
+  in any case.
+- **`mod` is ⌘ or Ctrl, whichever is pressed**, on every keyboard — Meta K on Linux and Ctrl K
+  on a Mac both open search — but only one of them: ⌘ Ctrl K is not `mod+k`. Its label
+  (`chordKeys`) is the platform's: ⌘ on an Apple keyboard, Ctrl elsewhere. **In a field it is the
+  platform's key alone**, because Ctrl in a Mac text field edits the line (Ctrl K deletes to its
+  end). So do not bind `ctrl+k` beside `mod+k`: Ctrl K is both. A chord naming `ctrl` and `mod`
+  together is ⌃⌘ on a Mac and Ctrl elsewhere.
+- **A letter or a digit also matches by where it sits**, so `mod+k` fires on a layout whose K
+  types another letter. **Punctuation matches by its character, then by where it sits on a US
+  keyboard** (`KeyboardEvent.code`) when the key typed something no chord is written as — a
+  Cyrillic letter, an accent, a dead key — so `mod+/` fires on a Russian or Spanish keyboard's
+  `/` key. A key that types another ASCII character keeps it: a German keyboard's `-`, where a US
+  `/` sits, is `mod+-` (zoom out), not `mod+/`. A shifted character such as `?` matches only by
+  character.
 - **Modifiers match exactly.** `mod+e` and `mod+shift+e` are two shortcuts. Shift is not checked
   for a character Shift is how you type, so `?` is just `?`.
 - **It stays quiet** while focus is in a field (`isTyping`: a text input, a text area, a select,
   editable content, a textbox or combobox role — not a checkbox or a button), inside an open
   dialog or menu, for a key held down, mid-composition, and for a press something nearer already
   handled. `whileTyping` lets it fire in a field too: a save key in an editor, or Escape.
+  `whileInDialog` lets it fire inside an open dialog, alert dialog, menu or listbox: Escape that
+  works everywhere, or the chord that closes the launcher it opened. A key the dialog handled
+  itself — its own Escape — still does not reach it.
+- **It listens on `document`**, bubbling, not on `window`. A test dispatches its key press at an
+  element in the page or at `document` (`userEvent.keyboard` does); one sent to `window` is never
+  heard, and a nearer `stopPropagation` hides a press from it.
 - **It takes the key press from the browser** (`preventDefault`), so `mod+s` saves rather than
   opening the browser's dialog. Do not bind a chord the browser needs, such as `mod+w` or `mod+t`.
   The handler is read as of the last render; it need not be memoized.

@@ -7,13 +7,30 @@
  * The halves differ only in how the text reaches the clipboard — `expo-clipboard`
  * on device, `navigator.clipboard` in the browser — so each hands `useCopy` its
  * own writer and the timing lives here, once.
+ *
+ * A `value` that is a function is called here, synchronously in the press, and
+ * the writer is handed its promise rather than the text it resolves to. That is
+ * for the browser: a clipboard write that starts after an `await` has lost the
+ * press's user activation, and Safari refuses it. Handing the writer the promise
+ * lets the web half start the write inside the press and fill it in later.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ButtonProps } from "@/components/ui/button";
 
+/**
+ * Puts the text on the clipboard, and rejects when the platform refuses it — or, handed a promise,
+ * when the promise rejects, with the promise's own error.
+ */
+export type CopyWriter = (text: string | Promise<string>) => Promise<void>;
+
 export type CopyButtonProps = {
-  /** The text that goes on the clipboard. */
-  value: string;
+  /**
+   * The text that goes on the clipboard, or a function that fetches it — a spec, a signed link, a
+   * token minted on demand. A function is called on the press and not before, the button shows its
+   * spinner (`aria-busy`) while it resolves, and one that rejects calls `onError` and copies
+   * nothing.
+   */
+  value: string | (() => Promise<string>);
   /**
    * The accessible name before the press: say what is copied when the screen has more than one
    * thing that could be — "Copy endpoint URL". The default is `Copy`. For the moment after a
@@ -66,18 +83,22 @@ export type CopyButtonProps = {
 export const COPIED_MS = 1500;
 
 /**
- * Writes `value` with `write` and holds `copied` for {@link COPIED_MS}.
+ * Writes `value` with `write` and holds `copied` for {@link COPIED_MS}, and `pending` while a
+ * `value` that is a function resolves.
  *
  * The timer is cleared on unmount, and a second press restarts it rather than
  * stacking a second one — the two things the hand-written copies of this got
  * wrong, since each wrote `setTimeout(() => setCopied(false), 1500)` and nothing
- * else.
+ * else. A press while a write is still in flight does nothing, so a slow fetch is
+ * not started twice.
  */
 export function useCopy(
-  write: (text: string) => Promise<void>,
+  write: CopyWriter,
   { value, onCopied, onError }: Pick<CopyButtonProps, "value" | "onCopied" | "onError">,
 ) {
   const [copied, setCopied] = useState(false);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mounted = useRef(true);
 
@@ -90,11 +111,33 @@ export function useCopy(
   }, []);
 
   const copy = useCallback(async () => {
+    if (busy.current) {
+      return;
+    }
+    let text: string | Promise<string>;
     try {
-      await write(value);
+      // Called here, before any `await`, so the writer still holds the press (see the header).
+      // `Promise.resolve` because a caller's function can return a bare string after all.
+      text = typeof value === "function" ? Promise.resolve(value()) : value;
     } catch (error) {
       onError?.(error);
       return;
+    }
+    const fetching = typeof text !== "string";
+    busy.current = true;
+    if (fetching) {
+      setPending(true);
+    }
+    try {
+      await write(text);
+    } catch (error) {
+      onError?.(error);
+      return;
+    } finally {
+      busy.current = false;
+      if (fetching && mounted.current) {
+        setPending(false);
+      }
     }
     onCopied?.();
     // The write is async, so the button can be gone by the time it lands, and a timer started
@@ -107,5 +150,5 @@ export function useCopy(
     timer.current = setTimeout(() => setCopied(false), COPIED_MS);
   }, [write, value, onCopied, onError]);
 
-  return { copied, copy };
+  return { copied, pending, copy };
 }

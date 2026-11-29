@@ -34,7 +34,7 @@ A button that puts a string on the clipboard is `CopyButton`, on both halves. Do
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
-| `value` (required) | `string` |  | The text that goes on the clipboard. |
+| `value` (required) | `string \| (() => Promise<string>)` |  | The text that goes on the clipboard, or a function that fetches it — a spec, a signed link, a token minted on demand. A function is called on the press and not before, the button shows its spinner (`aria-busy`) while it resolves, and one that rejects calls `onError` and copies nothing. |
 | `label` | `string` |  | The accessible name before the press: say what is copied when the screen has more than one thing that could be — "Copy endpoint URL". The default is `Copy`. For the moment after a press the name is `Copied`, whatever this says. Inside a `CodeBlock` with a `title`, the default is "Copy {title}". At a text size it is also drawn beside the icon. |
 | `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "positive" \| "info" \| "destructive-outline" \| "positive-outline" \| "info-outline"` |  | The button's variant. The default is `outline`. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` |  | The button's size. The default is `icon-sm`, which sits flush in a row of small text; a text size draws `label` beside the icon. |
@@ -60,9 +60,18 @@ an `absolute` corner over it.
 - The tick appears only if the write happened. A refused write — an insecure origin, a denied
   permission — calls `onError` and leaves the button as it was; `onCopied` runs after a good one.
   The toast is yours to raise, from either.
+- Text fetched on the press — a spec, a signed link, a token minted on demand — is a function
+  returning a promise: `<CopyButton value={() => api.getSpec(id)} label="Copy spec" />`. It is
+  called on the press and not before, the button shows its spinner (`aria-busy`) while it
+  resolves, and a rejection calls `onError` with the fetch's own error and copies nothing. Do not
+  keep a `useCopy` of your own, or `await` the fetch and then copy it: Safari refuses a clipboard
+  write that starts after an `await`, so the web half starts the write inside the press, as a
+  `ClipboardItem` holding the promise.
 - The web half writes with `navigator.clipboard`, and falls back to `execCommand("copy")` where
   that does not exist (plain http on a LAN address). The native half is `expo-clipboard`, which
-  the native item installs; a DOM app installs nothing extra.
+  the native item installs; a DOM app installs nothing extra. The item names no version for it,
+  so an app that has it keeps its own. Run `npx expo install --fix` after the add, which moves a
+  newly added one from npm's latest to the version the app's Expo SDK bundles.
 - It is `type="button"` on the web, so it never submits the form it sits in.
 - At an `icon*` size its name is its tooltip, as on `Button`: `label`, then `Copied` while the
   tick shows. A `hint` takes its place, and `tooltip={false}` turns it off.
@@ -193,4 +202,4 @@ A button that saves a file is `DownloadButton`, on both halves. Do not write the
   an export job. On a device it takes `"share"` (the default) or `"files"`.
   `downloadUrl(url, filename)` beside it is the same for a URL.
 - The native item installs `expo-file-system` and `expo-sharing`; a DOM app installs nothing
-  extra.
+  extra. Run `npx expo install --fix` after the add, as for `CopyButton`'s `expo-clipboard`.

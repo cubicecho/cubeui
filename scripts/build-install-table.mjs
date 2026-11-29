@@ -190,6 +190,21 @@ for (const [half, registry, sourceOf] of [
   }
 }
 
+/**
+ * The helpers that land in `lib/` under a name an app's own helpers already have. The CLI writes a
+ * file whole, so `shadcn add --overwrite` replaced apps' own `lib/format.ts` with no warning (#565).
+ */
+const libFiles = [
+  ...new Set(
+    [...native.items, ...web.items].flatMap((item) =>
+      item.files
+        .filter((file) => file.type === "registry:lib" && file.target === undefined)
+        .filter((file) => file.path.endsWith(".d.ts") === false)
+        .map((file) => `\`${onDisk(aliases.lib)}/${basename(file.path)}\``),
+    ),
+  ),
+].sort();
+
 const escapePipes = (cell) => cell.replace(/\|/g, "\\|");
 
 function rows(names) {
@@ -243,6 +258,13 @@ ${Object.entries(DIRECTORY)
   no file of its own.
 - **\`tokens\`** is the stylesheet, landing beside \`components.json\`: put
   \`@import "../cubeui-tokens.css";\` in the app's CSS entry (see SKILL.md, "Which half you are in").
+- **A helper lands where an app keeps its own.** The \`registry:lib\` items land under names an
+  app's own helpers often have already, \`lib/format.ts\` and \`lib/key-value.ts\` among them, and
+  \`shadcn add\` writes each file whole: it asks before replacing one, and under \`--overwrite\` it
+  does not. Before adding one, move whatever the app's file of that name holds and cubeui's does
+  not to a file of the app's own (\`lib/app-format.ts\`) and import it from there; then add the
+  item, and delete the app's copies of what it now provides. The files are
+  ${libFiles.join(", ")}.
 - The import line names the value exports: components, hooks, functions and constants. The types
   are exported beside them: each \`<Name>Props\`, and \`SlotNode\` from \`@/lib/utils\`.
 - A name kept for one release under its old spelling is left out of its new item's line. Its old

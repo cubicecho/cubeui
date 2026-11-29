@@ -199,3 +199,114 @@ export const AtATextSize: Story = {
     }
   },
 };
+
+const SPEC = "# Spec\n\nFetched on the press.";
+
+/** A promise and the two functions that settle it, so a play test decides when a fetch lands. */
+function deferred<T>() {
+  let resolve: (value: T) => void = () => undefined;
+  let reject: (error: unknown) => void = () => undefined;
+  const promise = new Promise<T>((settle, fail) => {
+    resolve = settle;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
+
+let nextFetch = deferred<string>();
+const fetchSpec = fn(() => nextFetch.promise);
+
+/**
+ * A `value` fetched on the press (#569): min-agent's copy-spec button. The button is busy while the
+ * fetch runs, and the clipboard write starts inside the press — a `ClipboardItem` holding the
+ * promise — because Safari refuses a write that starts after an `await`. A fetch that fails calls
+ * `onError` with its own error and copies nothing; a browser that refuses the item gets the text
+ * through `writeText` once it has arrived.
+ */
+export const AFetchedValue: Story = {
+  render: () => (
+    <SideBySide
+      native={<Native value={fetchSpec} label="Copy spec" onCopied={onCopied} onError={onError} />}
+      compiled={
+        <Compiled value={fetchSpec} label="Copy spec" onCopied={onCopied} onError={onError} />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    onCopied.mockClear();
+    onError.mockClear();
+    fetchSpec.mockClear();
+    const written: string[] = [];
+    const write = spyOn(navigator.clipboard, "write").mockImplementation(async (items) => {
+      const blob = await items[0]?.getType("text/plain");
+      written.push((await blob?.text()) ?? "");
+    });
+    const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+
+    try {
+      const [native, compiled] = canvas.getAllByRole("button", { name: "Copy spec" });
+      if (!native || !compiled) {
+        throw new Error("both halves should render the button");
+      }
+      await expect(fetchSpec).not.toHaveBeenCalled();
+
+      for (const button of [native, compiled]) {
+        // Pressed: the fetch starts, the write starts with it, and the button is busy.
+        nextFetch = deferred<string>();
+        written.length = 0;
+        write.mockClear();
+        fetchSpec.mockClear();
+        const copies = onCopied.mock.calls.length;
+        await userEvent.click(button);
+        await expect(fetchSpec).toHaveBeenCalledTimes(1);
+        await expect(write).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+        await expect(onCopied).toHaveBeenCalledTimes(copies);
+
+        // Landed: the fetched text is what went on the clipboard, and the button ticks.
+        nextFetch.resolve(SPEC);
+        await waitFor(() => expect(button).toHaveAccessibleName("Copied"));
+        await expect(button).not.toHaveAttribute("aria-busy");
+        await expect(written).toEqual([SPEC]);
+      }
+      await expect(onCopied).toHaveBeenCalledTimes(2);
+      await expect(onError).not.toHaveBeenCalled();
+      await expect(writeText).not.toHaveBeenCalled();
+      await waitFor(
+        () => expect(canvas.getAllByRole("button", { name: "Copy spec" })).toHaveLength(2),
+        { timeout: COPIED_MS * 2 },
+      );
+
+      // A fetch that fails is reported with its own error, and nothing is copied.
+      const failure = new Error("The spec could not be fetched");
+      for (const button of [native, compiled]) {
+        nextFetch = deferred<string>();
+        await userEvent.click(button);
+        nextFetch.reject(failure);
+        await waitFor(() => expect(onError).toHaveBeenCalledWith(failure));
+        await waitFor(() => expect(button).not.toHaveAttribute("aria-busy"));
+        await expect(button).toHaveAccessibleName("Copy spec");
+        onError.mockClear();
+      }
+      await expect(onCopied).toHaveBeenCalledTimes(2);
+      await expect(writeText).not.toHaveBeenCalled();
+
+      // A browser that refuses the item still gets the text, the plain way, once it has arrived.
+      write.mockRejectedValue(new TypeError("ClipboardItem takes no promise here"));
+      for (const button of [native, compiled]) {
+        nextFetch = deferred<string>();
+        writeText.mockClear();
+        await userEvent.click(button);
+        nextFetch.resolve(SPEC);
+        await waitFor(() => expect(button).toHaveAccessibleName("Copied"));
+        await expect(writeText).toHaveBeenCalledWith(SPEC);
+      }
+      await expect(onError).not.toHaveBeenCalled();
+      await expect(onCopied).toHaveBeenCalledTimes(4);
+    } finally {
+      write.mockRestore();
+      writeText.mockRestore();
+    }
+  },
+};

@@ -10,9 +10,10 @@
 
 /**
  * A shortcut, written as the keys are named on it: modifiers then the key, joined by `+`, as
- * `mod+k`, `mod+shift+e`, `?`, `Escape`. `mod` is ⌘ on an Apple keyboard and Ctrl elsewhere,
- * which is what an app almost always means; `ctrl`, `alt` and `shift` are those keys on every
- * keyboard. The key is `KeyboardEvent.key`, in any case: `k`, `/`, `Enter`, `ArrowUp`.
+ * `mod+k`, `mod+shift+e`, `?`, `Escape`. `mod` is the command key: it is labelled ⌘ on an Apple
+ * keyboard and Ctrl elsewhere, and it is pressed as either — see `matchesChord`. `ctrl`, `alt` and
+ * `shift` are those keys on every keyboard. The key is `KeyboardEvent.key`, in any case: `k`, `/`,
+ * `Enter`, `ArrowUp`.
  */
 export type Chord = string;
 
@@ -37,6 +38,26 @@ const APPLE = /Mac|iPhone|iPad|iPod/;
 const LETTER = /^[a-z]$/i;
 /** A key that is one digit. */
 const DIGIT = /^[0-9]$/;
+/** A key press that typed one printable ASCII character, which a chord of its own may name. */
+const ASCII_CHARACTER = /^[\x20-\x7e]$/;
+
+/**
+ * Where each unshifted punctuation key sits, as `KeyboardEvent.code` names it: its place on a US
+ * keyboard, whatever the layout prints on it.
+ */
+const PUNCTUATION_CODES: Record<string, string> = {
+  "`": "Backquote",
+  "-": "Minus",
+  "=": "Equal",
+  "[": "BracketLeft",
+  "]": "BracketRight",
+  "\\": "Backslash",
+  ";": "Semicolon",
+  "'": "Quote",
+  ",": "Comma",
+  ".": "Period",
+  "/": "Slash",
+};
 
 /**
  * Text a key press types into: a field, a text area, a select, editable content, and the roles of
@@ -90,37 +111,82 @@ export function isAppleKeyboard(): boolean {
 }
 
 /**
+ * Whether the command and control keys held are the ones the chord asks for. `mod` is ⌘ or Ctrl,
+ * exactly one of them, on any keyboard: someone on Linux with a Mac habit presses ⌘K, and someone
+ * on a Mac at a PC keyboard presses Ctrl K. With `strict`, `mod` is only this keyboard's own key.
+ * A chord that names `ctrl` as well has Ctrl taken, so its `mod` is the platform's alone, as it
+ * was always written: ⌘ and Ctrl on a Mac, Ctrl elsewhere.
+ */
+function isCommandHeld(press: KeyPress, wanted: ParsedChord, apple: boolean, strict: boolean) {
+  if (wanted.mod === false) {
+    return press.metaKey === false && press.ctrlKey === wanted.ctrl;
+  }
+  if (wanted.ctrl) {
+    return press.ctrlKey && press.metaKey === apple;
+  }
+  if (strict) {
+    return press.metaKey === apple && press.ctrlKey !== apple;
+  }
+  return press.metaKey !== press.ctrlKey;
+}
+
+/**
+ * Whether the key pressed is the chord's key. By the character it typed first; then, for a key
+ * a layout or Alt turns into something else, by where it sits. A letter or a digit always matches
+ * by position, so `mod+k` fires on a layout whose K types another letter. A punctuation key
+ * matches by position only when it typed something no chord here is written as — a letter of
+ * another alphabet, an accent, a dead key — so `mod+/` fires on a Russian or Spanish keyboard's
+ * `/` key, while a German keyboard's `-`, which sits where a US `/` does, stays `-`.
+ */
+function isKeyPressed(press: KeyPress, key: string): boolean {
+  if (press.key.toLowerCase() === key.toLowerCase()) {
+    return true;
+  }
+  if (LETTER.test(key)) {
+    return press.code === `Key${key.toUpperCase()}`;
+  }
+  if (DIGIT.test(key)) {
+    return press.code === `Digit${key}`;
+  }
+  const code = PUNCTUATION_CODES[key];
+  return code !== undefined && press.code === code && ASCII_CHARACTER.test(press.key) === false;
+}
+
+/**
  * Whether a key press is the chord: its modifiers exactly, and its key. Shift is held to the
  * chord for a letter or a named key, so `mod+shift+e` and `mod+e` are two shortcuts, and not for a
- * character Shift is how you type, such as `?`. A letter or a digit also matches by where it sits
- * on the keyboard, so `mod+k` still fires on a layout whose K types another letter.
+ * character Shift is how you type, such as `?`.
  *
- * @param apple - Whether `mod` is ⌘. The browser's keyboard when left out.
+ * `mod` takes ⌘ or Ctrl, one of them, on every keyboard; it is the label (`chordKeys`) that is
+ * the platform's. So a page that binds `ctrl+k` beside `mod+k` hears both on Ctrl K: give them
+ * different keys. `strict` holds `mod` to the platform's key alone, which `useHotkey` asks for while
+ * focus is in a field: Ctrl in a Mac text field is a line-editing key (Ctrl K deletes to the end
+ * of the line).
+ *
+ * A letter or a digit also matches by where it sits on the keyboard, and a punctuation key does
+ * when the layout types a character no chord is written as there — see `isKeyPressed`.
+ *
+ * @param apple - Whether `mod` is labelled ⌘, and is ⌘ under `strict`. The browser's keyboard
+ *   when left out.
+ * @param strict - Whether `mod` is only the platform's key: ⌘ on an Apple keyboard, Ctrl
+ *   elsewhere. Off by default.
  */
 export function matchesChord(
   press: KeyPress,
   chord: Chord,
   apple: boolean = isAppleKeyboard(),
+  strict = false,
 ): boolean {
   const wanted = parseChord(chord);
-  const wantsMeta = wanted.mod && apple;
-  const wantsCtrl = wanted.ctrl || (wanted.mod && apple === false);
   const isShiftTyped = wanted.key.length === 1 && LETTER.test(wanted.key) === false;
   const isModifierWrong =
-    press.metaKey !== wantsMeta ||
-    press.ctrlKey !== wantsCtrl ||
+    isCommandHeld(press, wanted, apple, strict) === false ||
     press.altKey !== wanted.alt ||
     (isShiftTyped === false && press.shiftKey !== wanted.shift);
   if (isModifierWrong) {
     return false;
   }
-  if (press.key.toLowerCase() === wanted.key.toLowerCase()) {
-    return true;
-  }
-  if (LETTER.test(wanted.key)) {
-    return press.code === `Key${wanted.key.toUpperCase()}`;
-  }
-  return DIGIT.test(wanted.key) && press.code === `Digit${wanted.key}`;
+  return isKeyPressed(press, wanted.key);
 }
 
 /**

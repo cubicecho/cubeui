@@ -7,7 +7,7 @@
       "name": "app-form",
       "type": "registry:component",
       "title": "App Form",
-      "description": "The TanStack Form binding: useAppForm, plus one-element fields — InputField, NumberField, TextareaField, SelectField, ComboboxField, CheckboxField, SwitchField, PasswordField — that take the form and a checked field name instead of a render prop, and SubmitButton.",
+      "description": "The TanStack Form binding: useAppForm, plus one-element fields — InputField, NumberField, TextareaField, SelectField, ComboboxField, CheckboxField, SwitchField, PasswordField, KeyValueField — that take the form and a checked field name instead of a render prop, and SubmitButton.",
       "registryDependencies": [
         "@cubeui/button",
         "@cubeui/checkbox",
@@ -19,7 +19,9 @@
         "@cubeui/combobox",
         "@cubeui/switch",
         "@cubeui/textarea",
-        "@cubeui/password-input"
+        "@cubeui/password-input",
+        "@cubeui/key-value",
+        "@cubeui/key-value-editor"
       ],
       "files": [
         {

@@ -56,6 +56,7 @@ The bound fields:
 | `RadioGroupField` | `string` | `@cubeui/radio-group-field` |
 | `ColorField` | `string` | `@cubeui/color-field` |
 | `PasswordField` | `string` | `@cubeui/app-form` (also `@cubeui/password-field`, the old path) |
+| `KeyValueField` | `KeyValueRow[]` — see [controls/key-value.md](../controls/key-value.md#bound-to-a-form) | `@cubeui/app-form` |
 
 Each one takes everything `FormField` takes — `label`, `description`, `required`, `disabled`,
 `actionSlot`, `loading`, `orientation`, the `*ClassName` props — plus the props of the control it

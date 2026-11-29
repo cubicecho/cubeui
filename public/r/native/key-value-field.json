@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "key-value-field",
   "title": "Key Value Field",
-  "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `createAppForm` or inside `form.AppField`.",
+  "description": "A `KeyValueEditor` bound to a form field holding a list of `{ key, value }` rows, the group named by the field's label. For `@cubeui/form`'s `createAppForm` or inside `form.AppField`; a web app on `@cubeui/app-form` has its own `KeyValueField` and needs none of this.",
   "registryDependencies": [
     "@cubeui/key-value",
     "@cubeui/key-value-editor",
