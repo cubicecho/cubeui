@@ -20,7 +20,7 @@ right. This is the mistake to check for first when reading or writing a call sit
 [No inline edits](#no-inline-edits). The words every slot and prop share are in
 [vocabulary.md](vocabulary.md): load it whenever you write a slot prop. The rest of the skill is
 one file per component group, linked from the choosing table: [layout/](layout/index.md),
-[forms/](forms/index.md), [controls/](controls/index.md), and [native.md](native.md) for an Expo
+[forms/](forms/index.md), [controls/](controls/index.md), and [native/](native/index.md) for an Expo
 app.
 
 ## Which half you are in
@@ -75,12 +75,12 @@ Vite one alike, with the same props.
 the rest of the web-only controls lean on CSS grid tracks and arbitrary
 variants, which Yoga and NativeWind do not have. In an Expo project those items are a 404, and
 that is the registry telling you the truth rather than shipping a shell that lays out wrong. Use
-the native set for those shapes instead — see [Shapes on React Native](native.md#shapes-on-react-native)
-in `native.md`.
+the native set for those shapes instead — see [Shapes on React Native](native/index.md#shapes-on-react-native)
+in `native/index.md`.
 
 ## Choosing — on the web
 
-In an Expo app the table is [native.md](native.md). The import line for every item is in
+In an Expo app the table is [native/index.md](native/index.md). The import line for every item is in
 [install-paths.md](install-paths.md) and [install-paths-ui.md](install-paths-ui.md).
 
 | The shape you are building | Use | Reference |
