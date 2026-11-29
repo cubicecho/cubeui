@@ -10,6 +10,8 @@
 import {
   ComboboxField,
   InputField,
+  KeyValueField,
+  type KeyValueRow,
   NumberField,
   SelectField,
   SwitchField,
@@ -26,6 +28,7 @@ export function AppFormTypeAssertions() {
       owner: null as string | null,
       nested: { deep: "" },
       tags: [] as string[],
+      headers: [] as KeyValueRow[],
     },
     onSubmit: ({ value }) => console.log(value),
   });
@@ -90,6 +93,28 @@ export function AppFormTypeAssertions() {
       <ComboboxField form={form} name="tags" label="Tags" options={[]} />
       {/* @ts-expect-error `kind` cannot hold the `null` a cleared single combobox writes */}
       <ComboboxField form={form} name="kind" label="Kind" options={[]} clearable />
+      <KeyValueField
+        form={form}
+        name="headers"
+        label="Headers"
+        keyLabel="Name"
+        valueLabel="Value"
+        addLabel="Add header"
+        masked
+        validators={{
+          // `value` is the rows here, so a validator over the list reads them.
+          onChange: ({ value }) => (value.length > 3 ? "Too many" : undefined),
+        }}
+      />
+      <form.AppField name="headers">
+        {(field) => (
+          <field.KeyValueField label="Headers" keyLabel="Name" valueLabel="Value" addLabel="Add" />
+        )}
+      </form.AppField>
+      {/* @ts-expect-error `tags` is a list of strings, not of rows */}
+      <KeyValueField form={form} name="tags" label="T" keyLabel="K" valueLabel="V" addLabel="A" />
+      {/* @ts-expect-error the rows' column words are the editor's, and required */}
+      <KeyValueField form={form} name="headers" label="Headers" />
       {/* @ts-expect-error loadingClassName is a field prop; nonsense is not */}
       <InputField form={form} name="title" nonsenseProp="x" />
     </>

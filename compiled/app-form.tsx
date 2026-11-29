@@ -21,6 +21,7 @@ import {
   type NamesOfType,
   type ValuesOf,
 } from "@/lib/form-binding";
+import type { KeyValueRow } from "@/lib/key-value";
 import { numberText, parseNumber } from "@/lib/number-draft";
 import { menuValueOf, storedValueOf, withEmptyOption } from "@/lib/select-options";
 import { Button, type ButtonPropsWithout } from "./button";
@@ -35,6 +36,7 @@ import type {
 import { Combobox } from "./combobox";
 import { FormField } from "./form-field";
 import { Input } from "./input";
+import { KeyValueEditor, type KeyValueEditorProps } from "./key-value-editor";
 import { PasswordInput, revealLabelsFor } from "./password-input";
 import { Switch } from "./switch";
 import { Textarea } from "./textarea";
@@ -551,6 +553,51 @@ function BoundPasswordField(props: PasswordFieldProps) {
   );
 }
 
+type KeyValueFieldProps = FieldProps &
+  Omit<
+    KeyValueEditorProps,
+    | "value"
+    | "onValueChange"
+    | "onBlur"
+    | "id"
+    | "aria-label"
+    | "aria-labelledby"
+    | "aria-describedby"
+    | "aria-invalid"
+    | "className"
+    | "disabled"
+  >;
+
+function BoundKeyValueField(props: KeyValueFieldProps) {
+  const [fieldProps, editor] = splitProps(props);
+  const field = useFieldContext<KeyValueRow[] | null>();
+  const error = useFieldError();
+
+  return (
+    <FormField
+      // The rows are a `group`, which a `<label>` cannot name, so the group points back at it.
+      asGroup
+      {...fieldProps}
+      error={error}
+      // The function form, picked rather than spread: `aria-required` is a single control's, and
+      // the editor's group takes none.
+      controlSlot={(wired) => (
+        <KeyValueEditor
+          {...editor}
+          id={wired.id}
+          aria-labelledby={wired["aria-labelledby"]}
+          aria-describedby={wired["aria-describedby"]}
+          aria-invalid={wired["aria-invalid"]}
+          disabled={wired.disabled}
+          value={field.state.value ?? []}
+          onValueChange={(rows) => field.handleChange(rows)}
+          onBlur={field.handleBlur}
+        />
+      )}
+    />
+  );
+}
+
 type SubmitButtonProps = ButtonPropsWithout<"type" | "content" | "loading" | "loadingLabel"> & {
   /**
    * Whether the form edits something that exists (`editLabel`) or creates one (`createLabel`).
@@ -673,6 +720,7 @@ export const { useAppForm, withForm } = createFormHook({
     CheckboxField: BoundCheckboxField,
     SwitchField: BoundSwitchField,
     PasswordField: BoundPasswordField,
+    KeyValueField: BoundKeyValueField,
   },
   formComponents: { SubmitButton },
 });
@@ -856,7 +904,39 @@ export const PasswordField = bindToForm<PasswordFieldProps, string>(
   "PasswordField",
 );
 
-export type { SelectEntry, SelectOption, SelectSeparatorEntry };
+/**
+ * Name and value pairs — headers, environment variables — as one line, over a field holding a
+ * list of `{ key, value }` rows.
+ *
+ * ```tsx
+ * <KeyValueField
+ *   form={form}
+ *   name="headers"
+ *   label="Headers"
+ *   keyLabel="Name"
+ *   valueLabel="Value"
+ *   addLabel="Add header"
+ *   masked
+ *   validators={{
+ *     onChange: ({ value }) =>
+ *       duplicateKeys(value).length > 0 ? "Each header may be sent once." : undefined,
+ *   }}
+ * />
+ * ```
+ *
+ * A `KeyValueEditor` whose group is named by the field's label and described by its line; the
+ * field's error is the whole list's. `recordToRows` fills `defaultValues` from a record and
+ * `rowsToRecord` turns the rows back on submit. It is on `field.*` too, as `field.KeyValueField`.
+ *
+ * `@cubeui/key-value-field` is the same field bound through `@cubeui/form`; it is here as well so
+ * a web app on this binding does not install a second one to get it.
+ */
+export const KeyValueField = bindToForm<KeyValueFieldProps, readonly KeyValueRow[]>(
+  BoundKeyValueField,
+  "KeyValueField",
+);
+
+export type { KeyValueRow, SelectEntry, SelectOption, SelectSeparatorEntry };
 // Local bindings rather than `export … from`: the shadcn CLI rewrites import declarations on
 // install and leaves re-export declarations alone, so the `from` form would ship a path into
 // `control/` that does not exist in a consumer's tree. See AGENTS.md.
