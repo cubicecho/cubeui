@@ -300,7 +300,7 @@ either, so only an app that imported one has anything to change.
 ## Layouts (2026-11-06)
 
 Every item below names the model change it implements. Each removal or rename also updates
-`skill/layout/*.md`, `skill/native.md`, `skill/install-paths.md` and `AGENTS.md` in the same
+`skill/layout/*.md`, `skill/native/*.md`, `skill/install-paths.md` and `AGENTS.md` in the same
 commit, and the release notes say what an app changes.
 
 ### T2 [pin] — `DialogLayout` and `CardLayout` before M6

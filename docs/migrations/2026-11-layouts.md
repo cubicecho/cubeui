@@ -651,7 +651,7 @@ to add them.
   - A pressed `Collapsible` header, `SidebarItem`, `AppBarItem`, `SegmentedButton` and select
     option look hovered, as other rows and controls already did.
   - New in `@/lib/utils`: `touchTarget` and `touchRowClass`, for a pressable of your own. See the
-    skill's `native.md`, "Touch targets".
+    skill's `native/touch-targets.md`.
 
 - **Form controls** ([#485](https://github.com/cubicecho/cubeui/issues/485)).
   - `Combobox`'s trigger ends in `ChevronDown`, as `Select`'s does, where it was `ChevronsUpDown`.

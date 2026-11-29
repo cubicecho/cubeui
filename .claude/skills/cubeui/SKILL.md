@@ -14,7 +14,8 @@ drift.
   and which component owns which shape
 - [skill/vocabulary.md](../../../skill/vocabulary.md) — the slot vocabulary: what a `…Slot` prop
   takes and the words every component shares. Read it before writing a slot prop
-- [skill/native.md](../../../skill/native.md) — the same choosing table for an Expo app
+- [skill/native/](../../../skill/native/index.md) — the same choosing table for an Expo app, then
+  setup, the root layer, what differs across the halves, and touch targets
 - [skill/install-paths.md](../../../skill/install-paths.md) and
   [skill/install-paths-ui.md](../../../skill/install-paths-ui.md) — where every item lands and
   what to import from it, generated from the registry: the shells, forms, helpers and sets, then

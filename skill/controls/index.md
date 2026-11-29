@@ -9,7 +9,7 @@ these in a filter bar, a toolbar, or a plain `useState` screen.
 **On both halves**, except `Markdown`, `MarkdownEditor` and `MarkdownCodeEditor`, which are DOM
 components with no React Native half and do not install in an Expo project; the file picker's
 native half only draws the zone. `@cubeui/control` installs the controls in one go, in a DOM app.
-The native choosing table is [native.md](../native.md).
+The native choosing table is [native/index.md](../native/index.md).
 
 **The controls files.** Each holds one group; [SKILL.md](../SKILL.md)'s choosing table links straight to the section you need.
 

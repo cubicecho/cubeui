@@ -350,4 +350,4 @@ It also takes the props declared in `registry/ui/button.tsx`: `size`, `variant`.
 - **Native:** `@cubeui/file-picker` installs, and both components take the same props, but they
   do not pick. `FilePicker` draws the zone and says on screen that picking is web only.
   `FilePickerButton` draws the button disabled and gives the same reason as its accessibility
-  hint. See [native.md](../native.md).
+  hint. See [native/index.md](../native/index.md).
