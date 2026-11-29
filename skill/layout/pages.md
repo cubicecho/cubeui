@@ -45,7 +45,7 @@ route should reach for first.
 | `level` | `PageHeaderLevel` | `1` | Which heading the title is. `1` unless this page is nested inside another's chrome. |
 | `size` | `PageHeaderSize` |  | How large the title is drawn, apart from `level`: `lg` (24px), `md` (20px) or `sm` (16px), following `level` when left out. `size="sm"` is a compact title on a page that is still the `h1`. |
 | `footerSlot` | `SlotNode` |  | Pinned under the body: paging, totals, a save bar. Absent, no row is drawn. |
-| `width` | `"full" \| "page" \| "prose"` | `"page"` | The column the header and body share. `page` for a list or a board, `prose` for settings, a detail page or a form, `full` for a pane that is already inside someone else's column. |
+| `width` | `"full" \| "page" \| "prose"` | `"page"` | The column the header, body and footer share. `page` for a list or a board, `prose` for settings, a detail page or a form, `full` for a pane that is already inside someone else's column. Every width keeps the title's 16px inset, `full` included, so the body and the footer start under the title; a page in a box that pads already takes the inset off once, with `className="-mx-4"`. |
 | `scroll` | `boolean` | `true` | Whether the body scrolls. On unless the page fills the height and scrolls its own parts: a chat's message list over a pinned composer, a framed app, tab panels that each keep their place. Off, the body is the height left under the header and `contentSlot` divides it. |
 | `contentRef` | `Ref<ScrollView>` |  | The scrolling body, for a caller that has to reach it — restoring a scroll position. |
 | `scrollRef` | `Ref<ScrollHandle>` |  | A handle that moves the body: `scrollToEnd()`, the same on both halves. |
@@ -61,7 +61,26 @@ no `<header className="border-b px-6 py-4">`. `width` is the whole vocabulary:
 
 - `page` — a list, a board, a table. The default.
 - `prose` — settings, a detail page, a form. A reading column.
-- `full` — a pane already inside someone else's column.
+- `full` — a pane already inside someone else's column: the whole width it is given, with the
+  same 16px inset.
+
+**Every width is inset the same.** The title, `headerContentSlot`, the body and the footer all sit
+16px in from the edge at `full` as at `page` and `prose`, so a `List`'s rows start under the
+title. Do not add `contentClassName="px-4"`; it is there already.
+
+A `full` page inside a box that already pads — a card's body, a pane with `p-4` — takes the inset
+off **once**, on the page's root, the way `PageHeader` takes `className="px-0"`:
+
+```tsx
+<View className="h-full p-4">
+  <PageLayout width="full" className="-mx-4" title="People" contentSlot={<PeopleList />} />
+</View>
+```
+
+`-mx-4` pulls the whole page out over the box's padding, so the title, the rows and the footer
+start where the box's own content does, and the header's rule runs the box's full width. Not
+`px-0` on each part: there is no one part that holds all three insets. Better still, leave the box
+unpadded: the page brings its own.
 
 Three names because there were 51 capped page columns across these projects wearing 10 different
 widths, and two apps that had each extracted a `Page` component still disagreed on what their
@@ -194,7 +213,7 @@ dialog body.
 | `headerSlot` | `SlotNode` |  | Page title, toolbar, filters — whatever stays above the body. Absent, no row is drawn. |
 | `footerSlot` | `SlotNode` |  | Paging, totals, a save bar. Absent, no row is drawn. |
 | `scroll` | `boolean` | `false` | Whether the body scrolls inside the chassis rather than growing it. |
-| `width` | `"full" \| "page" \| "prose"` | `"full"` | - `full` — slots fill whatever box the chassis was given. Print sheets, dialogs, and anything already inside its own column. - `page` — slots share the capped, centred `PAGE_COLUMN`, inset to match the header. Every list page, every board. - `prose` — the narrower `PROSE_COLUMN`. Settings, a detail page, a form. |
+| `width` | `"full" \| "page" \| "prose"` | `"full"` | - `full` — slots fill whatever box the chassis was given, with no inset: what is in them pads itself. Print sheets, dialogs, and anything already inside its own column. - `page` — slots share the capped, centred `PAGE_COLUMN`, inset to match the header. Every list page, every board. - `prose` — the narrower `PROSE_COLUMN`. Settings, a detail page, a form. |
 | `headerWidth` | `"full" \| "page" \| "prose"` |  | The header's own column, when it is not the body's: `full` lets a rule under the header, and a bar in it, run the full width over a body held to `page` or `prose`. What in the header should still sit over the body's column holds itself to it, with `COLUMNS[width]`. Absent, the header shares `width`. |
 | `footerWidth` | `"full" \| "page" \| "prose"` |  | The footer's own column, when it is not the body's: `full` lets the rule over the footer run the full width under a body held to `page` or `prose`, as `headerWidth` does for the header. What in the footer should still sit under the body's column holds itself to it, with `COLUMNS[width]` and the body's `px-4`. Absent, the footer shares `width`. |
 | `contentRef` | `Ref<ElementRef<typeof ScrollView>>` |  | The scrolling body, for a caller that has to reach it — restoring a scroll position. A `<div>` on the web and, while `scroll` is on, the `ScrollView` on device. |
@@ -208,7 +227,10 @@ dialog body.
 
 - `width="page"` caps and centres every slot on one column, so the title sits above the first
   table column rather than beside it. `width="full"` (the default) fills the box it was given —
-  panes inside a split, print sheets, anything already in a column of its own.
+  panes inside a split, print sheets, anything already in a column of its own — and, unlike
+  `PageLayout` at `full`, insets nothing: the chassis never pads its header, so what is in each
+  slot pads itself. `insetColumn(width)`, exported beside it, is the body's column with its `px-4`
+  at every width, `full` included.
 - `headerWidth` gives the header a column of its own: `headerWidth="full"` over a `page` or `prose`
   body lets a rule on `headerClassName`, or a bar in the header, run the full width. What in the
   header should stay over the body holds itself to `COLUMNS[width]`, exported beside the shell.
