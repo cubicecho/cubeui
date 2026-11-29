@@ -41,8 +41,8 @@ Read-only facts — a label, a value, a line under the value — which is most o
 | `value` (required) | `ReactNode` |  | The fact itself: a string, or a node — a `Badge`, a relative time. Not a control: a value the user edits is a form field (`FormField`), and this row has no label for it. |
 | `hint` | `ReactNode` |  | One muted line under the value, on where it comes from or what it means: "Set with `RAGDOWN_EMBEDDER`". Part of the `<dd>`, so it is read with the value rather than as a fact of its own. |
 | `actionSlot` | `SlotNode` |  | The row's far end: a copy button, an edit link. Inside the `<dd>`, after the value, because a `<dl>`'s rows may hold nothing but terms and descriptions — and an action on the value is part of what is said about it. |
-| `copyValue` | `string` |  | A string to put on the clipboard: draws a `CopyButton` at the row's far end, after anything in `actionSlot`, so the copy buttons down a list line up whatever else a row holds. Usually the value itself — `value={id} copyValue={id}` — but it may be what the value stands for, such as the whole key behind a masked one. |
-| `copyLabel` | `string` |  | The copy button's name: "Copy client ID". Left out, it is "Copy {label}" when the label is a string, and "Copy" when it is not. Only with `copyValue`. |
+| `copyValue` | `string \| (() => Promise<string>)` |  | The text to put on the clipboard, or a function that fetches it: draws a `CopyButton` at the row's far end, after anything in `actionSlot`, so the copy buttons down a list line up whatever else a row holds. Usually the value itself — `value={id} copyValue={id}` — but it may be what the value stands for: the whole key behind a masked one, or a function that fetches it on the press, as `CopyButton`'s `value` does. |
+| `copyLabel` | `string` |  | The copy button's name: "Copy client ID". Left out, it is "Copy {label}" when the label is a string — its first letter lowered, unless the first word is one letter or has another capital in it ("Copy checksum", "Copy API key") — and "Copy" when it is not. Only with `copyValue`. |
 | `code` | `boolean` | `false` | Draw a string value as code — an id, a URL, a key, a hash: the monospaced type `Code` and `CodeBlock` use, broken anywhere a line will not hold it. Rather than restating `valueClassName="font-mono break-all"` on every row, where each app had picked its own size. |
 | `className` | `string` |  | On the row, the label and value together. |
 | `labelClassName` | `string` |  | On the label's own `Text`, the `<dt>` on the web. |
@@ -65,6 +65,15 @@ Read-only facts — a label, a value, a line under the value — which is most o
   the row's far end, after anything in `actionSlot`, named "Copy {label}" — `copyLabel` when that
   is not the right name. It is usually the value itself, but it may be the whole secret behind a
   masked value.
+- **`copyValue` can be a function that fetches the text** — `copyValue={() => api.revealKey(id)}`
+  for a key the page does not hold. It is `CopyButton`'s fetched `value`, passed through: called
+  on the press, the button busy while it runs. The row has no `onError`, so when a failed fetch
+  must be told to the reader, put a `CopyButton` with `onError` in `actionSlot` instead.
+- **The default name is in sentence case**: label "Checksum" is "Copy checksum", "Client ID" is
+  "Copy client ID". The first letter is lowered only when the first word is a capital followed by
+  no other capital, and is more than one letter — "URL", "SHA-256", "API key", "iOS build" and
+  "A record" keep theirs. A label that starts with a proper noun ("Grafana URL") cannot be told
+  apart from an ordinary word, so give that row a `copyLabel`.
 - **An id, a URL, a key or a hash is `code`.** It draws a string value in `Code`'s monospaced type
   and breaks it inside a word only where the line will not hold it, instead of
   `valueClassName="font-mono break-all"` on every row. `value={id} code copyValue={id}` is the row

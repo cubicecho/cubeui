@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentType, ReactElement, ReactNode } from "react";
-import { expect, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Button as CompiledButton } from "../compiled/button";
 import {
   DescriptionList as CompiledOld,
@@ -413,7 +413,7 @@ export const CopyableCode: Story = {
         throw new Error(`${root} should render`);
       }
       const rows = within(list);
-      await expect(rows.getByRole("button", { name: "Copy Client ID" })).toBeVisible();
+      await expect(rows.getByRole("button", { name: "Copy client ID" })).toBeVisible();
       await expect(rows.getByRole("button", { name: "Copy issuer URL" })).toBeVisible();
       await expect(rows.getAllByRole("button")).toHaveLength(2);
 
@@ -429,5 +429,131 @@ export const CopyableCode: Story = {
       sizes.push(getComputedStyle(id).fontSize);
     }
     await expect(sizes[0]).toBe(sizes[1]);
+  },
+};
+
+/** Labels, and the copy name each gets by default (#571). */
+const COPY_NAMES = [
+  ["Checksum", "Copy checksum"],
+  ["Docs folder", "Copy docs folder"],
+  ["Client ID", "Copy client ID"],
+  ["URL", "Copy URL"],
+  ["SHA-256", "Copy SHA-256"],
+  ["API key", "Copy API key"],
+  ["iOS build", "Copy iOS build"],
+  ["A record", "Copy A record"],
+] as const;
+
+function nameRows(PropertyRow: typeof NativeRow) {
+  return COPY_NAMES.map(([label]) => (
+    <PropertyRow key={label} label={label} value="x" copyValue="x" />
+  ));
+}
+
+/**
+ * The default copy name reads as a sentence: "Copy checksum", not "Copy Checksum". The label's
+ * first letter is lowered only when its first word is a plain word in title case — an acronym, a
+ * word with a capital inside it or a one-letter word keeps its case, since lowering it would change
+ * what it says.
+ */
+export const CopyNames: Story = {
+  render: () => (
+    <SideBySide
+      native={<Native className="native-root" contentSlot={nameRows(NativeRow)} />}
+      compiled={
+        <Compiled
+          className="compiled-root"
+          contentSlot={nameRows(CompiledRow as typeof NativeRow)}
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    for (const root of [".native-root", ".compiled-root"]) {
+      const list = canvasElement.querySelector<HTMLElement>(root);
+      if (!list) {
+        throw new Error(`${root} should render`);
+      }
+      const buttons = within(list).getAllByRole("button");
+      await expect(buttons).toHaveLength(COPY_NAMES.length);
+      for (const [index, [, name]] of COPY_NAMES.entries()) {
+        await expect(buttons[index]).toHaveAccessibleName(name);
+      }
+    }
+  },
+};
+
+const SECRET = "sk-live-4f9a2c71e0b8";
+
+/** A promise and the function that settles it, so the play test decides when the fetch lands. */
+function deferred<T>() {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
+let nextKey = deferred<string>();
+const fetchKey = fn(() => nextKey.promise);
+
+function fetchedRows(PropertyRow: typeof NativeRow) {
+  return [
+    <PropertyRow key="key" label="API key" value="sk-live-…e0b8" code copyValue={fetchKey} />,
+    <PropertyRow key="name" label="Name" value="Grafana" />,
+  ];
+}
+
+/**
+ * A `copyValue` that is a function: the masked key's row fetches the whole key on the press. The
+ * row hands the function to its `CopyButton` as it is, so the button is busy while it runs and
+ * writes what it returns — and the button is drawn, and named from the label, before it has run.
+ */
+export const AFetchedCopyValue: Story = {
+  render: () => (
+    <SideBySide
+      native={<Native className="native-root" contentSlot={fetchedRows(NativeRow)} />}
+      compiled={
+        <Compiled
+          className="compiled-root"
+          contentSlot={fetchedRows(CompiledRow as typeof NativeRow)}
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    fetchKey.mockClear();
+    const written: string[] = [];
+    const write = spyOn(navigator.clipboard, "write").mockImplementation(async (items) => {
+      const blob = await items[0]?.getType("text/plain");
+      written.push((await blob?.text()) ?? "");
+    });
+    const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    try {
+      await expect(fetchKey).not.toHaveBeenCalled();
+      for (const root of [".native-root", ".compiled-root"]) {
+        const list = canvasElement.querySelector<HTMLElement>(root);
+        if (!list) {
+          throw new Error(`${root} should render`);
+        }
+        await expect(within(list).getAllByRole("button")).toHaveLength(1);
+        const button = within(list).getByRole("button", { name: "Copy API key" });
+
+        nextKey = deferred<string>();
+        written.length = 0;
+        fetchKey.mockClear();
+        await userEvent.click(button);
+        await expect(fetchKey).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+
+        nextKey.resolve(SECRET);
+        await waitFor(() => expect(button).toHaveAccessibleName("Copied"));
+        await expect(written).toEqual([SECRET]);
+      }
+      await expect(writeText).not.toHaveBeenCalled();
+    } finally {
+      write.mockRestore();
+      writeText.mockRestore();
+    }
   },
 };
