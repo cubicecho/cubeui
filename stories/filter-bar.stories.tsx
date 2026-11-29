@@ -118,6 +118,13 @@ export const Default: Story = {
       );
       await waitFor(() => expect(status.textContent).toBe("2 of 5 runs"));
       await expect(scope.getByRole("button", { name: "Clear filters" })).toBeVisible();
+      // With no labels the controls are one height, so standing the row on its bottom edge still
+      // centres the button and the count on the search box.
+      const middle = centre(scope.getByRole("searchbox"));
+      await expect(
+        Math.abs(centre(scope.getByRole("button", { name: "Clear filters" })) - middle),
+      ).toBeLessThanOrEqual(EDGE_SLACK);
+      await expect(Math.abs(centre(status) - middle)).toBeLessThanOrEqual(EDGE_SLACK);
 
       // Clear puts every filter back, and takes itself and the count away.
       await userEvent.click(scope.getByRole("button", { name: "Failed" }));
@@ -195,6 +202,83 @@ export const Narrow: Story = {
       // The count sits at the end of its line.
       const status = scope.getByRole("status").getBoundingClientRect();
       await expect(Math.abs(status.right - barBox.right)).toBeLessThan(1);
+    }
+  },
+};
+
+/** How far apart two edges measured on different elements may be: a search box's 1px border. */
+const EDGE_SLACK = 1;
+
+/** The vertical middle of an element's box. */
+function centre(element: Element) {
+  const box = element.getBoundingClientRect();
+  return (box.top + box.bottom) / 2;
+}
+
+/** A filter drawn with its label over it, as s3-artifacts-mcp's are. */
+function Labelled({ label, control }: { label: string; control: ReactElement }) {
+  return (
+    <div className="flex w-48 flex-col gap-1">
+      <span className="text-foreground text-sm">{label}</span>
+      {control}
+    </div>
+  );
+}
+
+/**
+ * Filters with their labels over them (#571): the row stands on its bottom edge, so Clear filters
+ * and the actions are level with the controls rather than with the middle of label and control,
+ * and the count is centred on the controls. s3-artifacts-mcp passed `className="items-end"` for it.
+ */
+export const LabelledFilters: Story = {
+  render: () => (
+    <SideBySide
+      native={
+        <Native
+          contentSlot={
+            <Labelled
+              label="Prefix"
+              control={<NativeSearch label="Native prefix" wrapperClassName="w-48" />}
+            />
+          }
+          status="3 of 12 objects"
+          isFiltered
+          onClear={() => undefined}
+          actionSlot={<NativeButton variant="outline" content="Export" />}
+        />
+      }
+      compiled={
+        <Compiled
+          contentSlot={
+            <Labelled
+              label="Prefix"
+              control={<CompiledSearch label="Compiled prefix" wrapperClassName="w-48" />}
+            />
+          }
+          status="3 of 12 objects"
+          isFiltered
+          onClear={() => undefined}
+          actionSlot={<CompiledButton variant="outline" content="Export" />}
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    for (const half of Array.from(canvasElement.querySelectorAll("section"))) {
+      const scope = within(half as HTMLElement);
+      const search = scope.getByRole("searchbox");
+      const searchBox = search.getBoundingClientRect();
+      const clear = scope.getByRole("button", { name: "Clear filters" }).getBoundingClientRect();
+      const action = scope.getByRole("button", { name: "Export" }).getBoundingClientRect();
+      await expect(scope.getByText("Prefix").getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        searchBox.top,
+      );
+      // Level with the control under the label, not with the middle of the pair.
+      await expect(Math.abs(clear.bottom - searchBox.bottom)).toBeLessThanOrEqual(EDGE_SLACK);
+      await expect(Math.abs(action.bottom - searchBox.bottom)).toBeLessThanOrEqual(EDGE_SLACK);
+      await expect(
+        Math.abs(centre(scope.getByRole("status")) - centre(search)),
+      ).toBeLessThanOrEqual(EDGE_SLACK);
     }
   },
 };

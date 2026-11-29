@@ -26,6 +26,7 @@ type PeriodStepperProps = {
   /**
    * The period shown, in the reader's words: "Week of 23 Nov", "Thursday 26 November". Drawn
    * between the steps and announced politely as it changes, so a step is heard as well as seen.
+   * Left out, ‹ and › sit one gap apart, with nothing between them.
    */
   label?: string | undefined;
   /**
@@ -108,6 +109,7 @@ export function PeriodStepper({
   // A refused step is no link: a disabled anchor is still an anchor, with a route behind it.
   const previousLink = canGoPrevious ? previousLinkSlot : undefined;
   const nextLink = canGoNext ? nextLinkSlot : undefined;
+  const hasLabel = hasSlot(label);
 
   return (
     <div
@@ -126,10 +128,16 @@ export function PeriodStepper({
       {hasSlot(labelSlot) ? (
         labelSlot
       ) : (
+        // A live region is read only once it is in the tree, so the label's box is drawn even
+        // with no label, for one that arrives later; while it is empty it is taken out of the
+        // row's flow, so it costs the row no gap between ‹ and ›.
         <span
           data-slot="period-stepper-label"
           aria-live="polite"
-          className="cube-rn-text px-1 font-semibold text-foreground text-sm tabular-nums"
+          className={cn(
+            "cube-rn-text",
+            hasLabel ? "px-1 font-semibold text-foreground text-sm tabular-nums" : "absolute",
+          )}
         >
           {label}
         </span>

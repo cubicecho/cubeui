@@ -10,10 +10,10 @@
  * Built on react-native primitives rather than `<div>` so the same provider
  * serves web and native; only the viewport's positioning differs.
  *
- * A toast can carry an `actionSlot`: elements of the caller's, drawn under the message — a link to
- * where the thing went, an Undo. Pressing them does not dismiss the toast; pass a function
- * `(dismiss) => …` to close it from inside. A toast with one stays up longer, so there is time to
- * reach it.
+ * A toast can carry a `description`, a muted second line under the message, and an `actionSlot`:
+ * elements of the caller's, drawn under the words — a link to where the thing went, an Undo.
+ * Pressing them does not dismiss the toast; pass a function `(dismiss) => …` to close it from
+ * inside. A toast with one stays up longer, so there is time to reach it.
  *
  * On the web the stack stays reachable while a dialog is open (#477): it is drawn above dialogs,
  * and it is a live region from the first render, which is what keeps radix's `hideOthers` from
@@ -34,7 +34,7 @@ import { IconClassContext } from "@/components/ui/icons-base";
 import { OverlayHost, OverlayPortal, useTopLayer } from "@/components/ui/overlay";
 import { announceToast } from "@/components/ui/toast-announce";
 import { type BottomBarUntil, useBottomBar } from "@/lib/bottom-bar";
-import { cn, hasSlot, type SlotNode, touchTarget } from "@/lib/utils";
+import { cn, HEADING_DESCRIPTION, hasSlot, type SlotNode, touchTarget } from "@/lib/utils";
 
 /** The dismiss ✕'s drawn box, a 16px glyph in `p-1`, grown to a finger's 44pt on device (#470). */
 const DISMISS_DRAWN = { width: 24, height: 24 } as const;
@@ -67,6 +67,12 @@ export type ToastActionSlot = SlotNode | ((dismiss: () => void) => SlotNode);
 /** What else a toast can carry. */
 export type ToastOptions = {
   /**
+   * A second line under the message, muted: what follows from it, or why — "Applies from each
+   * server's next use.", the server's reason for a failure. The message stays the one sentence
+   * read first; a description is not joined onto it.
+   */
+  description?: string | undefined;
+  /**
    * Elements under the message: a link-styled `Button`, an Undo, anything. Pressing them does not
    * dismiss the toast; a function `(dismiss) => …` gets the toast's `dismiss` to do that.
    */
@@ -76,6 +82,7 @@ export type ToastOptions = {
 type Toast = {
   id: number;
   message: string;
+  description: string | undefined;
   tone: Tone;
   actionSlot: ToastActionSlot | undefined;
 };
@@ -264,7 +271,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback<ShowToast>(
     (message, tone = "negative", options = {}) => {
       const id = nextId.current++;
-      const { actionSlot } = options;
+      const { actionSlot, description } = options;
+      const hasDescription = hasSlot(description);
       const kind = TONE[tone];
       const hasAction = typeof actionSlot === "function" || hasSlot(actionSlot);
       const duration = hasAction
@@ -272,9 +280,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         : DURATION_MS[kind];
       setToasts((prev) => [
         ...prev,
-        { id, message, tone: kind, actionSlot: hasAction ? actionSlot : undefined },
+        {
+          id,
+          message,
+          description: hasDescription ? description : undefined,
+          tone: kind,
+          actionSlot: hasAction ? actionSlot : undefined,
+        },
       ]);
-      announceToast(message, ROLE[kind] === "alert");
+      // iOS is told in words, so it hears both lines, as a live region reads both on the web.
+      announceToast(hasDescription ? `${message} ${description}` : message, ROLE[kind] === "alert");
       const timer: Timer = { remaining: duration, startedAt: Date.now(), handle: null };
       timers.current.set(id, timer);
       if (isHeld(holds.current) === false) {
@@ -377,7 +392,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {/* The action sits under the words rather than beside them: the toast is a set width,
                   and a link beside the message would squeeze it to a column. */}
             <View className="min-w-0 flex-1 gap-1.5">
-              <Text className="text-sm text-foreground">{toast.message}</Text>
+              <View className="min-w-0 gap-1">
+                <Text className="text-sm text-foreground">{toast.message}</Text>
+                {hasSlot(toast.description) ? (
+                  <Text className={HEADING_DESCRIPTION}>{toast.description}</Text>
+                ) : null}
+              </View>
               {typeof toast.actionSlot === "function" || hasSlot(toast.actionSlot) ? (
                 <View className="flex-row flex-wrap items-center gap-2">
                   {typeof toast.actionSlot === "function"

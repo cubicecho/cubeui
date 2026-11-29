@@ -128,3 +128,40 @@ export const Links: Story = {
     );
   },
 };
+
+/** Steps with no label between them, as ephemeris's journal draws them beside its own heading. */
+function Bare({ Stepper }: { Stepper: typeof Native }) {
+  return (
+    <Stepper
+      previousLabel="Previous day"
+      nextLabel="Next day"
+      onPrevious={() => undefined}
+      onNext={() => undefined}
+    />
+  );
+}
+
+/** `gap-2` between the stepper's parts. */
+const ROW_GAP = 8;
+
+/**
+ * With no `label`, ‹ and › sit one gap apart (#571): the live region is still in the tree, for a
+ * label that arrives later, but it is out of the row's flow and takes no gap of its own.
+ */
+export const NoLabel: Story = {
+  render: () => (
+    <SideBySide native={<Bare Stepper={Native} />} compiled={<Bare Stepper={Compiled} />} />
+  ),
+  play: async ({ canvasElement }) => {
+    for (const half of Array.from(canvasElement.querySelectorAll("section"))) {
+      const scope = within(half as HTMLElement);
+      const previous = scope.getByRole("button", { name: "Previous day" }).getBoundingClientRect();
+      const next = scope.getByRole("button", { name: "Next day" }).getBoundingClientRect();
+      // One `gap-2`: an empty label in the flow drew a second gap beside it.
+      await expect(next.left - previous.right).toBeCloseTo(ROW_GAP, 0);
+      const region = half.querySelector<HTMLElement>("[aria-live=polite]");
+      await expect(region).not.toBeNull();
+      await expect(region?.textContent).toBe("");
+    }
+  },
+};
