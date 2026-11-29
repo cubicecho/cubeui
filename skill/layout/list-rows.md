@@ -239,7 +239,7 @@ filters leave, and the list's own actions at the far end. Do not write the `flex
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
-| `contentSlot` (required) | `SlotNode` |  | The filter controls — a `SearchInput`, a `Combobox` or two, `ToggleChip`s — laid out in a row that wraps onto a second line when the bar is too narrow for them. Give each control a width: a search box and a select are full width by default, and in a row one would take the line. |
+| `contentSlot` (required) | `SlotNode` |  | The filter controls — a `SearchInput`, a `Combobox` or two, `ToggleChip`s — laid out in a row that wraps onto a second line when the bar is too narrow for them. Give each control a width: a search box and a select are full width by default, and in a row one would take the line. The row lines its items up along their bottom edge, so a filter drawn with its label over it keeps its control level with the bare ones and with Clear filters. |
 | `status` | `string` |  | One muted line on what the filters leave: "12 of 40 runs", "No todos match". Announced politely as it changes, so a screen reader hears the count after each keystroke settles. Drawn at the far end, before `actionSlot`. |
 | `isFiltered` | `boolean` | `false` | Whether any filter is set, which is when the Clear filters button shows. The caller's to say, never worked out here: an unfiltered bar has no button to press. |
 | `onClear` | `(() => void)` |  | Puts every filter back. With `isFiltered`, it is what the Clear filters button calls. |
@@ -255,6 +255,9 @@ filters leave, and the list's own actions at the far end. Do not write the `flex
 - **Give each control a width** (`wrapperClassName="w-56"` on a `SearchInput`, `className="w-40"`
   on a `Combobox`): both are full width by default, and in a row one would take the line. On a
   phone the row wraps rather than squeezing them.
+- **The row stands on its bottom edge.** A filter drawn with its label over it keeps its control
+  level with the bare ones, Clear filters and the actions, and the count is centred on the
+  controls, so no `className="items-end"` is needed. Without labels nothing moves.
 - **`status` is words, announced politely.** It is drawn at the far end, before `actionSlot`, in
   a live region that is there from the first render, so a screen reader hears the count change.
   Pass it only while it says something — a count on an unfiltered list is noise.

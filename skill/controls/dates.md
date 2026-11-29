@@ -199,7 +199,7 @@ app's own helpers), and this draws the answer.
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
-| `label` | `string` |  | The period shown, in the reader's words: "Week of 23 Nov", "Thursday 26 November". Drawn between the steps and announced politely as it changes, so a step is heard as well as seen. |
+| `label` | `string` |  | The period shown, in the reader's words: "Week of 23 Nov", "Thursday 26 November". Drawn between the steps and announced politely as it changes, so a step is heard as well as seen. Left out, ‹ and › sit one gap apart, with nothing between them. |
 | `labelSlot` | `SlotNode` |  | A control in the label's place, for a period the reader can also pick: a date input or a `DatePicker`. It names itself, so nothing is announced for it. Wins over `label`. |
 | `previousLabel` (required) | `string` |  | The ‹ button's name, which is all an icon says: "Previous week". |
 | `nextLabel` (required) | `string` |  | The › button's name: "Next week". |
@@ -226,7 +226,9 @@ app's own helpers), and this draws the answer.
   and description. `canGoPrevious` is the same for ‹.
 - Today is drawn only while `isCurrent` is off and `onToday` or `todayLinkSlot` is given.
 - `label` is announced politely as it changes, so a step is heard as well as seen. A date the
-  reader can also pick goes in `labelSlot` instead: a `DatePicker`, which names itself.
+  reader can also pick goes in `labelSlot` instead: a `DatePicker`, which names itself. With
+  neither, ‹ and › sit one gap apart: the empty label takes no room, so do not pass `label=""`
+  or a `className` to close the gap.
 
 ## Numbers, sizes and dates as text
 

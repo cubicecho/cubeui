@@ -241,6 +241,56 @@ export const AnyElementInActionSlot: Story = {
   },
 };
 
+/**
+ * A `description` is a second, muted line under the message (#571): mcp-router joined the two into
+ * one string, `${message}. ${description}`, for want of it. Both lines are inside the toast's
+ * `status`, so the live region reads them together.
+ */
+export const WithDescription: Story = {
+  render: () => {
+    const options = { description: "Applies from each server's next use." };
+    return (
+      <div className="flex gap-3">
+        <NativeProvider>
+          <RaiseWith
+            useToast={useNativeToast}
+            label="Native"
+            message="Idle timeout saved."
+            options={options}
+          />
+        </NativeProvider>
+        <CompiledProvider>
+          <RaiseWith
+            useToast={useCompiledToast}
+            label="Compiled"
+            message="Idle timeout saved."
+            options={options}
+          />
+        </CompiledProvider>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Native" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Compiled" }));
+    await waitFor(() => expect(canvas.getAllByRole("status")).toHaveLength(2));
+    for (const toast of canvas.getAllByRole("status")) {
+      await expect(toast).toHaveTextContent(
+        "Idle timeout saved.Applies from each server's next use.",
+      );
+      const message = within(toast).getByText("Idle timeout saved.");
+      const description = within(toast).getByText("Applies from each server's next use.");
+      // Its own line, under the message, and quieter than it.
+      await expect(description.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        message.getBoundingClientRect().bottom,
+      );
+      await expect(getComputedStyle(description).color).not.toBe(getComputedStyle(message).color);
+      await expect(getComputedStyle(description).fontSize).toBe(getComputedStyle(message).fontSize);
+    }
+  },
+};
+
 /** A function slot is handed the toast's `dismiss`, for content that should close it. */
 export const DismissFromActionSlot: Story = {
   render: () => (

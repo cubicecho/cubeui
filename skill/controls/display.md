@@ -250,6 +250,7 @@ move. `ToastProvider` once near the root, then `useToast()` anywhere under it, o
 const toast = useToast();
 toast("Could not save the order.");                 // negative, the default
 toast("Saved.", "positive");                         // negative | warning | positive | info
+toast("Idle timeout saved.", "positive", { description: "Applies from each server's next use." });
 toast(`Moved ${item.title} to ${page.title}.`, "positive", {
   actionSlot: (dismiss) => (
     <Button variant="link" size="sm" className="h-auto px-0" content={`Go to ${page.title}`}
@@ -258,6 +259,9 @@ toast(`Moved ${item.title} to ${page.title}.`, "positive", {
 });
 ```
 
+- **`description`** is a second line under the message, muted: what follows from it, or the
+  reason for a failure (`{ description: error.detail }`). Keep the message the one sentence read
+  first, and do not join the two into one string. Both lines are announced.
 - **`actionSlot`** takes elements, as every slot does: a link-styled `Button`, an Undo, a note. It
   is drawn under the message, at its start, because the toast is a set width and a link beside the
   words would squeeze them to a column.
