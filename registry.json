@@ -71,7 +71,7 @@
       "name": "format",
       "type": "registry:lib",
       "title": "Format",
-      "description": "How a count, a size in bytes, a rate, a percentage, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatCompact, formatPercent, formatBytes (binary or decimal units), formatRate, formatDuration, formatDate, formatDateTime, formatAgo (by time or by calendar day) and joinStats, on Intl with no dependency.",
+      "description": "How a count, a size in bytes, a rate, a percentage, an amount of money, a duration and a date are written for a reader, and how a row of them is joined: formatCount, formatCompact, formatPercent, formatMoney, formatBytes (binary or decimal units), formatRate, formatDuration (down to milliseconds), formatDate, formatDateTime, formatAgo (by time or by calendar day, or past only) and joinStats, on Intl with no dependency.",
       "files": [
         {
           "path": "registry/lib/format.ts",
@@ -83,7 +83,7 @@
       "name": "day",
       "type": "registry:lib",
       "title": "Day",
-      "description": "The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay in the words formatDate writes. Arithmetic on UTC midnights, so a clock change never moves a day.",
+      "description": "The calendar day as `YYYY-MM-DD`, in the reader's zone or a named one: today, dayOf a moment, parseDay (nothing for a day the calendar lacks), dayToDate, addDays, daysBetween, startOfWeek, and formatDay — of a day or a moment — in the words formatDate writes, with or without the year or the weekday. Arithmetic on UTC midnights, so a clock change never moves a day.",
       "files": [
         {
           "path": "registry/lib/day.ts",
