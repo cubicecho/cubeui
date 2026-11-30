@@ -119,6 +119,7 @@ In an Expo app the table is [native/index.md](native/index.md). The import line 
 | A part of a page that shows and hides — "Show completed (3)", a raw payload — instead of `<details>` or a chevron `<button>` | `Collapsible` | [layout/cards.md](layout/cards.md#collapsible) |
 | Rows with columns — the same facts on every row, read down as well as across (web only; on native, `ListItem` rows or a `PropertyList`) | `Table` and its parts | [layout/trees-and-tables.md](layout/trees-and-tables.md#table) |
 | A form of any size | `useAppForm` and the bound fields | [forms/app-form.md](forms/app-form.md#a-form) |
+| A form field holding a `YYYY-MM-DD` day — a due date, a birthday — rather than a `Date` converted both ways | `DayField` | [forms/app-form.md](forms/app-form.md#a-form) |
 | A label, a control, a hint under it, and an error | `FormField` | [forms/form-field.md](forms/form-field.md#formfield-on-its-own) |
 | Two or three fields that belong on one line | `FieldRow` | [forms/app-form.md](forms/app-form.md#fields-on-one-row) |
 | A button, with a label, an icon, a link or a `loading` state | `Button` | [controls/buttons.md](controls/buttons.md#button) |

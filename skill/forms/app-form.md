@@ -52,6 +52,7 @@ The bound fields:
 | `CheckboxField`, `SwitchField` | `boolean` | `@cubeui/app-form` |
 | `ComboboxField` | `string`, or `string \| null` with `clearable`; `string[]` with `multiple` | `@cubeui/app-form` |
 | `DateField` | `Date \| null` | `@cubeui/date-field` |
+| `DayField` | `Day \| null`: a `YYYY-MM-DD` string | `@cubeui/date-field` |
 | `DateRangeField` | `DateRange \| null` | `@cubeui/date-field` |
 | `RadioGroupField` | `string` | `@cubeui/radio-group-field` |
 | `ColorField` | `string` | `@cubeui/color-field` |
@@ -84,6 +85,28 @@ installs `@cubeui/app-form` and pulls in no cmdk, no `react-day-picker`.
 `type="number"` prop on `InputField`, and why `DateRangeField` is not a `range` prop on
 `DateField` — a prop cannot narrow `name`, because the constraint on `name` is fixed before the
 props are read.
+
+**A day with no time is `DayField`.** A due date, a birthday or a day an API sends as
+`"2026-09-03"` is a `Day` (`@/lib/day`), and its field is `DayField`, not a `DateField` with a
+conversion each way at the call site:
+
+```tsx
+const form = useAppForm({ defaultValues: { dueOn: task.dueOn as Day | null }, onSubmit });
+
+<DayField form={form} name="dueOn" label="Due" />
+```
+
+It is `DateField`'s `DatePicker` without `showTime`. It reads the field with `parseDay`, so `""`
+or a day the calendar lacks shows the placeholder, and writes the day picked as `YYYY-MM-DD` and
+`null` on Clear; pass `clearable={false}` for a day the field cannot be without. `name` is checked
+against a string field, so `<DayField name="dueAt">` over a `Date` is a build error, as
+`<DateField name="dueOn">` over a string is. Do not write `dayToDate` and `dayOf` around a
+`DateField`, and do not use `InputField type="date"` for a day: its trigger is the browser's, and
+not the picker beside every other date.
+
+Every date field's trigger is named by its label **and** its date — "Due September 3rd, 2026" —
+through `aria-labelledby` on the label's id, so a screen reader hears what the field is and what
+it holds.
 
 What you do **not** write, at any field, ever:
 

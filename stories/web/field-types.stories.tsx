@@ -7,7 +7,7 @@ import {
   SelectField,
   useAppForm,
 } from "@/components/app-form";
-import { DateField, DateRangeField } from "@/components/date-field";
+import { DateField, DateRangeField, type Day, DayField } from "@/components/date-field";
 import type { DateRange } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 
@@ -254,5 +254,69 @@ export const RequiredDate: Story = {
     const window = canvas.getByRole("button", { name: /Window/ });
     await expect(window).not.toHaveAttribute("aria-required");
     await expect(window).toHaveAccessibleDescription("Required");
+  },
+};
+
+function DayForm() {
+  const form = useAppForm({
+    defaultValues: {
+      dueAt: new Date(2026, 8, 3, 14, 30) as Date | null,
+      dueOn: "2026-09-03" as Day | null,
+    },
+    onSubmit: () => {},
+  });
+  return (
+    <div className="grid w-[320px] gap-4">
+      <DateField form={form} name="dueAt" label="Due at" />
+      <DayField form={form} name="dueOn" label="Due on" />
+      <form.Subscribe selector={(state) => state.values.dueOn}>
+        {(dueOn) => <output aria-label="Stored day">{String(dueOn)}</output>}
+      </form.Subscribe>
+    </div>
+  );
+}
+
+/**
+ * The trigger is named by the label **and** the date (#571): a screen reader hears "Due on
+ * September 3rd, 2026", where the `<label htmlFor>` alone made it "Due on" and dropped the date.
+ */
+export const ADateFieldIsNamedByItsDate: Story = {
+  args: {},
+  render: () => <DayForm />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Due at September 3rd, 2026" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Due on September 3rd, 2026" })).toBeVisible();
+    // The label still points at the trigger.
+    await expect(canvas.getByLabelText(/^Due on/)).toHaveAttribute(
+      "data-slot",
+      "date-picker-trigger",
+    );
+  },
+};
+
+/**
+ * `DayField` holds a `YYYY-MM-DD` string: it reads one, writes the day picked as one, and writes
+ * `null` on Clear — no conversion at the call site.
+ */
+export const ADayFieldHoldsADayString: Story = {
+  args: {},
+  render: () => <DayForm />,
+  play: async ({ canvas }) => {
+    const stored = () => canvas.getByLabelText("Stored day");
+    const trigger = () => canvas.getByRole("button", { name: /^Due on/ });
+    await expect(trigger()).toHaveTextContent("September 3rd, 2026");
+
+    await userEvent.click(trigger());
+    await userEvent.click(within(await screen.findByRole("dialog")).getByText("15"));
+    await waitFor(() => expect(stored()).toHaveTextContent("2026-09-15"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(trigger()).toHaveAccessibleName("Due on September 15th, 2026");
+
+    await userEvent.click(trigger());
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: /Clear/ }),
+    );
+    await waitFor(() => expect(stored()).toHaveTextContent("null"));
+    await expect(trigger()).toHaveAccessibleName("Due on Pick a date");
   },
 };

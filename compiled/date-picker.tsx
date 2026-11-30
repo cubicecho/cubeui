@@ -25,7 +25,7 @@
  * with a visible change on one side; porting this was not the place for it.
  */
 import { format as formatDateFns } from "date-fns";
-import type { AriaAttributes, ComponentProps, ReactNode } from "react";
+import type { AriaAttributes, ComponentProps } from "react";
 import { useId, useRef, useState } from "react";
 // `DateRange` comes from the registry's own calendar contract, not react-day-picker: the native
 // `Calendar` implements the same shape and cannot import from a web library.
@@ -96,10 +96,17 @@ const ONE_LINE = "truncate";
  * between the two, which is what all three of the pickers this replaces were. React Native takes
  * `id`, `aria-label` and `aria-labelledby`; the other three are web only, on the trigger.
  */
-type PickerAria = Pick<
-  AriaAttributes,
-  "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-required"
-> & {
+type PickerAria = Pick<AriaAttributes, "aria-describedby" | "aria-invalid" | "aria-required"> & {
+  /**
+   * The field's name. The trigger is named by it and the date after it — `"Due"` makes it
+   * `"Due, September 15th, 2026"`, or `"Due, Pick a date"` while empty — as `DateTimeInput`'s is.
+   */
+  "aria-label"?: string | undefined;
+  /**
+   * The field's name by reference — the id of the `Label` above it. The trigger takes it followed
+   * by a reference to its own date text, so it is named "Due September 15th, 2026".
+   */
+  "aria-labelledby"?: string | undefined;
   /**
    * The trigger's id: what a `FieldLabel htmlFor` points at on the web, and a target for
    * `aria-labelledby` on device.
@@ -111,19 +118,24 @@ type PickerTriggerProps = PickerAria & {
   empty: boolean;
   disabled?: boolean | undefined;
   className?: string | undefined;
-  /** An id for the value's own text, for an `aria-labelledby` that names the trigger by it. */
-  valueId?: string | undefined;
-  children: ReactNode;
+  /** The value as the trigger reads it, or the placeholder: its text, and half of its name. */
+  children: string;
 };
 
 /**
  * The field-looking button a picker opens from: the value (or the placeholder) in normal weight on
  * one line, the calendar icon trailing. Exported for `DateTimeInput`, so the two date triggers are
  * one control and not two that drift.
+ *
+ * It names itself by the field **and** the value. A name on a button replaces its contents, so an
+ * `aria-label` of "Due" handed straight on made the trigger "Due" and dropped the date — the part
+ * of the field that changes (#571). So an `aria-label` is composed with the value's text, "Due,
+ * September 15th, 2026", which iOS reads too, and an `aria-labelledby` is followed by a reference
+ * to the value's own text. `DatePicker`, `DateRangePicker` and `DateTimeInput` all name their
+ * trigger this way because the composing is here, once.
  */
 export function PickerTrigger({
   empty,
-  valueId,
   disabled,
   className,
   children,
@@ -138,6 +150,7 @@ export function PickerTrigger({
   // one. So "required" reaches it the way a hint does: a hidden word the trigger is described by.
   // The label's asterisk is decoration and stays out of the accessibility tree.
   const requiredId = useId();
+  const valueId = useId();
   const required = ariaRequired === true || ariaRequired === "true";
   const describedBy = [ariaDescribedBy, required ? requiredId : undefined]
     .filter(Boolean)
@@ -150,8 +163,8 @@ export function PickerTrigger({
           variant="outline"
           disabled={disabled}
           id={id}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy}
+          aria-label={ariaLabel ? `${ariaLabel}, ${children}` : undefined}
+          aria-labelledby={ariaLabelledBy ? `${ariaLabelledBy} ${valueId}` : undefined}
           // What react-native has no prop for, in the spelling the web reads — the same arrangement
           // as `DateTimeInput`'s trigger. A bound field's hint and error reach the trigger this way.
           {...{

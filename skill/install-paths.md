@@ -54,7 +54,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `combobox` | both | `components/combobox.tsx` | `import { Combobox } from "@/components/combobox"` |
 | `confirm-button` | both | `components/confirm-button.tsx` | `import { ConfirmButton } from "@/components/confirm-button"` |
 | `control` | web | a set: `button`, `calendar`, `checkbox`, `color-picker`, `combobox`, `command`, `confirm-button`, `copy-button`, `date-picker`, `date-time-input`, `download-button`, `file-picker`, `input`, `key-value-editor`, `load-more-button`, `menu`, `password-input`, `period-stepper`, `radio-group`, `search-input`, `secret-reveal`, `segmented`, `select`, `status-badge`, `switch`, `switch-field`, `tabs`, `textarea`, `theme-picker`, `toggle-chip` | — (import from each item) |
-| `date-field` | web | `components/date-field.tsx` | `import { DateField, DateRangeField, combineDateAndTime, DatePicker, DateRangePicker, setTime } from "@/components/date-field"` |
+| `date-field` | web | `components/date-field.tsx` | `import { DateField, DayField, DateRangeField, combineDateAndTime, DatePicker, DateRangePicker, … 1 more } from "@/components/date-field"` |
 | `date-picker` | both | `components/date-picker.tsx` | `import { combineDateAndTime, setTime, PickerTrigger, ClearRow, DatePicker, DateRangePicker } from "@/components/date-picker"` |
 | `day` | both | `lib/day.ts` | `import { dayOf, today, parseDay, dayToDate, addDays, daysBetween, … 2 more } from "@/lib/day"` |
 | `description-list` | both | `components/description-list.tsx` | `import { DescriptionList, PropertyRow } from "@/components/description-list"` |

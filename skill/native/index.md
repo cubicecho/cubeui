@@ -54,6 +54,7 @@ its badges with the buttons in `actionSlot`.
 | An empty list *inside* something — a card, a sidebar section, a popover: one muted line, optional small icon and action, never a heading — see [layout/lists.md](../layout/lists.md#empty-states) | `EmptyState compact` | `@cubeui/empty-state` |
 | A form of any size — see [forms/native.md](../forms/native.md#on-react-native) | `useAppForm`, `Form` and its bound fields | `@cubeui/form` |
 | A date or date and time, bound to a form field | `DateTimeField` | `@cubeui/date-time-field` |
+| A `YYYY-MM-DD` day with no time, bound to a form field — see [forms/native.md](../forms/native.md#on-react-native) | `DayField` | `@cubeui/date-time-field` |
 | A colour, bound to a form field | `ColorField` | `@cubeui/color-picker-field` |
 | Several of a list, bound to a form field | `ComboboxField multiple` | `@cubeui/combobox-field` |
 | One of a long, fetched or annotated list, bound to a form field — searchable, and `clearable` for a choice that may be left unmade | `ComboboxField` | `@cubeui/combobox-field` |
