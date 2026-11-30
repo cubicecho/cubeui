@@ -1,6 +1,10 @@
 # cubeui layout: Property lists, setting rows and stat tiles
 
+`PropertyList` for read-only facts, `SettingRow` for a settings page, and `StatTile` for one figure.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
+
+**Contents:** [Property lists](#property-lists) · [Setting rows](#setting-rows) · [Stat tiles](#stat-tiles)
 
 ## Property lists
 

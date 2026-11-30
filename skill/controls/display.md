@@ -1,5 +1,7 @@
 # cubeui controls: Colour, dots and alerts
 
+The parts that show something: `ColorDot` and readable colours, the status dot, `Alert`, `Spinner`, toasts, `Skeleton` and `Separator`.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares. A removable badge and `StatusBadge` are in [badges.md](badges.md).
 
 **Contents**

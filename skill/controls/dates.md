@@ -1,5 +1,7 @@
 # cubeui controls: Dates, and numbers as text
 
+`DatePicker`, `DateRangePicker`, `DateTimeInput` and `PeriodStepper`, and the helpers that write numbers, sizes, dates and calendar days as text.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
 **Contents:** [Date and date range](#date-and-date-range) · [Period stepper](#period-stepper) ·

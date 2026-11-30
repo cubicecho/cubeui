@@ -1,5 +1,7 @@
 # cubeui controls
 
+What every cubeui control shares: which half it is on, and how hover, focus, chosen, disabled, elevation and motion are drawn.
+
 Read [SKILL.md](../SKILL.md) first, and [vocabulary.md](../vocabulary.md) before writing a slot
 prop. These are the controls, not the shells: each one is a real
 control with a real accessible name, usable on its own or inside a `FormField`. Every one of them
@@ -28,6 +30,8 @@ The native choosing table is [native/index.md](../native/index.md).
 | [progress.md](progress.md) | `Progress`, `BreakdownBar` |
 | [display.md](display.md) | `ColorDot`, the status dot, `Alert`, `Spinner`, `Toast`, `Skeleton`, `Separator` |
 | [theme.md](theme.md) | `ThemePicker`, `useThemePreference`, `usePalettePreference`, `PaletteProvider`, and the type and spacing scale |
+
+**Contents:** [Hover, focus, chosen and disabled](#hover-focus-chosen-and-disabled)
 
 ## Hover, focus, chosen and disabled
 

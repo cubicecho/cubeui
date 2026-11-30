@@ -55,6 +55,12 @@ jobs:
           check registry.json public/r/native
           exit $missing
 
+      # llms.txt is generated here and never committed. It is served at the root of the site with
+      # skill/, which it indexes, beside it; the script refuses an index naming a page that the
+      # site would not hold.
+      - name: The agent docs, into the deployed tree
+        run: npm run llms:publish
+
       # The Storybook, deployed beside the registry at `/storybook`, so a consuming app can
       # compose it into its own sidebar with one `refs` entry and read a component's stories
       # next to the domain component built from it. Built here rather than committed: it is

@@ -1,5 +1,7 @@
 # cubeui controls: Combobox and segmented control
 
+`SegmentedGroup` for a row of pills, and `Combobox` for a select, a searched picker or several values at once.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
 **Contents**

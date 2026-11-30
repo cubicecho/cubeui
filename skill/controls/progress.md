@@ -1,5 +1,7 @@
 # cubeui controls: Progress and breakdowns
 
+`Progress` for how much is done, and `BreakdownBar` for a whole split into its parts.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
 **Contents**

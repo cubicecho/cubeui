@@ -1,5 +1,7 @@
 # The slot vocabulary
 
+The words every cubeui component shares: what a prop ending in `Slot` takes, and what each prop name means, layer by layer.
+
 Part of the cubeui skill. Read [SKILL.md](SKILL.md) first for which half you are in and which
 component owns the shape; read this before writing any slot prop — anything ending in `Slot` —
 or any of the words below on a cubeui component.

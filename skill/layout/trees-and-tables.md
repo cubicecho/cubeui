@@ -1,5 +1,7 @@
 # cubeui layout: File trees and tables
 
+`FileTree` for files and folders, and the web-only `Table`.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 
 ### FileTree

@@ -1,5 +1,7 @@
 # cubeui controls: Buttons
 
+`Button`, icon-only buttons, `LoadMoreButton`, and `ConfirmButton` for an action that destroys something.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
 **Contents**

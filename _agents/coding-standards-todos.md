@@ -1,7 +1,7 @@
 # Coding standards ledger
 
 Findings from the `coding-standards` skill's refactor workflow. This file lives at
-`.agents/coding-standards-todos.md`. IDs are stable — don't renumber when items are removed.
+`_agents/coding-standards-todos.md`. IDs are stable — don't renumber when items are removed.
 `(unverified)` marks items inferred from a count or a pattern rather than confirmed hit by hit.
 Nothing here is implemented until approved.
 
@@ -18,11 +18,11 @@ with them.
 Surveyed again 2026-11-06 at `d786929` (branch `refactor/layouts`): the 29 files of
 `registry/layout/` (7,359 lines), the primitives they build on, and how the 19 apps that
 install cubeui use them. Baseline: `npm run check` green, 656 tests in 122 files. The model is
-`.agents/domain-model.md`.
+`_agents/domain-model.md`.
 
 ## Model changes
 
-Approved at Gate 1 on 2026-11-06. Each is written into `.agents/domain-model.md` by the commit
+Approved at Gate 1 on 2026-11-06. Each is written into `_agents/domain-model.md` by the commit
 that makes it true.
 
 | ID | Change | Why it is simpler | Status |

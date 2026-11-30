@@ -1,5 +1,7 @@
 # cubeui layout: Pages, page shells and grids
 
+`PageLayout` for a whole page, `HeaderContentFooter` for chrome round a body that scrolls, and `GridLayout` for equal cells.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 The title block on its own is in [page-headers.md](page-headers.md#page-headers), and a page that is
 one card in the middle of the screen is in [centered-pages.md](centered-pages.md#centered-pages).

@@ -1,5 +1,7 @@
 # cubeui layout: Centered pages
 
+`CenteredCardLayout`, a page that is one card in the middle of the screen.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 
 ## Centered pages

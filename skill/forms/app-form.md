@@ -1,5 +1,7 @@
 # cubeui forms: Forms
 
+`useAppForm` and the bound fields on the web: a whole form, fields on one row, a form in a dialog, and a field the registry does not ship.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every form here shares.
 
 **Contents**

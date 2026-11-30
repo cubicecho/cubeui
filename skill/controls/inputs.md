@@ -1,5 +1,7 @@
 # cubeui controls: Inputs
 
+`Input` with an icon or fixed text inside it, `SearchInput`, `PasswordInput`, `FilePicker`, and fields the browser can fill.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
 **Contents**

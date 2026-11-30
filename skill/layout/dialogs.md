@@ -1,6 +1,10 @@
 # cubeui layout: Dialogs
 
+`DialogLayout`: a modal whose body scrolls, and its guard for unsaved changes.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
+
+**Contents:** [Dialogs](#dialogs)
 
 ## Dialogs
 

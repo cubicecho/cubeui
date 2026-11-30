@@ -510,8 +510,8 @@ function findHandMapped(sourceFile) {
 /**
  * The public API, renamed to the names the platform actually has.
  *
- * A compiled `<Button>` renders a `<button>`, so it takes `onClick`. This is a real fork and the
- * README records it as an open decision, because the other answer — keeping `onPress` on the web
+ * A compiled `<Button>` renders a `<button>`, so it takes `onClick`. This is a real fork, settled as
+ * decision 6 in `docs/history.md`, because the other answer — keeping `onPress` on the web
  * half so one call site works on both platforms — is also defensible. What settled it for now:
  * every compiled component inherits its props from `ComponentPropsWithoutRef<"button">`, which
  * already *has* `onClick`, so keeping `onPress` would mean an `Omit` and a hand-written adapter on

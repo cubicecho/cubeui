@@ -1,5 +1,7 @@
 # cubeui layout
 
+What every cubeui shell shares: both halves from one source, how a slot lays out its children, the heading rhythm, and what does not belong in a shell.
+
 Read [SKILL.md](../SKILL.md) first for the "no children" rule, and
 [vocabulary.md](../vocabulary.md) for the slot vocabulary. Neither is repeated here.
 

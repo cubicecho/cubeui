@@ -1,5 +1,7 @@
 # cubeui layout: Cards, sections and disclosures
 
+`CardLayout` for a titled panel, `Section` for a heading over a group, and `Collapsible` for a part that shows and hides.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 
 **Contents**

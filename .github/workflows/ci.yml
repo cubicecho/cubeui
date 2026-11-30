@@ -41,9 +41,15 @@ jobs:
       - name: Lint and format
         run: npm run lint
 
+      # The index `pages.yml` deploys, written and held to its links here so a PR finds out. It
+      # comes before the docs check, which follows the links of an llms.txt that is there.
+      - name: The agent docs generate, and the site would hold every page
+        run: npm run llms:publish
+
       # Rule 2 of docs/component-conventions.md and skill/vocabulary.md are the same
       # list in two voices. They drifted by five words on cubeui before anything compared them.
-      - name: The conventions and the skill agree on the vocabulary
+      # `agent-docs check` holds the README, AGENTS.md and the skill's files to the agent docs standard.
+      - name: The conventions and the skill agree, and the docs are in shape
         run: npm run docs:check
 
       - name: Build the registry
@@ -83,7 +89,7 @@ jobs:
         run: npm test
 
       # The stories are the compiler's evidence. If one stops building, the
-      # Stage 0 verdict in the README is no longer backed by anything.
+      # Stage 0 verdict in docs/history.md is no longer backed by anything.
       - name: Storybook builds
         run: npm run build-storybook
 

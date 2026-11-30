@@ -353,7 +353,7 @@ ${EXAMPLES.map(
 
 <div class="note">
   <strong>On a Vite app, put <code>compilerOptions.paths</code> in the root
-  <code>tsconfig.json</code> too.</strong> <code>npm create vite</code> writes them into
+  <code>tsconfig.json</code> too.</strong> A Vite app keeps its compiler options in
   <code>tsconfig.app.json</code>; the shadcn CLI reads only the root file, finds no
   <code>@/</code> alias, and resolves it as a relative path — so the install writes a literal
   <code>@/</code> directory at your project root and reports success.
@@ -363,7 +363,7 @@ ${EXAMPLES.map(
   <strong>Upgrading from the web-only cubeui?</strong> <code>@cubeui/form</code> is now the
   <code>Form</code> component, installed at <code>components/ui/form.tsx</code>; the old bundle of
   form items is <code>@cubeui/form-set</code>. The primitives now install over shadcn's own. The
-  <a href="https://github.com/cubicecho/cubeui#upgrading-from-the-pre-native-cubeui">migration
+  <a href="https://github.com/cubicecho/cubeui/blob/main/skill/migrating.md">migration
   notes</a> list every change.
 </div>
 
@@ -423,6 +423,7 @@ refs: { cubeui: { title: "cubeui", url: "${HOST}/storybook" } }</code></pre>
   <a href="${HOST}/storybook/">the Storybook</a> ·
   <a href="${GALLERY_WEB}">everything on the web</a> ·
   <a href="${GALLERY_MOBILE}">everything on mobile</a> ·
+  <a href="${HOST}/llms.txt">llms.txt, for agents</a> ·
   <a href="${HOST}/r/registry.json">the DOM registry index</a> ·
   <a href="${HOST}/r/native/registry.json">the Expo one</a> ·
   part of <a href="https://cubicecho.com">cubicecho</a>

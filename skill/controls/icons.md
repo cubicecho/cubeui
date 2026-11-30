@@ -1,6 +1,10 @@
 # cubeui controls: Icons
 
+`@cubeui/icons`, the one import for icons on both halves.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
+
+**Contents:** [Icons](#icons)
 
 ## Icons
 
