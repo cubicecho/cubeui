@@ -1699,8 +1699,8 @@
       "name": "date-time-field",
       "type": "registry:ui",
       "title": "Date Time Field",
-      "description": "`DateTimeInput` bound to a `Date | null` form field, named by its label and its date: \"Due September 15th, 2026\". Its own item for the weight of the calendar.",
-      "registryDependencies": ["@cubeui/date-time-input", "@cubeui/form"],
+      "description": "`DateTimeInput` bound to a `Date | null` form field, or as `DayField` to a `YYYY-MM-DD` day, named by its label and its date: \"Due September 15th, 2026\". Its own item for the weight of the calendar.",
+      "registryDependencies": ["@cubeui/date-time-input", "@cubeui/day", "@cubeui/form"],
       "files": [
         {
           "path": "registry/ui/date-time-field.tsx",

@@ -129,7 +129,6 @@ export function DateTimeInput(props: DateTimeInputProps) {
   const withTime = mode === "datetime";
   const [open, setOpen] = useState(false);
   const timeId = useId();
-  const valueId = useId();
   const valueText = value ? format(value, "PPP") : placeholder;
 
   function commit(next: Date) {
@@ -191,13 +190,10 @@ export function DateTimeInput(props: DateTimeInputProps) {
           id={id}
           empty={!value}
           disabled={disabled}
-          valueId={valueId}
-          // A name on a button replaces its contents, so a bare "Due" would drop the date — the
-          // part of the field that changes. Both are in the name instead: an `aria-label` is
-          // composed with the value text, which iOS reads too, and a reference is followed by one
-          // to the value text. `htmlFor` alone cannot do this — see the skill.
-          aria-label={ariaLabel ? `${ariaLabel}, ${valueText}` : undefined}
-          aria-labelledby={ariaLabelledBy ? `${ariaLabelledBy} ${valueId}` : undefined}
+          // The trigger composes the name with the date itself, so "Due" is read as "Due,
+          // September 15th, 2026". `htmlFor` alone cannot do this — see the skill.
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
@@ -205,7 +201,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
         >
           {valueText}
         </PickerTrigger>
-        <PopoverContent className="w-auto gap-0 p-0" align="start">
+        <PopoverContent align="start" aria-label={placeholder} className="w-auto gap-0 p-0">
           <Calendar
             selected={value ?? undefined}
             onSelect={handleDateSelect}

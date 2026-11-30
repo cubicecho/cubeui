@@ -1,5 +1,6 @@
 /**
- * `DateTimeInput`, bound to a form field holding a `Date | null`.
+ * `DateTimeInput`, bound to a form field holding a `Date | null` — or, as `DayField`, a
+ * `YYYY-MM-DD` string.
  *
  * Its own item rather than another export of `@cubeui/form`, for the weight of what it imports: a
  * calendar and `date-fns` on device, `react-day-picker` in the compiled half. A form of plain
@@ -15,10 +16,12 @@
  * </form.AppField>
  * ```
  *
- * Or on `field.*`, with `createAppForm({ DateTimeField })`, or as one line with `bindToForm`.
+ * Or on `field.*`, with `createAppForm({ DateTimeField, DayField })`, or as one line with
+ * `bindToForm`.
  */
 import { DateTimeInput } from "@/components/ui/date-time-input";
 import { type FieldProps, FieldWrapper, splitProps, useFieldContext } from "@/components/ui/form";
+import { type Day, dayOf, dayToDate, parseDay } from "@/lib/day";
 
 type DateTimeFieldProps = FieldProps & {
   /** `"datetime"` (default) draws the time box beside the date; `"date"` is a day at midnight. */
@@ -29,11 +32,37 @@ type DateTimeFieldProps = FieldProps & {
   placeholder?: string | undefined;
 };
 
+type ControlOptions = Pick<DateTimeFieldProps, "mode" | "clearable" | "placeholder">;
+
+/**
+ * The `DateTimeInput` both fields draw, over a value already read as a `Date`.
+ *
+ * `DateTimeInput` only takes `null` when it is `clearable`. An empty field that did not ask for
+ * Clear still has to show its placeholder, so it goes through the clearable branch while it is
+ * empty — which draws no Clear row, because there is nothing to clear.
+ */
+function dateControl(
+  value: Date | null,
+  commit: (next: Date | null) => void,
+  { mode, clearable = false, placeholder }: ControlOptions,
+) {
+  return clearable || value === null ? (
+    <DateTimeInput
+      mode={mode}
+      placeholder={placeholder}
+      clearable
+      value={value}
+      onChange={commit}
+    />
+  ) : (
+    <DateTimeInput mode={mode} placeholder={placeholder} value={value} onChange={commit} />
+  );
+}
+
 /** A `DateTimeInput` bound to a form field holding a `Date | null`. */
 export function DateTimeField(props: DateTimeFieldProps) {
-  const [fieldProps, { mode, clearable = false, placeholder }] = splitProps(props);
+  const [fieldProps, options] = splitProps(props);
   const field = useFieldContext<Date | null>();
-  const value = field.state.value ?? null;
 
   function commit(next: Date | null) {
     field.handleChange(next);
@@ -42,23 +71,35 @@ export function DateTimeField(props: DateTimeFieldProps) {
     field.handleBlur();
   }
 
-  // `DateTimeInput` only takes `null` when it is `clearable`. An empty field that did not ask for
-  // Clear still has to show its placeholder, so it goes through the clearable branch while it is
-  // empty — which draws no Clear row, because there is nothing to clear.
-  const control =
-    clearable || value === null ? (
-      <DateTimeInput
-        mode={mode}
-        placeholder={placeholder}
-        clearable
-        value={value}
-        onChange={commit}
-      />
-    ) : (
-      <DateTimeInput mode={mode} placeholder={placeholder} value={value} onChange={commit} />
-    );
-
+  const control = dateControl(field.state.value ?? null, commit, options);
   return <FieldWrapper asGroup {...fieldProps} controlSlot={control} />;
 }
 
-export type { DateTimeFieldProps };
+type DayFieldProps = FieldProps & Omit<DateTimeFieldProps, keyof FieldProps | "mode">;
+
+/**
+ * A day, bound to a form field holding a `YYYY-MM-DD` string (`Day | null`): `DateTimeInput` in
+ * `mode="date"`, read with `parseDay` and written as the day picked.
+ *
+ * Its own field rather than a `mode` of `DateTimeField` because the value is another type, so a
+ * `bindToForm<DayFieldProps, Day>` checks `name` against a string field and a form stops
+ * converting between `Date` and `Day` both ways. A value that is not a day on the calendar — `""`
+ * from a fresh form — is drawn as no day.
+ */
+export function DayField(props: DayFieldProps) {
+  const [fieldProps, options] = splitProps(props);
+  const field = useFieldContext<Day | null>();
+  const day = parseDay(field.state.value);
+
+  function commit(next: Date | null) {
+    // A picked day is committed at its local midnight, so the local day is the one pressed.
+    field.handleChange(next === null ? null : (dayOf(next) ?? null));
+    field.handleBlur();
+  }
+
+  const value = day === undefined ? null : dayToDate(day);
+  const control = dateControl(value, commit, { ...options, mode: "date" });
+  return <FieldWrapper asGroup {...fieldProps} controlSlot={control} />;
+}
+
+export type { DateTimeFieldProps, DayFieldProps };

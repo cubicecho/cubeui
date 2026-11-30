@@ -17,6 +17,8 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
+| `aria-label` | `string` |  | The field's name. The trigger is named by it and the date after it — `"Due"` makes it `"Due, September 15th, 2026"`, or `"Due, Pick a date"` while empty — as `DateTimeInput`'s is. |
+| `aria-labelledby` | `string` |  | The field's name by reference — the id of the `Label` above it. The trigger takes it followed by a reference to its own date text, so it is named "Due September 15th, 2026". |
 | `id` | `string` |  | The trigger's id: what a `FieldLabel htmlFor` points at on the web, and a target for `aria-labelledby` on device. |
 | `value` | `Date \| null` |  | The chosen day, or `null` (or `undefined`) for none, when the trigger reads `placeholder`. |
 | `onValueChange` (required) | `((value: Date \| null) => void)` |  | Told the new day when the reader picks one, and `null` when they clear it. |
@@ -36,6 +38,8 @@ Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](ind
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
+| `aria-label` | `string` |  | The field's name. The trigger is named by it and the date after it — `"Due"` makes it `"Due, September 15th, 2026"`, or `"Due, Pick a date"` while empty — as `DateTimeInput`'s is. |
+| `aria-labelledby` | `string` |  | The field's name by reference — the id of the `Label` above it. The trigger takes it followed by a reference to its own date text, so it is named "Due September 15th, 2026". |
 | `id` | `string` |  | The trigger's id: what a `FieldLabel htmlFor` points at on the web, and a target for `aria-labelledby` on device. |
 | `placeholder` | `string` | `"Pick a date range"` | What the trigger reads with no date chosen. |
 | `format` | `string` |  | How the chosen date reads on the trigger. Defaults to `PPP`, or `PPP p` with a time. |
@@ -154,8 +158,12 @@ an end does not have two boxes called "Time":
   to hear the name — it is composed with the date on device too.
 - With no name given, the trigger is read by its text — the date or the placeholder — and the
   time box is "Time", as before.
-- In a form, `DateTimeField` (`@cubeui/date-time-field`) does the `aria-labelledby` wiring for
+- In a form, `DateTimeField` or `DayField` (`@cubeui/date-time-field`) does the `aria-labelledby` wiring for
   you — see [forms/native.md](../forms/native.md#on-react-native).
+
+`DatePicker` and `DateRangePicker` name their trigger the same way. Pass the field's name alone,
+never the date with it: `aria-label={`Due, ${date}`}` reads the date twice. A test finds the
+trigger by `/^Due/`, or by the whole name, not by `"Due"`.
 
 `DatePicker` is the richer one — `format`, `disabledDates`, `calendarProps`, a range picker, and
 a `FormField`'s `aria-*` on the trigger — and takes `onValueChange`.

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, screen, userEvent, waitFor } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   combineDateAndTime,
   DatePicker,
@@ -125,7 +125,9 @@ export const TheCalendarFollowsTheTheme: Story = {
   args: { initial: JUNE_10 },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Due date/ }));
-    const day = await screen.findByRole("button", { name: /June 10th, 2026/ });
+    const day = await within(await screen.findByRole("dialog")).findByRole("button", {
+      name: /June 10th, 2026/,
+    });
     const grid = day.closest(".rdp-root");
     const chevron = grid?.querySelector(".rdp-chevron");
     if (!grid || !chevron) {

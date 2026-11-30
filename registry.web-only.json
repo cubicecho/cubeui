@@ -87,8 +87,13 @@
       "name": "date-field",
       "type": "registry:component",
       "title": "Date Field",
-      "description": "A date and a date range as one line each, over fields the compiler checked hold a Date and a DateRange.",
-      "registryDependencies": ["@cubeui/app-form", "@cubeui/date-picker", "@cubeui/form-field"],
+      "description": "A date, a `YYYY-MM-DD` day and a date range as one line each, over fields the compiler checked hold a Date, a day string and a DateRange.",
+      "registryDependencies": [
+        "@cubeui/app-form",
+        "@cubeui/date-picker",
+        "@cubeui/day",
+        "@cubeui/form-field"
+      ],
       "files": [
         {
           "path": "registry/web/date-field.tsx",

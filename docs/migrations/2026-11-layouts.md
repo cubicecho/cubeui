@@ -357,6 +357,12 @@ to add them.
   `DateTimeInput` stay on the page background under the pointer and under focus, where they used
   to fill grey, and focus turns the edge `active`. A refused one is edged in `negative`, on both
   halves. A searchable or `multiple` `Combobox` now draws its refused edge on device too.
+- **A date trigger's name keeps its date**
+  ([#571](https://github.com/cubicecho/cubeui/issues/571)). `DatePicker` and `DateRangePicker`
+  with an `aria-label` of "Due" are now named "Due, September 15th, 2026", and a `DateField` or
+  `DateRangeField` labelled "Due" is named "Due September 15th, 2026". A test that finds the
+  trigger by the exact name `"Due"` needs `/^Due/`, and a date you put into the `aria-label`
+  yourself has to come out, or it is read twice.
 - **The palettes are retuned** ([#479](https://github.com/cubicecho/cubeui/issues/479)), so each
   theme draws the same steps and the status colours differ in lightness, not only in hue.
   - Default light: a card, popover or dialog (`secondary`) is `#F5F5F5`, a step greyer, and

@@ -3,7 +3,10 @@ import { type ComponentProps, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ColorField as CompiledColorField } from "../compiled/color-picker-field";
 import { ComboboxField as CompiledComboboxField } from "../compiled/combobox-field";
-import { DateTimeField as CompiledDateTimeField } from "../compiled/date-time-field";
+import {
+  DateTimeField as CompiledDateTimeField,
+  DayField as CompiledDayField,
+} from "../compiled/date-time-field";
 import {
   FieldRow as CompiledFieldRow,
   Form as CompiledForm,
@@ -12,7 +15,10 @@ import {
 import { SegmentedField as CompiledSegmentedField } from "../compiled/segmented-field";
 import { ColorField as NativeColorField } from "../registry/ui/color-picker-field";
 import { ComboboxField as NativeComboboxField } from "../registry/ui/combobox-field";
-import { DateTimeField as NativeDateTimeField } from "../registry/ui/date-time-field";
+import {
+  DateTimeField as NativeDateTimeField,
+  DayField as NativeDayField,
+} from "../registry/ui/date-time-field";
 import {
   FieldRow as NativeFieldRow,
   Form as NativeForm,
@@ -38,12 +44,14 @@ const SWATCHES = ["#ef4444", "#22c55e", "#3b82f6"];
 
 const native = nativeCreateAppForm({
   DateTimeField: NativeDateTimeField,
+  DayField: NativeDayField,
   ColorField: NativeColorField,
   ComboboxField: NativeComboboxField,
   SegmentedField: NativeSegmentedField,
 });
 const compiled = compiledCreateAppForm({
   DateTimeField: CompiledDateTimeField,
+  DayField: CompiledDayField,
   ColorField: CompiledColorField,
   ComboboxField: CompiledComboboxField,
   SegmentedField: CompiledSegmentedField,
@@ -131,6 +139,60 @@ export const Fields: Story = {
       // The swatch row is a radiogroup, which a `<label>` cannot name; the label's id does.
       await expect(half.getByRole("radiogroup", { name: "Colour" })).toBeInTheDocument();
       await expect(half.getByRole("button", { name: "Save" })).toBeEnabled();
+    }
+  },
+};
+
+function DayForm({ kit }: { kit: Kit }) {
+  const { useAppForm, Form } = kit;
+  const form = useAppForm({
+    defaultValues: { dueOn: "2026-09-03" as string | null },
+    onSubmit: () => {},
+  });
+  return (
+    <form.AppForm>
+      <Form className="flex flex-col gap-4">
+        <form.AppField name="dueOn">
+          {(field) => <field.DayField label="Due on" clearable placeholder="No due date" />}
+        </form.AppField>
+        <form.Subscribe selector={(state) => state.values.dueOn}>
+          {(dueOn) => <output aria-label="Stored day">{String(dueOn)}</output>}
+        </form.Subscribe>
+      </Form>
+    </form.AppForm>
+  );
+}
+
+/**
+ * `DayField` holds a `YYYY-MM-DD` string (#571): it reads one, writes the day picked as one and
+ * `null` on Clear, so a form keeps the day an API sends and converts nothing.
+ */
+export const ADayFieldHoldsADayString: Story = {
+  render: () => (
+    <SideBySide native={<DayForm kit={NATIVE} />} compiled={<DayForm kit={COMPILED} />} />
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    for (const half of halves(canvasElement)) {
+      const stored = () => half.getByRole("status", { name: "Stored day" });
+      const trigger = () => half.getByRole("button", { name: /^Due on/ });
+      await expect(trigger()).toHaveAccessibleName("Due on September 3rd, 2026");
+
+      await userEvent.click(trigger());
+      await userEvent.click(
+        within(await body.findByRole("dialog", { name: "No due date" })).getByText("15"),
+      );
+      await waitFor(() => expect(stored()).toHaveTextContent("2026-09-15"));
+      await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+      await expect(trigger()).toHaveAccessibleName("Due on September 15th, 2026");
+
+      await userEvent.click(trigger());
+      await userEvent.click(
+        within(await body.findByRole("dialog")).getByRole("button", { name: /Clear/ }),
+      );
+      await waitFor(() => expect(stored()).toHaveTextContent("null"));
+      await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+      await expect(trigger()).toHaveAccessibleName("Due on No due date");
     }
   },
 };

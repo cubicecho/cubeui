@@ -89,7 +89,9 @@ function halves(canvasElement: HTMLElement) {
 
 async function assertOneDate(section: HTMLElement, name: string) {
   const half = within(section);
-  const trigger = half.getByRole("button", { name });
+  // Named by the field and the date, as `DateTimeInput` is (#571): an `aria-label` of "Due" used
+  // to replace the trigger's name, and the date dropped out of it.
+  const trigger = half.getByRole("button", { name: `${name}, September 3rd, 2026` });
   const committed = () => half.getByRole("status", { name: `${name} committed` });
   await expect(trigger).toHaveTextContent("September 3rd, 2026");
 
@@ -98,6 +100,7 @@ async function assertOneDate(section: HTMLElement, name: string) {
   await userEvent.click(within(await body().findByRole("dialog")).getByText("15"));
   await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   await waitFor(() => expect(committed()).toHaveTextContent("2026-09-15 14:30"));
+  await expect(trigger).toHaveAccessibleName(`${name}, September 15th, 2026`);
 
   // Clear is in the pane, not nested in the trigger.
   await expect(trigger.querySelectorAll("button")).toHaveLength(0);
@@ -108,6 +111,7 @@ async function assertOneDate(section: HTMLElement, name: string) {
   await waitFor(() => expect(committed()).toHaveTextContent("null"));
   await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   await expect(trigger).toHaveTextContent("Pick a date");
+  await expect(trigger).toHaveAccessibleName(`${name}, Pick a date`);
 }
 
 export const OneDateAndClear: Story = {
@@ -121,7 +125,7 @@ export const OneDateAndClear: Story = {
     const [native, compiled] = halves(canvasElement);
     // The slot `DateField`'s stories select on. The source writes it on the `Button`, which
     // react-native-web drops and the compiled `<button>` keeps.
-    await expect(within(compiled).getByRole("button", { name: "Compiled due" })).toHaveAttribute(
+    await expect(within(compiled).getByRole("button", { name: /^Compiled due/ })).toHaveAttribute(
       "data-slot",
       "date-picker-trigger",
     );
@@ -132,7 +136,7 @@ export const OneDateAndClear: Story = {
 
 async function assertTime(section: HTMLElement, name: string) {
   const half = within(section);
-  const trigger = half.getByRole("button", { name });
+  const trigger = half.getByRole("button", { name: `${name}, September 3rd, 2026 2:30 PM` });
   const committed = () => half.getByRole("status", { name: `${name} committed` });
   await expect(trigger).toHaveTextContent("2:30 PM");
 
@@ -165,7 +169,7 @@ export const WithATime: Story = {
 
 async function assertRange(section: HTMLElement, name: string) {
   const half = within(section);
-  const trigger = half.getByRole("button", { name });
+  const trigger = half.getByRole("button", { name: `${name}, Pick a date range` });
   const committed = () => half.getByRole("status", { name: `${name} committed` });
   await expect(trigger).toHaveTextContent("Pick a date range");
 
@@ -181,6 +185,7 @@ async function assertRange(section: HTMLElement, name: string) {
   await waitFor(() => expect(body().queryByRole("dialog")).toBeNull());
   await expect(committed()).toHaveTextContent("2026-09-10 00:00 to 2026-09-17 00:00");
   await expect(trigger).toHaveTextContent("Sep 10, 2026 – Sep 17, 2026");
+  await expect(trigger).toHaveAccessibleName(`${name}, Sep 10, 2026 – Sep 17, 2026`);
 }
 
 export const ARangeClosesOnTheSecondDate: Story = {
@@ -277,15 +282,19 @@ export const TriggersLookLikeFields: Story = {
     for (const half of ["Native", "Compiled"]) {
       await step(`${half}: a refused trigger is edged in negative`, async () => {
         for (const name of [`${half} refused due`, `${half} refused window`]) {
-          await expect(edge(canvas.getByRole("button", { name }))).toBe(negative);
+          await expect(edge(canvas.getByRole("button", { name: new RegExp(`^${name}, `) }))).toBe(
+            negative,
+          );
         }
         const starts = canvas.getByRole("button", { name: new RegExp(`^${half} refused starts`) });
         await expect(edge(starts)).toBe(negative);
-        await expect(edge(canvas.getByRole("button", { name: `${half} due` }))).not.toBe(negative);
+        await expect(
+          edge(canvas.getByRole("button", { name: `${half} due, Pick a date` })),
+        ).not.toBe(negative);
       });
 
       await step(`${half}: focus turns the edge active and keeps the fill`, async () => {
-        const due = canvas.getByRole("button", { name: `${half} due` });
+        const due = canvas.getByRole("button", { name: `${half} due, Pick a date` });
         await expect(fill(due)).toBe(background);
         await tabTo(due, canvasElement);
         // `waitFor`, because a button's colours transition.
@@ -293,11 +302,76 @@ export const TriggersLookLikeFields: Story = {
         await expect(fill(due)).toBe(background);
 
         // Focus wins over the refusal while it is being fixed, as it does in an input.
-        const refused = canvas.getByRole("button", { name: `${half} refused due` });
+        const refused = canvas.getByRole("button", { name: `${half} refused due, Pick a date` });
         await tabTo(refused, canvasElement);
         await waitFor(() => expect(edge(refused)).toBe(active));
         await expect(fill(refused)).toBe(background);
       });
+    }
+  },
+};
+
+function LabelledPickers({
+  Picker,
+  RangePicker,
+  half,
+}: {
+  Picker: Picker;
+  RangePicker: RangePicker;
+  half: string;
+}) {
+  const noop = () => {};
+  return (
+    <div className="flex flex-col gap-3">
+      <span id={`${half}-due-label`}>{half} due</span>
+      <Picker
+        aria-labelledby={`${half}-due-label`}
+        value={new Date(2026, 8, 3)}
+        onValueChange={noop}
+      />
+      <span id={`${half}-window-label`}>{half} window</span>
+      <RangePicker aria-labelledby={`${half}-window-label`} onValueChange={noop} />
+    </div>
+  );
+}
+
+/**
+ * `aria-labelledby` is followed by a reference to the trigger's own text, so the label above it
+ * and the date are both in the name (#571) — "Native due September 3rd, 2026" — as they are in
+ * `DateTimeInput`'s, on both halves.
+ */
+export const NamedByItsLabelAndItsDate: Story = {
+  render: () => (
+    <SideBySide
+      native={
+        <LabelledPickers
+          Picker={NativeDatePicker}
+          RangePicker={NativeDateRangePicker}
+          half="Native"
+        />
+      }
+      compiled={
+        <LabelledPickers
+          Picker={CompiledDatePicker}
+          RangePicker={CompiledDateRangePicker}
+          half="Compiled"
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const [native, compiled] = halves(canvasElement);
+    for (const [section, half] of [
+      [native, "Native"],
+      [compiled, "Compiled"],
+    ] as const) {
+      const inHalf = within(section);
+      await expect(
+        inHalf.getByRole("button", { name: `${half} due September 3rd, 2026` }),
+      ).toBeVisible();
+      await expect(
+        inHalf.getByRole("button", { name: `${half} window Pick a date range` }),
+      ).toBeVisible();
     }
   },
 };

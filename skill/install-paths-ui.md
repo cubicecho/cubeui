@@ -36,7 +36,7 @@ shells, forms, helpers and sets are in [install-paths.md](install-paths.md).
 | `confirm-dialog` | both | `components/ui/confirm-dialog.tsx` | `import { DISCARD_QUESTION, ConfirmDialog } from "@/components/ui/confirm-dialog"` |
 | `copy-button` | web | `components/ui/copy-button.tsx`; also `copy-button-base.ts`, `copy-button-view.tsx` | `import { CopyButton } from "@/components/ui/copy-button"` |
 | `copy-button` | native | `components/ui/copy-button.tsx`; also `copy-button-base.ts`, `copy-button-view.tsx`, `copy-button.web.tsx` | `import { CopyButton } from "@/components/ui/copy-button"` |
-| `date-time-field` | both | `components/ui/date-time-field.tsx` | `import { DateTimeField } from "@/components/ui/date-time-field"` |
+| `date-time-field` | both | `components/ui/date-time-field.tsx` | `import { DateTimeField, DayField } from "@/components/ui/date-time-field"` |
 | `date-time-input` | both | `components/ui/date-time-input.tsx` | `import { DateTimeInput } from "@/components/ui/date-time-input"` |
 | `debounced-value` | both | `components/ui/debounced-value.tsx` | `import { useDebouncedValue } from "@/components/ui/debounced-value"` |
 | `description-hint` | both | `components/ui/description-hint.tsx` | `import { DescribedTitle, DescriptionHint, DescriptionHintText, foldsDescription } from "@/components/ui/description-hint"` |

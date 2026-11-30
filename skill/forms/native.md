@@ -37,6 +37,7 @@ const form = useAppForm({ defaultValues: { title: "", done: false, due: null, co
 | `NumberField` | `number \| null` | `@cubeui/form` |
 | `CheckboxField`, `SwitchField` | `boolean` | `@cubeui/form` |
 | `DateTimeField` | `Date \| null` | `@cubeui/date-time-field` |
+| `DayField` | `Day \| null`: a `YYYY-MM-DD` string | `@cubeui/date-time-field` |
 | `ColorField` | `string` | `@cubeui/color-picker-field` |
 | `ComboboxField` | `string`, or `string \| null` with `clearable`; `string[]` with `multiple` | `@cubeui/combobox-field` |
 | `SegmentedField` | `string` | `@cubeui/segmented-field` |
@@ -45,6 +46,12 @@ const form = useAppForm({ defaultValues: { title: "", done: false, due: null, co
 
 Every field takes `disabled`. It is the field's, as on the web: it reaches the control, and the
 label and the description fade with it. `DateTimeField` passes it to `DateTimeInput`.
+
+A day with no time — a due date, a day an API sends as `"2026-09-03"` — is `DayField`, not a
+`DateTimeField` with `dayToDate` and `dayOf` around it: `DateTimeInput` in `mode="date"`, reading
+the field with `parseDay` (so `""` shows the placeholder) and writing the day picked, or `null` on
+Clear. It takes `clearable` and `placeholder`; add it with `createAppForm({ DayField })`. Bound
+with `bindToForm<DayFieldProps, Day>`, its `name` is checked against a string field.
 
 `useAppForm` from `@cubeui/form` has the first six. `DateTimeField` and `ColorField` are their
 own items for the weight of the calendar and the picker, as on the web; add them with
@@ -129,8 +136,9 @@ on the web `NumberField` in `@cubeui/app-form`.
 
 How each is named:
 
-- **`DateTimeField`** is `asGroup`: the trigger is `aria-labelledby` the label and then its own
-  date text — "Due September 15th, 2026". The time box is "Due time".
+- **`DateTimeField`** and **`DayField`** are `asGroup`: the trigger is `aria-labelledby` the label
+  and then its own date text — "Due September 15th, 2026". `DateTimeField`'s time box is "Due
+  time".
 - **`ColorField`**: the label is `htmlFor` the hex box; the swatch row is a `radiogroup`, which a
   label cannot name, so it takes `aria-labelledby` the label's id.
 - **`ComboboxField`, `SegmentedField`** are `asGroup`: the trigger and
