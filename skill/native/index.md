@@ -75,6 +75,7 @@ its badges with the buttons in `actionSlot`.
 | A colour-coded thing — see [controls/display.md](../controls/display.md#colour) | `ColorDot`, `Card accentColor`, `readableTextColor` | `@cubeui/color-dot`, `@cubeui/card`, `@cubeui/readable-text-color` |
 | A count, a file size, a duration, a date or "3 days ago" as text, and a row of them joined with ` · ` — see [controls/dates.md](../controls/dates.md#numbers-sizes-and-dates-as-text) | `formatCount`, `formatBytes`, `formatDuration`, `formatDate`, `formatDateTime`, `formatAgo`, `joinStats` | `@cubeui/format` |
 | A `YYYY-MM-DD` day; today kept live | `@/lib/day`, `useToday` | `@cubeui/day`, `@cubeui/today` |
+| An id for a row made here; a sign-in link; an Apollo result for `LoadState` — see [app-helpers.md](../app-helpers.md) | `newId`, `magicLinkSearch`, `queryLike` | `@cubeui/new-id`, `@cubeui/magic-link`, `@cubeui/query-like` |
 | A text field with an icon inside it — see [controls/inputs.md](../controls/inputs.md#an-icon-in-an-input) | `Input leadingSlot`, `Input trailingSlot` | `@cubeui/input` |
 | A tag picker: chips on a trigger, a searchable list in a sheet, each chip removable — see [controls/combobox.md](../controls/combobox.md#several-at-once) | `Combobox multiple` | `@cubeui/combobox` |
 | A search box; a debounced value — see [controls/inputs.md](../controls/inputs.md#search) | `SearchInput`, `useDebouncedValue` | `@cubeui/search-input` |

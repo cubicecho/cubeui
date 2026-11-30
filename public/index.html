@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cubeui — components for React Native and the DOM</title>
-<meta name="description" content="A shadcn registry of 130 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
+<meta name="description" content="A shadcn registry of 133 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   /* cubeui's default palette, inlined from tokens/palette.mjs. Values, not an import: the page
@@ -85,7 +85,7 @@
 </header>
 
 <p class="tagline">
-  A shadcn registry of 130 items, authored in React Native and compiled to plain DOM
+  A shadcn registry of 133 items, authored in React Native and compiled to plain DOM
   components. One palette, one component vocabulary, two platforms — and no react-native-web in
   the web half.
 </p>
@@ -201,7 +201,7 @@
 <h2>Items</h2>
 
 <p class="counts">
-  116 on both platforms · 14 web-only · 0 native-only.
+  119 on both platforms · 14 web-only · 0 native-only.
   Anything not marked <span class="tag tag-both">both</span> has no half on the other platform.
 </p>
 
@@ -591,6 +591,11 @@
           <td>The three rungs a list of rows climbs before it is a list of rows — failed, pending, empty — or a detail screen before its record — failed, pending, not found — with the error card and the row placeholders exported on their own.</td>
         </tr>
         <tr>
+          <th scope="row"><code>@cubeui/magic-link</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>magicLinkSearch(): the query string of a sign-in link the server handed back, for following it on this origin, or null for one that is not a URL.</td>
+        </tr>
+        <tr>
           <th scope="row"><code>@cubeui/markdown</code></th>
           <td><span class="tag tag-web" title="No React Native half — DOM only">web</span></td>
           <td>A Markdown string rendered from the theme's tokens and the registry's own primitives: a fenced block is a CodeBlock, a table the Table, a rule a Separator, a task item a read-only box in Checkbox's look. GitHub-flavoured, raw HTML never rendered, URLs filtered. Optional sections that fold by heading, wikilinks, and a resolveLink for links between an app's documents with the pending and broken looks built in.</td>
@@ -609,6 +614,11 @@
           <th scope="row"><code>@cubeui/menu</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>A popover of actions: radix DropdownMenu on web (arrow keys, typeahead, focus back on the trigger); the popover's centred sheet with menu and menuitem roles on device. A row takes an icon, a label, a trailing node and a destructive colour, and the menu closes when one is chosen. Checkbox rows toggle and keep the menu open; radio rows in a group choose one and close it.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/new-id</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>newId(): a UUIDv7 made in the browser or on the device, for a row that exists before the server answers. Works over plain HTTP, where crypto.randomUUID is undefined, and ids sort in the order they were made.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/number-draft</code></th>
@@ -669,6 +679,11 @@
           <th scope="row"><code>@cubeui/property-list</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>Read-only facts: `PropertyList` over `PropertyRow`s, each a label, a value, an optional hint under the value and an optional action beside it. A `&lt;dl&gt;` of `&lt;dt&gt;`/`&lt;dd&gt;` groups on the web, `role="list"` on device; `layout="inline"` puts labels beside values and wraps to stacked when narrow. `copyValue` draws a `CopyButton` at a row's end, and `code` draws a string value as code.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/query-like</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>queryLike(): an Apollo result in the shape LoadState reads. Pending and failed count only while there is nothing to show. Imports no data library.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/query-state</code></th>

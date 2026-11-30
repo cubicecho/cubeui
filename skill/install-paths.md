@@ -33,7 +33,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
   does not. Before adding one, move whatever the app's file of that name holds and cubeui's does
   not to a file of the app's own (`lib/app-format.ts`) and import it from there; then add the
   item, and delete the app's copies of what it now provides. The files are
-  `lib/bottom-bar.ts`, `lib/color.ts`, `lib/cubeui-theme.ts`, `lib/day.ts`, `lib/error-message.ts`, `lib/form-binding.ts`, `lib/format.ts`, `lib/frame-focus-guard.ts`, `lib/key-value.ts`, `lib/number-draft.ts`, `lib/readable-text-color.ts`, `lib/roving-focus.ts`, `lib/select-options.ts`, `lib/tree.ts`, `lib/utils.ts`.
+  `lib/bottom-bar.ts`, `lib/color.ts`, `lib/cubeui-theme.ts`, `lib/day.ts`, `lib/error-message.ts`, `lib/form-binding.ts`, `lib/format.ts`, `lib/frame-focus-guard.ts`, `lib/key-value.ts`, `lib/magic-link.ts`, `lib/new-id.ts`, `lib/number-draft.ts`, `lib/query-like.ts`, `lib/readable-text-color.ts`, `lib/roving-focus.ts`, `lib/select-options.ts`, `lib/tree.ts`, `lib/utils.ts`.
 - The import line names the value exports: components, hooks, functions and constants. The types
   are exported beside them: each `<Name>Props`, and `SlotNode` from `@/lib/utils`.
 - A name kept for one release under its old spelling is left out of its new item's line. Its old
@@ -79,9 +79,11 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `list` | both | `components/list.tsx` | `import { hasRows, List, ListRow } from "@/components/list"` |
 | `list-item` | both | `components/list-item.tsx` | `import { rowFillClass, rowPressInsetClass, rowLink, ListItemText, ListItem } from "@/components/list-item"` |
 | `load-state` | both | `components/load-state.tsx` | `import { LoadState, LoadError, RowSkeleton } from "@/components/load-state"` |
+| `magic-link` | both | `lib/magic-link.ts` | `import { magicLinkSearch } from "@/lib/magic-link"` |
 | `markdown` | web | `components/markdown.tsx` | `import { Markdown } from "@/components/markdown"` |
 | `markdown-code-editor` | web | `components/markdown-code-editor.tsx` | `import { MarkdownCodeEditor } from "@/components/markdown-code-editor"` |
 | `markdown-editor` | web | `components/markdown-editor.tsx` | `import { MarkdownEditor } from "@/components/markdown-editor"` |
+| `new-id` | both | `lib/new-id.ts` | `import { newId } from "@/lib/new-id"` |
 | `number-draft` | both | `lib/number-draft.ts` | `import { parseNumber, numberText } from "@/lib/number-draft"` |
 | `page-header` | both | `components/page-header.tsx` | `import { PageHeader } from "@/components/page-header"` |
 | `page-layout` | both | `components/page-layout.tsx` | `import { titleColumn, PageLayout } from "@/components/page-layout"` |
@@ -89,6 +91,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `password-input` | both | `components/password-input.tsx` | `import { revealLabelsFor, PasswordInput } from "@/components/password-input"` |
 | `primitive` | web | a set: `empty`, `item`, `table` | — (import from each item) |
 | `property-list` | both | `components/property-list.tsx` | `import { PropertyList, PropertyRow } from "@/components/property-list"` |
+| `query-like` | both | `lib/query-like.ts` | `import { queryLike } from "@/lib/query-like"` |
 | `query-state` | both | `components/query-state.tsx` | `import { QueryError, QueryState, RowSkeleton } from "@/components/query-state"` |
 | `readable-text-color` | both | `lib/readable-text-color.ts` | `import { INK, hexChannels, luminance, readableTextColor } from "@/lib/readable-text-color"` |
 | `route-error` | both | `components/route-error.tsx` | `import { RouteError } from "@/components/route-error"` |
