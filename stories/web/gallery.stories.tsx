@@ -267,6 +267,9 @@ const NOT_SHOWN: Record<string, string> = {
   "form-binding": "Types and one function; the form fields are bound to a form through them.",
   "number-draft": "Two functions; NumberField reads the text being typed with them.",
   "select-options": "Types and functions; the selects read their options list through them.",
+  "new-id": "A function; it makes an id.",
+  "magic-link": "A function; it reads a sign-in link.",
+  "query-like": "A function; it hands `LoadState` an Apollo result.",
   "key-value": "Functions; they read `Name: value` lines, and turn editor rows into a record.",
   tree: "`buildTree`, a function; the file tree is drawn from what it returns.",
   "roving-focus":
