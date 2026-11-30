@@ -33,7 +33,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
   does not. Before adding one, move whatever the app's file of that name holds and cubeui's does
   not to a file of the app's own (`lib/app-format.ts`) and import it from there; then add the
   item, and delete the app's copies of what it now provides. The files are
-  `lib/bottom-bar.ts`, `lib/color.ts`, `lib/cubeui-theme.ts`, `lib/day.ts`, `lib/error-message.ts`, `lib/form-binding.ts`, `lib/format.ts`, `lib/frame-focus-guard.ts`, `lib/key-value.ts`, `lib/magic-link.ts`, `lib/new-id.ts`, `lib/number-draft.ts`, `lib/query-like.ts`, `lib/readable-text-color.ts`, `lib/roving-focus.ts`, `lib/select-options.ts`, `lib/tree.ts`, `lib/utils.ts`.
+  `lib/bottom-bar.ts`, `lib/color.ts`, `lib/cubeui-theme.ts`, `lib/day.ts`, `lib/error-message.ts`, `lib/form-binding.ts`, `lib/format.ts`, `lib/frame-focus-guard.ts`, `lib/key-value.ts`, `lib/magic-link.ts`, `lib/new-id.ts`, `lib/number-draft.ts`, `lib/query-like.ts`, `lib/readable-text-color.ts`, `lib/roving-focus.ts`, `lib/select-options.ts`, `lib/session-token.ts`, `lib/tree.ts`, `lib/utils.ts`.
 - The import line names the value exports: components, hooks, functions and constants. The types
   are exported beside them: each `<Name>Props`, and `SlotNode` from `@/lib/utils`.
 - A name kept for one release under its old spelling is left out of its new item's line. Its old
@@ -100,6 +100,7 @@ The paths below are for the stock aliases; the CLI rewrites every import to the 
 | `section-heading` | both | `components/section-heading.tsx` | `import { SectionHeading } from "@/components/section-heading"` |
 | `section-heading-stories` | web | `components/section-heading.stories.tsx` | — (stories) |
 | `select-options` | both | `lib/select-options.ts` | `import { isSeparator, isNote, blocksOf, optionText, withOrphanOptions, isAddableOptionName, … 3 more } from "@/lib/select-options"` |
+| `session-token` | both | `lib/session-token.ts` | `import { createSessionToken, endSession } from "@/lib/session-token"` |
 | `setting-row` | both | `components/setting-row.tsx` | `import { SettingRow } from "@/components/setting-row"` |
 | `sidebar` | both | `components/sidebar.tsx` | `import { useSidebar, Sidebar, SidebarSection, SidebarCollapseButton, AppBarItem, SidebarItem } from "@/components/sidebar"` |
 | `sidebar-stories` | web | `components/sidebar.stories.tsx` | — (stories) |

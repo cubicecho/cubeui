@@ -270,6 +270,7 @@ const NOT_SHOWN: Record<string, string> = {
   "new-id": "A function; it makes an id.",
   "magic-link": "A function; it reads a sign-in link.",
   "query-like": "A function; it hands `LoadState` an Apollo result.",
+  "session-token": "Functions and a hook; they hold a signed-in token and draw nothing.",
   "key-value": "Functions; they read `Name: value` lines, and turn editor rows into a record.",
   tree: "`buildTree`, a function; the file tree is drawn from what it returns.",
   "roving-focus":

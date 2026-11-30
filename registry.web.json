@@ -122,6 +122,18 @@
       ]
     },
     {
+      "name": "session-token",
+      "type": "registry:lib",
+      "title": "Session token",
+      "description": "createSessionToken(key): the bearer token a signed-in browser holds, kept for the page where storage is blocked, with useToken() and updates across tabs. endSession(): signs out on the server and here, and always reaches sign-in. Imports no router, data library or auth library.",
+      "files": [
+        {
+          "path": "registry/lib/session-token.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "bottom-bar",
       "type": "registry:lib",
       "title": "Bottom bar",

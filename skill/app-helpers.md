@@ -21,6 +21,54 @@ createTodo({ variables: { id, title }, optimisticResponse: { createTodo: { id, t
 - On React Native it needs `crypto.getRandomValues`: import `react-native-get-random-values` at the
   app's entry. Without it `newId()` throws and says so.
 
+## Session token
+
+`@cubeui/session-token` installs `@/lib/session-token`. Make the app's token once, in a module of
+its own, under **the key the app already uses**: another key signs everyone out.
+
+```ts
+// lib/auth.ts
+export const sessionToken = createSessionToken("engrafo_token");
+```
+
+| Call | Gives |
+|---|---|
+| `sessionToken.get()` | The token or `null`, for a request's `Authorization` header |
+| `sessionToken.set(token)`, `.clear()` | Keeps or forgets it. Where storage is blocked it lasts for the page load |
+| `sessionToken.useToken()` | The token in a component, which renders again when it changes here or in another tab |
+| `sessionToken.subscribe(listener)` | The same outside React. Returns the unsubscribe |
+
+It is `localStorage` in a browser. On a device the token lasts until the app closes unless you pass
+a synchronous store: `createSessionToken(key, { storage })`. An async store does not fit.
+
+**The gate in front of signed-in pages is the app's own**, because the shell and the router are.
+There is no `RequireAuth` to install; it is this, and `useToken` is what makes a sign-out in
+another tab close this one:
+
+```tsx
+export function RequireAuth({ contentSlot }: RequireAuthProps) {
+  const token = sessionToken.useToken();
+  return token ? <AppLayout contentSlot={contentSlot} /> : <Navigate to="/login" replace />;
+}
+```
+
+**Sign out with `endSession`.** It ends the session on the server, forgets the token, empties the
+cache and goes to sign-in, in that order, and reaches sign-in whatever fails. Clearing the token
+alone leaves a copy of it working until the session expires.
+
+```tsx
+const signOut = () =>
+  endSession({
+    revoke: () => signOutMutation(),
+    token: sessionToken,
+    clearCache: () => client.clearStore(),
+    goToLogin: () => navigate("/login", { replace: true }),
+  });
+```
+
+A server that refuses is ignored, and one that does not answer is waited on for 5 seconds. If
+`clearCache` fails, the promise rejects with its error after going to sign-in.
+
 ## Sign-in links
 
 `@cubeui/magic-link` installs `@/lib/magic-link`. `magicLinkSearch(link, window.location.origin)`

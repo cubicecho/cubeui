@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cubeui — components for React Native and the DOM</title>
-<meta name="description" content="A shadcn registry of 133 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
+<meta name="description" content="A shadcn registry of 134 items, authored in React Native and compiled to plain DOM components. One token source, one component vocabulary, two platforms.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   /* cubeui's default palette, inlined from tokens/palette.mjs. Values, not an import: the page
@@ -85,7 +85,7 @@
 </header>
 
 <p class="tagline">
-  A shadcn registry of 133 items, authored in React Native and compiled to plain DOM
+  A shadcn registry of 134 items, authored in React Native and compiled to plain DOM
   components. One palette, one component vocabulary, two platforms — and no react-native-web in
   the web half.
 </p>
@@ -201,7 +201,7 @@
 <h2>Items</h2>
 
 <p class="counts">
-  119 on both platforms · 14 web-only · 0 native-only.
+  120 on both platforms · 14 web-only · 0 native-only.
   Anything not marked <span class="tag tag-both">both</span> has no half on the other platform.
 </p>
 
@@ -764,6 +764,11 @@
           <th scope="row"><code>@cubeui/separator</code></th>
           <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
           <td>shadcn's one-pixel rule, `orientation` and `decorative` as shadcn's: hidden from assistive tech by default, a `role="separator"` with `decorative={false}`.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>@cubeui/session-token</code></th>
+          <td><span class="tag tag-both" title="React Native and the DOM">both</span></td>
+          <td>createSessionToken(key): the bearer token a signed-in browser holds, kept for the page where storage is blocked, with useToken() and updates across tabs. endSession(): signs out on the server and here, and always reaches sign-in. Imports no router, data library or auth library.</td>
         </tr>
         <tr>
           <th scope="row"><code>@cubeui/setting-row</code></th>
