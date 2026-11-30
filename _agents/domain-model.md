@@ -1,8 +1,8 @@
 # Domain model
 
 What cubeui is made of: its concepts, who may change them, and what always holds. This file
-lives at `.agents/domain-model.md` and describes the code **as it is on this branch**.
-Proposed changes are `M` items in `.agents/coding-standards-todos.md` and in the pull request
+lives at `_agents/domain-model.md` and describes the code **as it is on this branch**.
+Proposed changes are `M` items in `_agents/coding-standards-todos.md` and in the pull request
 that makes them; they are written in here by the commit that makes them true. Use these terms,
 and only these, in code, tests, docs and reviews.
 
