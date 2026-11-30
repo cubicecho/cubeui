@@ -1,0 +1,13 @@
+{
+  "title": "cubeui",
+  "summary": "A shadcn registry of layout shells, form fields and controls for React Native and the DOM, installed with the shadcn CLI. These pages are the usage skill: start with SKILL.md.",
+  "docsDir": "skill",
+  "exports": false,
+  "sections": {
+    "controls": "Controls",
+    "forms": "Forms",
+    "layout": "Layout",
+    "native": "React Native (Expo)"
+  },
+  "extra": "## Elsewhere\n\n- [Every item, with its platforms](https://cubicecho.github.io/cubeui/): the registry's landing page.\n- [Storybook](https://cubicecho.github.io/cubeui/storybook/): every item rendered, for people."
+}
