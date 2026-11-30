@@ -55,6 +55,8 @@ The shells for the shape every list route is: a ladder of states, then a list of
 - `query` is structural: anything with `isPending`, `isError`, `error` and `refetch` fits, so the
   shell names no data library. The same line `FormField` holds against form libraries.
   `error` is `unknown` — an Apollo error, a TanStack `Error | null` and a thrown string all fit.
+- **An Apollo result goes through `queryLike`** from `@cubeui/query-like`; see
+  [app-helpers.md](../app-helpers.md#apollo-results).
 - **`describe`** — `(error: unknown) => string` — is what the failure means in the app's words.
   Without it the line under the heading is `describeError`'s (`@cubeui/error-message`), the same
   line `ErrorPage` shows: "Could not reach the server. Check your connection and try again." for a

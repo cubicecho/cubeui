@@ -86,6 +86,42 @@
       ]
     },
     {
+      "name": "new-id",
+      "type": "registry:lib",
+      "title": "New id",
+      "description": "newId(): a UUIDv7 made in the browser or on the device, for a row that exists before the server answers. Works over plain HTTP, where crypto.randomUUID is undefined, and ids sort in the order they were made.",
+      "files": [
+        {
+          "path": "registry/lib/new-id.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "magic-link",
+      "type": "registry:lib",
+      "title": "Magic link",
+      "description": "magicLinkSearch(): the query string of a sign-in link the server handed back, for following it on this origin, or null for one that is not a URL.",
+      "files": [
+        {
+          "path": "registry/lib/magic-link.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "query-like",
+      "type": "registry:lib",
+      "title": "Query-like",
+      "description": "queryLike(): an Apollo result in the shape LoadState reads. Pending and failed count only while there is nothing to show. Imports no data library.",
+      "files": [
+        {
+          "path": "registry/lib/query-like.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "bottom-bar",
       "type": "registry:lib",
       "title": "Bottom bar",

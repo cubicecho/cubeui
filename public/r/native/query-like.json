@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "query-like",
+  "title": "Query-like",
+  "description": "queryLike(): an Apollo result in the shape LoadState reads. Pending and failed count only while there is nothing to show. Imports no data library.",
+  "files": [
+    {
+      "path": "registry/lib/query-like.ts",
+      "content": "/**\n * An Apollo result, in the shape `LoadState` reads.\n *\n * `LoadState` takes its query structurally, and TanStack Query's result fits as it is. Apollo's\n * says `loading` and `error` instead, and three apps wrote the same few lines between the two.\n * Nothing here imports Apollo: any result with these four members fits.\n */\n\n/** What `queryLike` needs off a result: Apollo's `useQuery` has it. */\nexport type ApolloLikeResult = {\n  data?: unknown;\n  loading: boolean;\n  error?: unknown;\n  refetch: () => unknown;\n};\n\n/**\n * The result as `LoadState`'s `query`.\n *\n * Pending and failed only count while there is nothing to show. A poll that errors or a\n * cache-and-network refetch must not swap a good list for placeholders or an error.\n *\n * @param result - What `useQuery` returned.\n */\nexport function queryLike(result: ApolloLikeResult) {\n  const isEmpty = result.data === undefined;\n  return {\n    isPending: result.loading && isEmpty,\n    isError: Boolean(result.error) && isEmpty,\n    error: result.error ?? null,\n    refetch: result.refetch,\n  };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

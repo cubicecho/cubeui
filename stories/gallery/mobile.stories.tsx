@@ -239,6 +239,9 @@ const NOT_SHOWN: Record<string, string> = {
   "number-draft": "Two functions NumberField reads the text being typed with. Not a component.",
   "select-options":
     "The types a select's options list holds, and the walk into groups. Not a component.",
+  "new-id": "A function; it makes an id.",
+  "magic-link": "A function; it reads a sign-in link.",
+  "query-like": "A function; it hands `LoadState` an Apollo result.",
   "key-value":
     "Reads `Name: value` lines and turns rows into a record and back. Functions, not components.",
   tree: "`buildTree` nests a flat list of paths. A function; the file tree is drawn from it.",

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magic-link",
+  "title": "Magic link",
+  "description": "magicLinkSearch(): the query string of a sign-in link the server handed back, for following it on this origin, or null for one that is not a URL.",
+  "files": [
+    {
+      "path": "registry/lib/magic-link.ts",
+      "content": "/**\n * Following a sign-in link on this origin.\n *\n * A server on a private network may hand the link straight back rather than email it, and it\n * builds the link from its own idea of where the app is. Opened at a LAN address, the app follows\n * only the link's query string and stays where it is.\n */\n\n/**\n * The query string of a sign-in link, for following it on this origin.\n *\n * @param link - The link the server returned. It may name another origin, or be relative.\n * @param origin - What a relative link is resolved against: `window.location.origin`.\n * @returns `?token=…`, or `null` for a link that cannot be read as a URL.\n */\nexport function magicLinkSearch(link: string, origin: string): string | null {\n  try {\n    return new URL(link, origin).search;\n  } catch {\n    return null;\n  }\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}
