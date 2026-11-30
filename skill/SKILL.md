@@ -146,7 +146,7 @@ In an Expo app the table is [native/index.md](native/index.md). The import line 
 | Text, padding or a gap of your own beside cubeui's: which size, line, weight or step | `CODE_TEXT`, `HEADING_TITLE`, `HEADING_DESCRIPTION` | [controls/theme.md](controls/theme.md#type-and-spacing) |
 | An animation or a scroll of your own that should stop when the reader asks for reduced motion | `motion-safe:` on the web, `useReducedMotion` on both | [controls/index.md](controls/index.md#motion) |
 | A `YYYY-MM-DD` day — today, a day from a URL, the next day, days between, the week's Monday, the day written out — and today kept current across midnight | `@/lib/day`, `useToday` | [controls/dates.md](controls/dates.md#calendar-days) |
-| An id for a row made here, a sign-in link to follow on this origin, an Apollo result for `LoadState` | `newId`, `magicLinkSearch`, `queryLike` | [app-helpers.md](app-helpers.md) |
+| The signed-in token and signing out, an id for a row made here, a sign-in link to follow on this origin, an Apollo result for `LoadState` | `createSessionToken`, `endSession`, `newId`, `magicLinkSearch`, `queryLike` | [app-helpers.md](app-helpers.md) |
 | A date and a time as one `Date` on both halves — or, with `clearable mode="date"`, an optional date only | `DateTimeInput` | [controls/dates.md](controls/dates.md#date-and-date-range) |
 | A date, a date with its time in the popover, or a start and an end, behind one full-width trigger, on both halves | `DatePicker`, `DateRangePicker` | [controls/dates.md](controls/dates.md#date-and-date-range) |
 | ‹ and › around a day, week or month, with Today, and › refused once the next period is in the future | `PeriodStepper` | [controls/dates.md](controls/dates.md#period-stepper) |
