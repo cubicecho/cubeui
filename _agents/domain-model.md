@@ -121,7 +121,7 @@ The sidebar holds no state: the caller stores `collapsed` and passes it back.
 | A shell takes no `children`; its body is `contentSlot` | convention (`AGENTS.md`), not checked |
 | A shell holds no app state, data, routing or toasts; it is handed nodes and places them | convention (`skill/layout/index.md`), not checked |
 | A prop that takes elements ends in `Slot` | convention (`AGENTS.md`), not checked |
-| Muted is one of six opacity steps (`/10`, `/40`, `/50`, `/60`, `/90`, none) | convention (`AGENTS.md`), not checked |
+| Muted is one of six opacity steps (`/10`, `/40`, `/50`, `/60`, `/90`, none) | convention (`_agents/design.md`), not checked |
 
 ## Glossary
 
@@ -166,7 +166,7 @@ The sidebar holds no state: the caller stores `collapsed` and passes it back.
   item: the `active` tint (`bg-active/40`) with `foreground` ink, the `/60` step under the
   pointer and focused, and an `active` edge on a control that needs one to be seen, with its
   mark (check, thumb, dot) in `foreground`. Never a solid `active` fill. Owner: the state rules
-  in `AGENTS.md`; held by `scripts/palette-contrast.test.mjs` and `stories/chosen-state.stories.tsx`.
+  in `_agents/design.md`; held by `scripts/palette-contrast.test.mjs` and `stories/chosen-state.stories.tsx`.
 - **Alias:** a shadcn token name (`muted-foreground`, `card`, `border`) written as a copy of a
   cubeui token, so a copied shadcn component keeps working. A cubeui item may not name one.
   Owner: `ALIASES` in `tokens/palette.mjs`.
