@@ -1,6 +1,10 @@
 # cubeui forms: `FormField` on its own
 
+The web `FormField` with no form library: a label, a control, a hint and an error.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every form here shares.
+
+**Contents:** [`FormField` on its own](#formfield-on-its-own)
 
 ## `FormField` on its own
 

@@ -1,6 +1,10 @@
 # cubeui layout: App bar
 
+`AppBar`, an app's bar across the top, and an app that has a bar and no sidebar.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
+
+**Contents:** [App bar](#app-bar)
 
 ## App bar
 

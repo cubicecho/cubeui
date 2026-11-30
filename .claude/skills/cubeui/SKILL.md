@@ -12,6 +12,11 @@ drift.
 
 - [skill/SKILL.md](../../../skill/SKILL.md) — which platform half you are in,
   and which component owns which shape
+- [skill/setup.md](../../../skill/setup.md) — the first install in a DOM app: the Vite alias, the
+  stylesheet, Biome
+- [skill/common-mistakes.md](../../../skill/common-mistakes.md) — what goes wrong installing and
+  using cubeui, mostly without an error
+- [skill/migrating.md](../../../skill/migrating.md) — upgrading an app from the web-only cubeui
 - [skill/vocabulary.md](../../../skill/vocabulary.md) — the slot vocabulary: what a `…Slot` prop
   takes and the words every component shares. Read it before writing a slot prop
 - [skill/native/](../../../skill/native/index.md) — the same choosing table for an Expo app, then

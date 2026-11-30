@@ -1,5 +1,7 @@
 # cubeui on React Native: Across the halves
 
+What differs between a cubeui component in an Expo app and its web half: names, props and the web supersets.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for the native choosing table. The shapes are in its [Shapes on React Native](index.md#shapes-on-react-native) table; this is what differs between the halves.
 
 ## Across the halves

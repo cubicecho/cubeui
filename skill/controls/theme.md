@@ -1,6 +1,10 @@
 # cubeui controls: Theme
 
+`ThemePicker`, the theme and palette preferences, and the type and spacing steps to use beside cubeui's own.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
+
+**Contents:** [Theme](#theme) · [Type and spacing](#type-and-spacing)
 
 ## Theme
 

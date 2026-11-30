@@ -1,5 +1,7 @@
 # cubeui on React Native: Touch targets
 
+How cubeui's controls reach 44pt on a device, and how to give a pressable of your own the same.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for the native choosing table.
 
 ## Touch targets

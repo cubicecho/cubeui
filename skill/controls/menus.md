@@ -1,6 +1,10 @@
 # cubeui controls: Menus and command lists
 
+`Menu` for a popover of actions or on/off rows, `Command` and `CommandDialog` for a searched list, and keyboard shortcuts.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
+
+**Contents:** [Menu](#menu) · [Command](#command) · [Keyboard shortcuts](#keyboard-shortcuts)
 
 ## Menu
 

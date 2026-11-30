@@ -1,5 +1,7 @@
 # cubeui layout: Sidebar
 
+`Sidebar` and its sections and items, folded to a rail of icons, and the bar that stands in for it on a phone.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 
 **Contents**

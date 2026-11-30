@@ -1,5 +1,7 @@
 # cubeui on React Native
 
+The choosing table for an Expo app: which component draws each shape on a phone, and which files to read next.
+
 Part of the cubeui skill, for an Expo app. Read [SKILL.md](../SKILL.md) first for the "no children" rule, and [vocabulary.md](../vocabulary.md) for the slot vocabulary. Each item's import line is in [install-paths.md](../install-paths.md).
 
 **The native files.** Each holds one part; the choosing table below links straight to the section you need.
@@ -10,6 +12,8 @@ Part of the cubeui skill, for an Expo app. Read [SKILL.md](../SKILL.md) first fo
 | [root-layer.md](root-layer.md) | the layer tooltips and toasts are drawn in, at the root |
 | [across-the-halves.md](across-the-halves.md) | one name across the halves, `PageHeader`, the four prop conversions, the web supersets, `file-picker` |
 | [touch-targets.md](touch-targets.md) | 44pt touch targets, `touchTarget` and `touchRowClass` |
+
+**Contents:** [Shapes on React Native](#shapes-on-react-native)
 
 ## Shapes on React Native
 

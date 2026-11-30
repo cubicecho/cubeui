@@ -1,5 +1,7 @@
 # cubeui on React Native: Setup
 
+What an Expo app adds before its first install: two fixes to react-native-css, with the versions pinned.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for the native choosing table.
 
 ## Before the first install: two react-native-css fixes

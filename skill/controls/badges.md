@@ -1,5 +1,7 @@
 # cubeui controls: Badges
 
+`Badge` with an ✕ that takes it off, and `StatusBadge`, which maps an app's statuses to words and colours.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares. The badge's colours and its dot are in [display.md](display.md#colour).
 
 **Contents**

@@ -1,5 +1,7 @@
 # cubeui layout: List rows, and the bar over them
 
+`List`, `ListItem` and `CollapsibleRow` for the rows of a list, and `FilterBar` over them.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares. A list page's states — failed, loading, empty — are [lists.md](lists.md)'s `LoadState` and `EmptyState`; this file is the rows they stand in for, and the filter bar above them.
 
 **Contents**

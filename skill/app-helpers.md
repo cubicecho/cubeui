@@ -1,5 +1,7 @@
 # App helpers
 
+Four small helpers for an app's own code: new ids, the session token, sign-in links, and an Apollo result read by `LoadState`.
+
 Part of the cubeui skill. Read [SKILL.md](SKILL.md) first. The small pieces every app's `lib/` had
 a copy of. None imports a router, a data library or an auth library.
 

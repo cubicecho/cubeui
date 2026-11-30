@@ -1,6 +1,10 @@
 # cubeui layout: Splits
 
+`SplitLayout` for two equal panes and `SidebarLayout` for a column beside a working surface.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
+
+**Contents:** [Splits](#splits)
 
 ## Splits
 

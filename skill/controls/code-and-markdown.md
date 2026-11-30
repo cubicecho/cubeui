@@ -1,5 +1,7 @@
 # cubeui controls: Code blocks and Markdown
 
+`CodeBlock` for preformatted text, and the web-only `Markdown`, `MarkdownEditor` and `MarkdownCodeEditor`.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares.
 
 **Contents**

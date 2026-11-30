@@ -1,5 +1,7 @@
 # cubeui on React Native: A layer at the root
 
+The layer at an Expo app's root that tooltips and toasts are drawn in.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for the native choosing table.
 
 ## A layer at the root

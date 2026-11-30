@@ -1,7 +1,11 @@
 # cubeui layout: Page headers
 
+`PageHeader`, the title block on its own, for another shell's `headerSlot`.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 The page that puts this header over a scrolling body is `PageLayout`, in [pages.md](pages.md#pages).
+
+**Contents:** [Page headers](#page-headers)
 
 ## Page headers
 

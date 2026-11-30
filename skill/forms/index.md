@@ -1,5 +1,7 @@
 # cubeui forms
 
+Which form files to read, and the one form library every cubeui form assumes: TanStack Form.
+
 Read [SKILL.md](../SKILL.md) first for the "no children" rule, and
 [vocabulary.md](../vocabulary.md) for the slot vocabulary. Neither is repeated here.
 

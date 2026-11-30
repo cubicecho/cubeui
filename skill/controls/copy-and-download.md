@@ -1,5 +1,7 @@
 # cubeui controls: Copy and download buttons
 
+`CopyButton`, `SecretReveal` for a key shown once, and `DownloadButton`.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every control here shares. Both are a [Button](buttons.md#button) that does one job, and take its look.
 
 **Contents**

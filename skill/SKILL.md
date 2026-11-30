@@ -18,10 +18,12 @@ right. This is the mistake to check for first when reading or writing a call sit
 **Contents:** [Which half you are in](#which-half-you-are-in) ·
 [Choosing — on the web](#choosing--on-the-web) · [The slot vocabulary](#the-slot-vocabulary) ·
 [No inline edits](#no-inline-edits). The words every slot and prop share are in
-[vocabulary.md](vocabulary.md): load it whenever you write a slot prop. The rest of the skill is
-one file per component group, linked from the choosing table: [layout/](layout/index.md),
-[forms/](forms/index.md), [controls/](controls/index.md), and [native/](native/index.md) for an Expo
-app.
+[vocabulary.md](vocabulary.md): load it whenever you write a slot prop. Setting up a DOM app is
+[setup.md](setup.md), what goes wrong silently is [common-mistakes.md](common-mistakes.md), and an
+app on an old cubeui reads [migrating.md](migrating.md). The rest of the skill is one file per
+component group, linked from the choosing table: [layout/](layout/index.md),
+[forms/](forms/index.md), [controls/](controls/index.md), and [native/](native/index.md) for an
+Expo app.
 
 ## Which half you are in
 
@@ -52,7 +54,8 @@ registry: look there rather than guess a path.
 it in, landing `cubeui-tokens.css` next to `components.json`, but nothing loads a stylesheet the
 app does not import. Put `@import "../cubeui-tokens.css";` in the app's CSS entry, after
 `@import "tailwindcss";` and before the app's own palette. Without it a compiled component lays
-out as stacked blocks and nothing errors.
+out as stacked blocks and nothing errors. On Vite, `paths` goes in the root `tsconfig.json` too:
+[setup.md](setup.md#on-vite-put-paths-in-the-root-tsconfigjson).
 
 **Do not style scrollbars.** The tokens stylesheet does it on the web, on both halves: thin, the
 foreground at 30%, no track, following the theme and the palette. An app's own `::-webkit-scrollbar`
@@ -85,6 +88,7 @@ In an Expo app the table is [native/index.md](native/index.md). The import line 
 
 | The shape you are building | Use | Reference |
 | --- | --- | --- |
+| Nothing yet: cubeui's first install in a DOM app, or an install that lays out wrong | — | [setup.md](setup.md), [common-mistakes.md](common-mistakes.md) |
 | A whole page — a title, buttons, and rows under them | `PageLayout` | [layout/pages.md](layout/pages.md#pages) |
 | A page: chrome above, a body that scrolls, chrome below | `HeaderContentFooter scroll className="h-full"` | [layout/pages.md](layout/pages.md#page-shells) |
 | The same three zones, whole thing scrolls with the page | `HeaderContentFooter` | [layout/pages.md](layout/pages.md#page-shells) |

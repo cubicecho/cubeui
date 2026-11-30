@@ -1,5 +1,7 @@
 # cubeui layout: List pages
 
+A list page's failed, loading and empty states with `LoadState`, a detail page's, `EmptyState`, and `ErrorPage`.
+
 Part of the cubeui skill. Read [SKILL.md](../SKILL.md) first, and [index.md](index.md) for what every shell here shares.
 
 **Contents**
