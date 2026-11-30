@@ -151,7 +151,7 @@ const WEB_ONLY = {
  * The tier was invisible from outside this repo. `section` has no native half and `card` does, and
  * their published JSON is the same shape — same keys, both shipping one file out of `compiled/` —
  * so the three ways to find out were installing it and reading the file header, probing
- * `/r/native/<name>.json` for a 404, or reading a table in this repo's README. That is the
+ * `/r/native/<name>.json` for a 404, or reading a table in this repo's docs. That is the
  * deciding fact about an item for anyone choosing components for an app that might go native, and
  * it was the one fact the registry did not carry.
  *
@@ -371,7 +371,7 @@ export const STORIES_SUFFIX = "-stories";
  *
  * Web only. A story here imports the compiled `Button`, clicks it with `onClick` and runs its
  * `play` under `@storybook/addon-vitest` — none of which an on-device Storybook in an Expo app
- * has. The README's "Stories through the registry" says what a native half would need.
+ * has. `docs/architecture.md`, "Stories through the registry", says what a native half would need.
  *
  * Throws rather than dropping: a story for an item the web registry does not hold, or one
  * importing a module no item ships, is a mistake in this repo and not a refusal to report.

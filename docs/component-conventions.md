@@ -6,7 +6,7 @@ shells shared; where a later item widened one — the form layer, the controls �
 the widened version, not the original.
 
 They came across from cubeui, where every item was a web-only shell, and they still hold for the
-layout family now that it is written once in React Native and compiled (README, Stage 4). Where a
+layout family now that it is written once in React Native and compiled ([architecture.md](architecture.md), Stage 4). Where a
 rule reads differently on this side of that move it says so. `npm run docs:check` holds rule 2 and
 the skill's vocabulary (`skill/vocabulary.md`) to the same list of words.
 
@@ -216,7 +216,7 @@ Notes on why the layering is where it is:
   called it anything else would be a second word for the same question.
 - **A monospace value on `PropertyRow` is `valueClassName="font-mono"`, not a `mono` prop.** A
   path or an id wants a different font, which is a look, and a boolean for a look is what
-  AGENTS.md's rule 2 turns away: the next one is `muted`, then `small`. The slot already had a
+  `_agents/scope.md`'s rule 2 turns away: the next one is `muted`, then `small`. The slot already had a
   class prop; what it lacked was reach, because it stopped at the value's wrapper and on device a
   `Text` inherits nothing from one. So for a string value it is the class of the text itself, as
   `StatTile`'s already was, and no word was added.
@@ -409,7 +409,7 @@ through `has-data-[slot=…]` (rule 6). `rail` was Material Design's word, `dirt
 
 The test: would someone who has never seen this registry guess what it holds? `sidebar` passes,
 `rail` does not. Internal metaphors stay internal — *chassis*, *floors* and *rungs* earn their
-keep in the README and in source comments, and appear in no prop name.
+keep in `docs/` and in source comments, and appear in no prop name.
 
 A bare noun is a part of the component — its words, or with `Slot` on the end its elements (rule 1) — so a boolean never gets one: `hasUnsavedChanges`, not
 `unsavedChanges`.

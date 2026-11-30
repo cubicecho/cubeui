@@ -316,7 +316,7 @@ import { scaleProblems } from "./scale-classes.mjs";
 const BUILT = ["public/r", "public/r/native"];
 const SOURCES = "registry";
 
-// Settled in the README's open decision 1, and asserted here so it cannot drift back. Both
+// Settled decision 1 in `docs/history.md`, and asserted here so it cannot drift back. Both
 // registries answer to this one string; the consumer's URL behind it is what picks a platform.
 const NAMESPACE = "@cubeui";
 

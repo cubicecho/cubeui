@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * a question cubeui's own Storybook cannot. So nothing here asserts a colour — the consumer owns
  * those — only what has to hold whatever the palette is: the control is a real button, it clicks,
  * disabled means disabled, and the variant resolved to a painted surface rather than an undefined
- * token. See `stories/web/published/` in the README for the rules every file in here keeps.
+ * token. See "Stories through the registry" in cubeui's `docs/architecture.md` for the rules.
  */
 const meta = {
   title: "Controls/Button",
